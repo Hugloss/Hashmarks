@@ -144,13 +144,23 @@ def _mention_rows(
                     if relation != "other-name-mention"
                     else {}
                 ),
+                **(
+                    {"source_spelling": row["source_spelling"]}
+                    if relation == "shares-indexed-call-candidate-line"
+                    and "source_spelling" in row
+                    else {}
+                ),
                 **({"import_spelling": literal} if literal != node["name"] else {}),
             }
         )
     # A witness per observed lexical kind before filling the bounded display.
     # This is presentation order, not a binding or confidence ranking.
     rows.sort(
-        key=lambda row: ("location_relation" in row, row["enclosing_symbol"] is None)
+        key=lambda row: (
+            "location_relation" in row,
+            row.get("source_spelling") != "dotted-call-spelling",
+            row["enclosing_symbol"] is None,
+        )
     )
     first: dict[object, int] = {}
     kinds: dict[object, int] = {}
@@ -212,7 +222,21 @@ def _possible_sample(
             row.get("location_relation") == "shares-indexed-call-candidate-line"
             and row["path"] not in represented
         ):
-            hidden.setdefault(row["path"], {"path": row["path"], "line": row["line"]})
+            hidden.setdefault(
+                row["path"],
+                {
+                    "path": row["path"],
+                    "line": row["line"],
+                    **(
+                        {
+                            "column": row["column"],
+                            "source_spelling": row["source_spelling"],
+                        }
+                        if row.get("source_spelling") == "dotted-call-spelling"
+                        else {}
+                    ),
+                },
+            )
     if hidden:
         result["unshown_call_candidate_locations"] = list(hidden.values())
         result["unshown_call_candidate_location_basis"] = (
