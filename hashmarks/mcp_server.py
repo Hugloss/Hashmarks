@@ -646,6 +646,13 @@ def _register_agent_evidence_tools(
             _SdkBounds(MCP_MAX_SOURCE_BYTES),
             _SdkHelp(_help.SOURCE_BYTES_HELP),
         ] = 1_048_576,
+        balance_paths: Annotated[
+            bool,
+            _StrictSdkBoolean,
+            _SdkHelp(
+                "literals mode: prefer witnesses across paths under a truncated result cap"
+            ),
+        ] = False,
     ) -> CallToolResult:
         result = _call_surface(
             source_contract,
@@ -660,6 +667,7 @@ def _register_agent_evidence_tools(
             context_lines=context_lines,
             byte_range=byte_range,
             max_bytes=max_bytes,
+            balance_paths=balance_paths,
             presentation=presentation,
         )
         return _compact_json_tool_result(result)

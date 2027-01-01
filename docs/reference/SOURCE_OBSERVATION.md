@@ -254,8 +254,7 @@ mode with **no literal**:
 {
   "paths": ["src/example.py"],
   "result_mode": "member",
-  "context_lines": {"lines": [12], "radius": 1},
-  "presentation": "compact"
+  "context_lines": {"lines": [12], "radius": 1}
 }
 ```
 
@@ -330,9 +329,17 @@ asserts repository-wide absence. Partial, stale or mixed-generation batches
 refuse negative evidence. Every emitted location retains its original exact
 member revision and evidence identity.
 
-The same scoped observation is also available through the `source_observation`
-MCP tool in `scope` mode. Neither Python nor MCP requests expand the given
-scope, schedule verification, or create a new source index.
+The same scoped observation is available through the `source_observation`
+MCP tool in `scope` mode and the native CLI:
+
+```bash
+hashmarks source-observation src/core.py tests/test_core.py \
+  --result-mode scope --literal example --limit 8 --context-lines 1
+```
+
+With a single explicit path, `--result-mode member --literal example`
+uses the same single-member literal observation. Neither transport expands
+the given scope, schedules verification, or creates a new source index.
 
 ## Exact scoped multi-literal evidence
 
@@ -345,13 +352,31 @@ term. Use the `source_observation` MCP tool with `result_mode="literals"`:
   "paths": ["src/archive.py", "tests/test_archive.py"],
   "literal": ["ZipInfo", "ZIP_DEFLATED"],
   "result_mode": "literals",
-  "limit": 20,
-  "presentation": "compact"
+  "limit": 20
 }
 ```
 
 These paths are illustrative, not verified paths in this repository. The
-equivalent Python method is `CodeMap.scoped_source_literals(paths, literals)`.
+equivalent Python method is `codemap.source.scoped_literals(paths, literals)`.
+The native CLI uses repeatable literal arguments and explicit paths:
+
+```bash
+hashmarks source-observation src/archive.py tests/test_archive.py \
+  --result-mode literals --literal ZipInfo --literal ZIP_DEFLATED \
+  --limit 20 --context-lines 1
+```
+
+The CLI and MCP use the same bounded source owner and schema. Prefer the
+native JSON packet for bounded location/context tasks. Optional presentation
+modes add a projection alongside the native packet, so they can be larger
+rather than a token-saving substitute. In the CLI,
+quote literal text containing whitespace; use `--literal=--option` for
+a leading hyphen. The default CLI literal limit is 50, as in MCP. New CLI literal modes
+emit compact JSON without changing the decoded packet; existing
+non-literal CLI formatting is unchanged.
+The location/context packet is not an exact byte-line digest receipt.
+For a source position already known to the caller, use `--line` instead;
+the existing member, range, ECMAScript and bindings calls keep their defaults.
 This mode is registered as the canonical
 `hashmarks.scoped-source-literal-set.v1` operation response; `member` and
 `scope` modes and schemas remain unchanged.
@@ -367,8 +392,13 @@ This mode is registered as the canonical
 - The per-request source-byte budget defaults to 4 MiB and cannot exceed 8 MiB;
   the per-member default is 1 MiB. One overall hit-display cap is shared by the
   terms. Display selection round-robins across sorted literals; within each
-  literal, members are sorted and occurrence order is preserved. Display limits
-  never establish absence.
+  literal, members are sorted and occurrence order is preserved. If the task
+  needs examples across the selected files, opt into `--balance-paths` (CLI)
+  or `balance_paths=true` (MCP) in literals mode. Under truncation this
+  reuses the existing path-and-literal round-robin projection. It can trade
+  literal diversity for path diversity, so it remains opt-in; all observed
+  counts and source coverage are preserved. Display limits never establish
+  absence.
 - `literal_observations` contains the exact per-literal count **only when all
   requested members are fully observed in the same generation**. It separately
   retains the observed count from successfully scanned members if coverage is

@@ -1,0 +1,70 @@
+"""Actual bounded source-phrase path diversity and negative controls."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,out=map(Path,sys.argv[1:4])
+root="/PATH/PUBLIC_ARCHIVE";state="/PATH/STATE"
+paths=["hashmarks/codemap/source_range_receipt.py","hashmarks/codemap/source_line_correspondence.py"]
+fixture=Path("/PATH/FIXTURE");fixture.mkdir(exist_ok=True)
+for path,text in {"a.py":"alpha = 1\nalpha = 2\n","b.py":"alpha = 3\n","c.py":"beta = 1\n"}.items():(fixture/path).write_text(text)
+cases={
+ "real-small":(root,state,{"paths":paths,"result_mode":"literals","literal":["raw: bytes,"],"limit":2,"context_lines":1}),
+ "real-roomy":(root,state,{"paths":paths,"result_mode":"literals","literal":["raw: bytes,"],"limit":3,"context_lines":1}),
+ "negative-multi":(str(fixture),"/PATH/FIXTURE_STATE",{"paths":["a.py","b.py","c.py"],"result_mode":"literals","literal":["alpha","beta"],"limit":2,"context_lines":1}),
+}
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def command(root,state):return [str(new/".venv/bin/hashmarks"),"--workspace",root,"--state-dir",state]
+rows=[]
+def record(name,arm,variant,tr,i,start,text,packet):
+ assert json.loads(text)==packet
+ row={"case":name,"arm":arm,"variant":variant,"transport":tr,"round":i,"ns":time.perf_counter_ns()-start,"text":text,"packet":packet}
+ rows.append(row);out.write_text(json.dumps(rows,separators=(",",":"))+"\n");return packet
+def cli(name,arm,variant,i):
+ root,state,case=cases[name]
+ args=[*command(root,state),"source-observation",*case["paths"],"--result-mode","literals","--limit",str(case["limit"]),"--context-lines",str(case["context_lines"])]
+ for literal in case["literal"]:args.extend(["--literal",literal])
+ if variant=="balanced":args.append("--balance-paths")
+ start=time.perf_counter_ns();p=subprocess.run(args,cwd=root,env=env(arm),capture_output=True,check=True)
+ return record(name,arm,variant,"cli",i,start,p.stdout.decode(),json.loads(p.stdout))
+async def mcp(name,arm,variant,i):
+ root,state,case=cases[name];case=dict(case)
+ if variant=="balanced":case["balance_paths"]=True
+ cmd=command(root,state)
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","source_observation"],cwd=root,env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   assert not (await c.call_tool("source_observation",case)).is_error
+   start=time.perf_counter_ns();reply=await c.call_tool("source_observation",case)
+   assert not reply.is_error
+   return record(name,arm,variant,"mcp",i,start,reply.content[0].text,reply.structured_content)
+subprocess.run([*command(str(fixture),"/PATH/FIXTURE_STATE"),"map","sync"],cwd=fixture,env=env("new"),capture_output=True,check=True)
+for i in range(3):
+ for name in cases:
+  baseline=None
+  for arm,variant in [("old","default"),("new","default"),("new","balanced")]:
+   c=cli(name,arm,variant,i);m=asyncio.run(mcp(name,arm,variant,i));assert c==m
+   if baseline is None:baseline=c
+   elif variant=="default" or name=="real-roomy":assert c==baseline
+   else:
+    for key in ["exact_match_count","source_coverage","observed_source_bytes","negative_evidence"]:assert c[key]==baseline[key]
+   if name=="real-small" and variant=="balanced":assert len({x["path"] for x in c["occurrences"]})==2
+   if name=="negative-multi" and variant=="balanced":assert {x["literal"] for x in c["occurrences"]}=={"alpha"}
+async def catalog(arm):
+ cmd=command(root,state)
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp"],cwd=root,env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   init=await c.initialize();tools=await c.list_tools()
+   result={"initialize":init.model_dump(mode="json",exclude_none=True),"tools":tools.model_dump(mode="json",exclude_none=True)}
+   if arm=="new":
+    case=cases["real-small"][2]
+    bad=[{**case,"balance_paths":"true"},{**case,"balance_paths":1},{"paths":[paths[0]],"result_mode":"member","balance_paths":True}]
+    negatives=[]
+    for req in bad:
+     result2=await c.call_tool("source_observation",req);assert result2.is_error
+     negatives.append({"request":req,"response":result2.model_dump(mode="json",exclude_none=True)})
+    Path("/PATH/OUTPUT/balance-native-invalid.json").write_text(json.dumps(negatives,separators=(",",":"))+"\n")
+   Path(f"/PATH/OUTPUT/balance-catalog-{arm}.json").write_text(json.dumps(result,separators=(",",":"))+"\n")
+for arm in ["old","new"]:asyncio.run(catalog(arm))

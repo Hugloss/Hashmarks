@@ -1,0 +1,54 @@
+Native CLI scoped exact source observations, with existing MCP parity
+2027-01-01. Implementation and public source archive base
+5a84e142b30b1d2da93695cf71787f5bfdc8e6e3.
+The old CLI accepted member/range/ecmascript/bindings only; the
+existing MCP and Python source owner already supported scope/literals.
+The old CLI rejected the exact new selector combination exit 2 before
+state creation; capture retained. No producer capability was missing.
+
+Expose existing member literal, scope and multi-literal results in the
+CLI with explicit member paths, repeatable --literal, shared 1..50
+display limit and optional --context-lines 1. Preserve exact whitespace,
+literal, member, range, line-anchor and visibility/authority rules.
+Do not add an index, source reader, new schema, hidden scope expansion,
+execution authority or changes to existing MCP outputs. Extract source
+CLI parsing/dispatch from the oversized-near-limit repository_cli owner
+into repository_source_cli; existing repository_cli still owns the
+CodeMap lifecycle and rendering. Existing single-member commands retain
+the same request and native output.
+
+Real public archive task:
+- hashmarks/codemap/source_range_receipt.py:26, def source_range_evidence(
+- hashmarks/codemap/source_line_correspondence.py:85, def source_line_anchors(
+Need source-bound locations, neighbor lines and member revisions.
+Old method: actual narrow rg (37 output tokens), then two native
+line-anchor requests (982 and 994), candidate one literals query
+(1415): 2013 -> 1415 o200k output tokens, -29.7%.
+Both independent guided low/high arms: 3 -> 1 observations, same
+source facts, no omitted result. The old line anchors also contain
+an exact physical byte-line SHA256, which the occurrence packet does
+not replace; this is a location/context/member-revision equivalence
+only. A simple file search alone was 37 tokens, much cheaper for a
+task not needing revision-bound source evidence. Preserve that negative.
+Freshness unknown; no semantic binding or runtime completeness claim.
+
+42 actual native CLI/MCP observations across six cases and three
+rounds, on two CPU cores; decoded packet equality and decoded SDK text
+vs structured content equality. Case   CLI O / MCP O (o200k_base):
+literals 1415 / 1013; scope 1242 / 911; member literal 1026 / 753;
+line anchor 982 / 717; range 419 / 323; empty scoped query 384 / 284.
+Legacy CLI line/range old/new equality, including identities. CLI
+pretty JSON and MCP compact JSON differ in output token estimates;
+no host/provider billing or adoption claims. Median CLI startup
+includes process overhead; paired warm MCP only used for parity.
+
+343 integration tests passed; the preexisting actual-watcher daemon
+start failed on this worker and was separately reproduced against
+the exact original base. No source result was obtained in that test;
+do not weaken CI. 14 invalid CLI selector combinations reject before
+state creation, member/scope/literals and compact projection parity
+verified. Full ty/Pyright/preflight clean. New CLI module is transport
+only. All raw results, negative and failed controls retained; scrubbed
+local paths with original and sanitized SHA256s. Decode receipts by
+concatenating chunks, base64 decode then zlib decompress. Scripts use
+role placeholders; corpus is the identified public Git archive.

@@ -1,0 +1,49 @@
+Formatting-only first-answer economy for newly exposed literal CLI modes
+2027-01-01. Implementation base c227ef74d91dc806a0a81a33feda9430a01699ac
+(tree e1f17c10ca55681b79adc25bf9bfb5e3f24b9069, includes preceding
+two native-source trials). Public source archive 5a84e142b30b1d2da93695cf71787f5bfdc8e6e3.
+
+New literal CLI modes initially used indented JSON, while MCP emitted
+compact native JSON. For these new modes only, select the existing
+compact JSON renderer. No new output schema, no removed source facts,
+no codec, no change to default legacy line/range or non-literal outputs.
+All decoded packets including identities, bounds and qualification
+are exactly equal before/after. Unicode/quoted literal control retained.
+
+48 actual CLI observations, three alternating paired rounds on two cores.
+Local output token proxies (tiktoken 0.14.0, not provider billing):
+case                  o200k old/new      cl100k old/new
+two exact literals     1415/1013           1402/994
+path-balanced          1358/989            1345/971
+scope                  1242/911            1235/900
+member literal         1026/752            1015/736
+unknown scoped          384/284             377/275
+Unicode/quote           998/750             994/743
+legacy line             982/982             970/970
+legacy range            419/419             416/416
+Legacy line/range raw stdout byte-identical; other new outputs remain
+one physical JSON line. Formatting saves 25–28% output tokens for
+the observed new literal tasks without changing query results.
+Median CLI latencies old/new (ms):
+two literals 265.82/247.98, path balance 252.46/249.03,
+scope 247.79/246.88, member 245.61/247.21, unknown 248.79/245.09,
+line 255.44/257.07, range 250.88/248.46, Unicode 247.74/245.37.
+Timing mixed and process startup dominates; no latency promise.
+
+Combined end-to-end output economics for the prior guided tasks:
+multi-path exact source context: 2013 -> 1013 tokens (-49.7%), 3 -> 1
+observations; path diversity: 2194 -> 989 tokens (-54.9%), 2 -> 1.
+The model arms observed the preceding pretty-JSON candidates;
+this last permitted reduction is byte-level reproducible semantic
+parity, not a new inference or model adoption claim.
+
+Negative control: actual optional --presentation compact and text
+on the same exact literal task cost 3683 and 6510 output tokens,
+vs 1013 native, because projections accompany the original packet.
+All three decode the same original evidence. Do not remove required
+provenance or native data to shrink this further; avoid unnecessary
+presentation when native evidence suffices. No new default
+presentation change. Keep negative outcomes and prior scoped path
+diversity tradeoffs. All 43 final focused transport/integration tests
+passed. Receipt manifests store original/sanitized SHA256s; local
+paths replaced and scripts use role placeholders.
