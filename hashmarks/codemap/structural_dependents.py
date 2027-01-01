@@ -412,8 +412,10 @@ def _method_nomination(
 
 def _lexical_paths(
     structure: RepositoryStructure, name: str
-) -> tuple[list[str], bool, bool]:
-    """Return lexical paths, scope clipping and fallback nomination status."""
+) -> tuple[list[str] | None, bool, bool]:
+    """None means unsupported. An empty list means no indexed candidates."""
+    if not 2 <= len(name) <= 256 or not name.isidentifier():
+        return None, False, False
     candidates = structure.store.lexical_candidates(
         [name], limit=_CANDIDATE_LIMIT + 1, source_only=True
     )
@@ -480,18 +482,19 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
     name = node["name"]
     # The lexical index skips short tokens. Do not turn unsupported nomination
     # or unobserved files into a negative claim.
-    if len(name) < 2 or len(name) > 256 or not name.isidentifier():
-        return (
-            {}
-            if require_call_sites
-            else {"scope": "unsupported-name-nomination", "shown": [], "omitted": 0}
-        )
     paths, bounded, diverse_nomination = _lexical_paths(structure, name)
     if not paths:
         return (
             {}
             if require_call_sites
-            else {"scope": "no-indexed-source-candidates", "shown": [], "omitted": 0}
+            else {
+                "scope": "no-indexed-source-candidates"
+                if paths is not None
+                else "unsupported-name-nomination",
+                "unobserved_match_count": "unknown",
+                "shown": [],
+                "omitted": 0,
+            }
         )
     refs = (
         structure.reads.refs_many([name], limit_per_target=ref_limit + 1)[name]
@@ -517,7 +520,18 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
     aliases, alias_gaps = _direct_alias_spellings(
         structure, node, selected, ref_limit, refs
     )
-    if reexports and _include_reexports(name, reexports, selected, aliases, alias_gaps):
+    if context_mode == "match":
+        # Member previews scan direct aliases only. Disclose the extra
+        # spelling without publishing its path or expanding the source read.
+        if any(
+            alias != name and path not in aliases.get(alias, ())
+            for path, alias in reexports
+        ):
+            alias_gaps.append("reexport-spelling-not-searched")
+            method_coverage.setdefault("expanded_result_mode", "dependents")
+    elif reexports and _include_reexports(
+        name, reexports, selected, aliases, alias_gaps
+    ):
         bounded = True
         alias_gaps.append("alias-path-limit")
     observed = structure.source.scoped_literals(
@@ -567,6 +581,14 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         ),
         **method_coverage,
         **_source_coverage_reasons(observed),
+        **(
+            {"unobserved_match_count": "unknown"}
+            if bounded
+            or alias_gaps
+            or not node["caller_reference_bound_complete"]
+            or observed["source_coverage"] != "complete"
+            else {}
+        ),
         "source_observation_identity": observed["observation_identity"],
         "source_coverage": observed["source_coverage"],
         **({"alias_gaps": sorted(alias_gaps)} if alias_gaps else {}),

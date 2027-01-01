@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 
 LOCALITY_SCHEMA = operation_schema("structural_locality")
 LOCALITY_DELTA_SCHEMA = operation_schema("structural_locality_delta")
+UNAVAILABLE_LOCALITY_TARGET = "Target not found or access denied. Check the workspace and visible path::qualname with find."
 DEFAULT_CALL_LIMIT = 64
 DEFAULT_REF_LIMIT = 256
 VERIFICATION_MAX_DEPTH = 3

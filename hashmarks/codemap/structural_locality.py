@@ -48,6 +48,7 @@ from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
     LOCALITY_SCHEMA,
+    UNAVAILABLE_LOCALITY_TARGET,
     VERIFICATION_MAX_DEPTH,
     LocalityCallTarget,
     LocalityCandidateSearch,
@@ -153,14 +154,12 @@ class RepositoryStructure(ReadScopeOwner):
         self.source.ensure_current(path)
         row = self.store.symbol_at(path, qualname)
         if row is None:
-            raise SourceSymbolNotFound(f"symbol not found: {target}")
+            raise SourceSymbolNotFound(UNAVAILABLE_LOCALITY_TARGET)
         if (
             EvidenceVisibility(str(row["evidence_visibility"]))
             is EvidenceVisibility.DENY
         ):
-            raise PermissionError(
-                f"symbol exists but repository evidence is denied: {target}"
-            )
+            raise PermissionError(UNAVAILABLE_LOCALITY_TARGET)
         return dict(row)
 
     def _qualified_path_symbols(self, path: str) -> list[dict[str, object]]:

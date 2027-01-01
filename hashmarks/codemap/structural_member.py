@@ -357,10 +357,16 @@ def _member_possible_references(
     ref_bound: int,
     *,
     include_mixed_candidates: bool,
+    reexports: Sequence[tuple[str, str]],
 ) -> dict[str, object] | None:
     if not node["exact_callers"]:
         return bounded_possible_references(
-            structure, node, ref_bound, display_limit=2, context_mode="match"
+            structure,
+            node,
+            ref_bound,
+            display_limit=2,
+            context_mode="match",
+            reexports=reexports,
         )
     if (
         include_mixed_candidates
@@ -392,8 +398,12 @@ def structural_member(  # noqa: PLR0913 - native locality bounds and explicit di
     target_row = structure._exact_locality_target(target)
     call_bound = min(call_limit, _MEMBER_CALL_LIMIT)
     ref_bound = min(ref_limit, _MEMBER_REF_LIMIT)
+    reexports: list[tuple[str, str]] = []
     node = structure._locality_node(
-        target_row, navigation_depth=0, ref_limit=ref_bound, reuse=LocalityReadReuse()
+        target_row,
+        navigation_depth=0,
+        ref_limit=ref_bound,
+        reuse=LocalityReadReuse(reexports=reexports),
     )
     definition = _member_definition(structure, node)
     direct = observe_direct_calls(
@@ -401,7 +411,11 @@ def structural_member(  # noqa: PLR0913 - native locality bounds and explicit di
     )
     tests = _member_tests(structure, node, definition)
     mentions = _member_possible_references(
-        structure, node, ref_bound, include_mixed_candidates=include_mixed_candidates
+        structure,
+        node,
+        ref_bound,
+        include_mixed_candidates=include_mixed_candidates,
+        reexports=reexports,
     )
     exact_callers = caller_preview(
         node["exact_callers"], node["path"], limit=_MEMBER_RELATION_DISPLAY
