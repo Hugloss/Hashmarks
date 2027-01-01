@@ -1,0 +1,161 @@
+"""Public synthetic workload for #844. Run from an installed source checkout."""
+
+import asyncio
+import io
+import json
+import sys
+from contextlib import redirect_stdout
+from pathlib import Path
+from random import Random
+from tempfile import TemporaryDirectory
+from time import perf_counter
+from unittest.mock import patch
+
+from hashmarks import CodeMap
+from hashmarks.cli import main
+from hashmarks.mcp_sdk_server import close_sdk_server
+from hashmarks.mcp_server import build_server
+
+PARENT = "--parent" in sys.argv
+TARGET = "core.py::Engine.render"
+MODES = ("dependents", "dependents-context")
+
+
+def observations(packet):
+    assert not packet["negative_evidence_admissible"]
+    assert not packet["exact_callers"]["shown"]
+    group = packet["possible_references"]
+    shown = group["shown"]
+    assert len(shown) <= 4
+    locators = [
+        row
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    ] + group.get("unshown_call_candidate_locations", [])
+    assert len({r["path"] for r in locators}) == len(locators)
+    return {
+        "locations": sorted((r["path"], r["line"]) for r in locators),
+        "admitted": group["candidate_path_count"],
+        "nominated": group["indexed_call_candidate_path_count"],
+        "further": group.get("additional_indexed_call_candidate_paths", 0),
+        "unknown": group.get("indexed_call_candidate_tail_unknown", False),
+        "omitted": group["omitted"],
+        "unexamined": group["source_occurrences_not_examined"],
+        "next": group.get("expanded_result_mode"),
+    }
+
+
+def setup(root, n, dense):
+    root.mkdir()
+    (root / "core.py").write_text("class Engine:\n    def render(self, x): return x\n")
+    for idx in range(16):
+        (root / f"a_note{idx:02d}.md").write_text("render\n")
+    (root / "a_dynamic.py").write_text(
+        'def dynamic(engine, x): return getattr(engine, "render")(x)\n'
+    )
+    paths = [f"z_entry{idx:03d}.py" for idx in range(n)]
+    Random(844).shuffle(paths)
+    for path in paths:
+        (root / path).write_text(
+            "# render\n" * (100 if dense else 0)
+            + "def caller(engine,x): return engine.render(x)\n"
+        )
+
+
+async def exercise(n, dense):
+    with TemporaryDirectory() as home:
+        root = Path(home) / "src"
+        setup(root, n, dense)
+        state = Path(home) / "state"
+        server = build_server(
+            root, state_dir=state, tool_names=("structural_locality",)
+        )
+        try:
+            with CodeMap(root, state_dir=state) as cm:
+                start = perf_counter()
+                cm.index.sync()
+                sync_ms = round(1000 * (perf_counter() - start), 2)
+                for mode in MODES:
+                    with patch.object(
+                        cm.source, "scoped_literals", wraps=cm.source.scoped_literals
+                    ) as scan:
+                        start = perf_counter()
+                        packet = cm.structure.locality(TARGET, result_mode=mode)
+                        first_ms = round(1000 * (perf_counter() - start), 2)
+                    assert scan.call_count == 1
+                    seen = observations(packet)
+                    assert seen["admitted"] == len(scan.call_args.args[0]) == 12
+                    start = perf_counter()
+                    again = cm.structure.locality(TARGET, result_mode=mode)
+                    warm_ms = round(1000 * (perf_counter() - start), 2)
+                    assert observations(again) == seen
+                    buf = io.StringIO()
+                    with redirect_stdout(buf):
+                        assert (
+                            main(
+                                [
+                                    "--workspace",
+                                    str(root),
+                                    "--state-dir",
+                                    str(state),
+                                    "structural-locality",
+                                    TARGET,
+                                    "--result-mode",
+                                    mode,
+                                ]
+                            )
+                            == 0
+                        )
+                    reply = await server.call_tool(
+                        "structural_locality", {"target": TARGET, "result_mode": mode}
+                    )
+                    assert not reply.is_error
+                    text = reply.content[0].text
+                    assert json.loads(text) == reply.structured_content
+                    assert (
+                        observations(json.loads(buf.getvalue()))
+                        == observations(reply.structured_content)
+                        == seen
+                    )
+                    expected = min(n, 4 if PARENT or mode == "dependents" else 8)
+                    assert seen["locations"] == [
+                        (f"z_entry{i:03d}.py", 101 if dense else 1)
+                        for i in range(expected)
+                    ]
+                    assert seen["nominated"] == expected
+                    assert seen["further"] == (0 if PARENT else n - expected)
+                    size = len(
+                        json.dumps(
+                            packet, separators=(",", ":"), ensure_ascii=False
+                        ).encode()
+                    )
+                    print(
+                        json.dumps(
+                            dict(
+                                n=n,
+                                dense=dense,
+                                mode=mode,
+                                **seen,
+                                bytes=[
+                                    size,
+                                    len(buf.getvalue().strip().encode()),
+                                    len(text.encode()),
+                                ],
+                                ms=[sync_ms, first_ms, warm_ms],
+                            ),
+                            separators=(",", ":"),
+                        ),
+                        flush=True,
+                    )
+        finally:
+            close_sdk_server(server)
+
+
+async def run():
+    for n in (1, 4, 5, 8, 16, 64, 256):
+        await exercise(n, False)
+    await exercise(8, True)
+
+
+if __name__ == "__main__":
+    asyncio.run(run())
