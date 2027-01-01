@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, cast
 from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED
 from hashmarks.operation_contract import operation_schema
 
+from .scoped_source_anchors import MAX_SCOPED_ANCHORS
 from .structural_caller_context import attach_external_caller_context
 from .structural_caller_preview import caller_preview, displayed_caller_lines
 from .structural_caller_witnesses import grouped_caller_witnesses
@@ -51,7 +52,14 @@ def _mention_context(
         for item in raw
         if isinstance(item, Mapping) and item.get("role") == "match"
     ]
-    if adjacent_call_line and any(
+    if bind_revision and row.get("split_alias_line"):
+        shown = [
+            item
+            for item in raw
+            if isinstance(item, Mapping)
+            and item.get("line") in (cast("int", row["line"]) - 1, row["line"])
+        ]
+    elif adjacent_call_line and any(
         not item["truncated_right"] and str(item["text"]).rstrip().endswith("(")
         for item in shown
     ):
@@ -95,7 +103,7 @@ def _mention_rows(
     candidate_sites: set[tuple[object, object]],
     *,
     adjacent_context: bool = False,
-) -> list[dict[str, object]]:
+) -> tuple[list[dict[str, object]], set[tuple[object, object, object]]]:
     confirmed = {
         (row["path"], line)
         for row in node["exact_callers"]
@@ -203,16 +211,57 @@ def _mention_rows(
                 *range(len(rows)),
             ]
         )
-    ]
+    ], sampled
+
+
+def _alias_preview(
+    rows: Sequence[dict[str, object]],
+    limit: int,
+    sampled: set[tuple[object, object, object]],
+) -> tuple[Sequence[dict[str, object]], dict[str, list[int]]]:
+    """Keep distinct arguments visible and offer physical anchors for overflow."""
+    sites: dict[tuple[str, int], dict[str, object]] = {}
+    for row in rows:
+        key = (row["path"], row["line"], row.get("import_spelling"))
+        if key in sampled and row["kind"] == "identifier":
+            sites.setdefault((str(row["path"]), cast("int", row["line"])), row)
+    preview = rows[:limit]
+    # Only replace the repeated import in a single-spelling preview.
+    # Preserve the ordinary diversity of paths, kinds and competing aliases.
+    if (
+        limit == _DISPLAY_LIMIT
+        and len(sites) >= limit
+        and len({(path, name) for path, _, name in sampled}) == 1
+        and all(
+            row["kind"] == "identifier"
+            and row["path"] == rows[0]["path"]
+            and "location_relation" not in row
+            and row.get("import_spelling") in (None, rows[0].get("import_spelling"))
+            for row in preview
+        )
+    ):
+        choices = sorted(sites)
+        preview = [sites[key] for key in [*choices[: limit - 1], choices[-1]]]
+    for row in preview:
+        sites.pop((str(row["path"]), cast("int", row["line"])), None)
+    anchors: dict[str, list[int]] = {}
+    for path, line in sorted(sites)[:MAX_SCOPED_ANCHORS]:
+        anchors.setdefault(path, []).append(line)
+    return preview, anchors
 
 
 def _possible_sample(
-    rows: Sequence[dict[str, object]], limit: int
+    rows: Sequence[dict[str, object]],
+    limit: int,
+    sampled: set[tuple[object, object, object]],
 ) -> dict[str, object]:
     """One displayed source context per observed physical location."""
+    preview, anchors = (
+        _alias_preview(rows, limit, sampled) if sampled else (rows[:limit], {})
+    )
     shown = []
     seen: set[tuple[object, object]] = set()
-    for row in rows[:limit]:
+    for row in preview:
         site = (row["path"], row["line"])
         if "line_context" in row:
             if site in seen:
@@ -223,6 +272,8 @@ def _possible_sample(
                 seen.add(site)
         shown.append(row)
     result: dict[str, object] = {"shown": shown, "omitted": max(0, len(rows) - limit)}
+    if anchors:
+        result["unshown_alias_locations"] = anchors
     represented = {
         row["path"]
         for row in shown
@@ -484,7 +535,7 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         alias_paths=aliases if not sites else None,
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
-    rows = _mention_rows(
+    rows, sampled = _mention_rows(
         occurrences, node, aliases, sites, adjacent_context=context_mode == "call-line"
     )
     if require_call_sites and not any(
@@ -533,7 +584,7 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         "source_occurrences_not_examined": (
             cast("int", observed["observed_match_count"]) - len(occurrences)
         ),
-        **_possible_sample(rows, display_limit),
+        **_possible_sample(rows, display_limit, sampled),
     }
 
 

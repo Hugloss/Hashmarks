@@ -13,6 +13,7 @@ from hashmarks.paths import normalize_relative_path
 
 from .python_option_call_context import attach_option_call_context
 from .repository_observation import evidence_identity
+from .scoped_source_anchors import MAX_SCOPED_ANCHORS
 from .source_member_reuse import source_member_once
 
 if TYPE_CHECKING:
@@ -23,23 +24,35 @@ if TYPE_CHECKING:
 class _AliasSample:
     """Sample syntax lines during tokenization, without inferring a call.
 
-    Keep the first two lines and the last per spelling. This leaves room
-    for the original name in a four-row preview with one import alias.
+    Keep a bounded prefix plus the last distinct line per spelling.
+    A single spelling's sample fits one scoped anchor request.
     Ignore comments and non-terminating newlines between delimiter and name.
     """
 
-    lines: dict[str, set[int]]
-    after_delimiter: bool = False
+    # True when the argument starts across a physical line break.
+    lines: dict[str, dict[int, bool]]
+    delimiter_line: int = 0
+    keyword_start: int = 0
+    keyword_value: int = 0
 
     def observe(self, token: tokenize.TokenInfo, kind: str | None) -> None:
         if token.type in (tokenize.NL, tokenize.COMMENT):
             return
-        if self.after_delimiter and kind == "identifier" and token.string in self.lines:
+        start = self.delimiter_line or self.keyword_value
+        line = token.start[0]
+        if start and kind == "identifier" and token.string in self.lines:
             selected = self.lines[token.string]
-            if len(selected) == 3:
-                selected.remove(max(selected))
-            selected.add(token.start[0])
-        self.after_delimiter = token.type == tokenize.OP and token.string in ("(", ",")
+            if line not in selected:
+                if len(selected) == MAX_SCOPED_ANCHORS:
+                    del selected[max(selected)]
+                selected[line] = start + 1 == line
+        # Only a delimited NAME followed by a single '=' introduces a
+        # keyword-shaped value. Ordinary assignments must not fill the sample.
+        self.keyword_value = self.keyword_start if token.string == "=" else 0
+        self.keyword_start = self.delimiter_line if kind == "identifier" else 0
+        self.delimiter_line = (
+            line if token.type == tokenize.OP and token.string in ("(", ",") else 0
+        )
 
 
 @dataclass(slots=True)
@@ -183,9 +196,9 @@ class ScopedSourceLiteralsMixin:
         ranges = self._literal_symbol_ranges(member, raw)
         # Do not let the spelling from one import change the sample in
         # another member. A tokenizer failure discards partial nominations.
-        samples: dict[str, set[int]] = (
+        samples: dict[str, dict[int, bool]] = (
             {
-                name: set()
+                name: {}
                 for name in state.literals
                 if path in state.alias_paths.get(name, ())
             }

@@ -6,6 +6,7 @@ import pytest
 from contract_assertions import assert_object, assert_records
 
 from hashmarks import CodeMap
+from hashmarks.codemap.scoped_source_anchors import validated_scoped_anchors
 
 _TARGET = "core.py::render"
 _IMPORT = "from core import render as draw\n"
@@ -136,3 +137,99 @@ def test_repeated_delimiters_keep_earlier_and_later_examples(tmp_path: Path) -> 
     assert group["omitted"] == 60
     assert group["source_occurrences_not_examined"] == 321
     assert packet["negative_evidence_admissible"] is False
+
+
+@pytest.mark.parametrize("mode", ["dependents", "dependents-context"])
+@pytest.mark.parametrize(
+    "arguments",
+    ["factory=draw", "event, handler = draw", "factory=  # callback\n    draw"],
+)
+def test_keyword_alias_survives_assignments_without_binding(
+    tmp_path: Path, mode: str, arguments: str
+) -> None:
+    _write(tmp_path, f"def demo(provider): return provider({arguments})\n" + _PREFIX)
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode=mode)
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    assert 302 + arguments.count("\n") in {row["line"] for row in shown}
+    assert group["source_occurrences_not_examined"] == 540
+    assert assert_object(packet["exact_callers"])["shown"] == []
+    assert packet["negative_evidence_admissible"] is False
+
+
+@pytest.mark.parametrize(
+    ("head", "argument"),
+    [
+        ("registry.add(", "draw"),
+        ("registry.bind(event,  # callback follows", "draw"),
+        ("registry.bind(", "handler=draw"),
+        ("registry.bind(handler=", "draw"),
+    ],
+)
+def test_split_alias_context_includes_the_previous_line_from_the_same_read(
+    tmp_path: Path, head: str, argument: str
+) -> None:
+    _write(tmp_path, f"def demo(registry):\n    {head}\n        {argument}\n    )\n")
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode="dependents-context")
+    group = assert_object(packet["possible_references"])
+    (use,) = [row for row in assert_records(group["shown"]) if row["line"] == 304]
+    context = assert_object(use["line_context"])
+    assert context["member_revision"]
+    assert [(r["line"], r["text"]) for r in assert_records(context["lines"])] == [
+        (303, f"    {head}"),
+        (304, f"        {argument}"),
+    ]
+    assert packet["negative_evidence_admissible"] is False
+
+
+@pytest.mark.parametrize("mode", ["dependents", "dependents-context"])
+def test_four_distinct_arguments_share_the_preview(tmp_path: Path, mode: str) -> None:
+    _write(tmp_path, "x(draw)\ny(draw)\n" + _USE + "z(draw)\n")
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode=mode)
+    group = assert_object(packet["possible_references"])
+    assert [r["line"] for r in assert_records(group["shown"])] == [302, 303, 304, 305]
+    assert "unshown_alias_locations" not in group
+    assert group["omitted"] == 60
+    assert group["source_occurrences_not_examined"] == 243
+    assert packet["negative_evidence_admissible"] is False
+
+
+def test_omitted_sampled_alias_lines_continue_with_bounded_anchors(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "log(draw, draw)\n" * 5 + _USE + "log(draw)\n" * 2)
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode="dependents")
+        group = assert_object(packet["possible_references"])
+        shown = assert_records(group["shown"])
+        assert [r["line"] for r in shown] == [302, 303, 304, 309]
+        locators = assert_object(group["unshown_alias_locations"])
+        assert locators == {"use.py": [305, 306, 307, 308]}
+        anchors = cm.source.scoped_anchors(validated_scoped_anchors(locators))
+    assert _USE.strip() in str(anchors)
+    assert anchors["negative_evidence"] == "not-admissible"
+    assert group["omitted"] == 60
+    assert group["source_occurrences_not_examined"] == 252
+
+
+def test_alias_continuation_caps_multiple_paths_and_excludes_withheld_members(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "x(draw)\n" * 10)
+    for name in ("other", "private"):
+        (tmp_path / f"{name}.py").write_text(_IMPORT + "y(draw)\n" * 10)
+    (tmp_path / ".hashmarks-context.toml").write_text(
+        '[[rule]]\npattern="private.py"\nvisibility="deny"\n'
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode="dependents")
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    assert {row["path"] for row in shown} >= {"use.py", "other.py"}
+    locators = validated_scoped_anchors(group["unshown_alias_locations"])
+    assert sum(map(len, locators.values())) == 8
+    assert "private.py" not in str(packet)
+    assert all(r["line"] not in locators.get(str(r["path"]), []) for r in shown)
