@@ -1,0 +1,426 @@
+{
+  "tiktoken": "0.12.0",
+  "fixture_sha256": "e63ad521da76c15b32bb3ecd1e4a88c5385c4ff464799b35eb4eabfb9a5aeabf",
+  "rows": [
+    {
+      "channel": "cli",
+      "case": "exact",
+      "baseline": {
+        "bytes": 6838,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1935,
+          "cl100k_base": 1933
+        }
+      },
+      "candidate": {
+        "bytes": 787,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 227,
+          "cl100k_base": 225
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "cli",
+      "case": "missing",
+      "baseline": {
+        "bytes": 6832,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1948,
+          "cl100k_base": 1927
+        }
+      },
+      "candidate": {
+        "bytes": 497,
+        "rows": 0,
+        "tokens": {
+          "o200k_base": 146,
+          "cl100k_base": 144
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "cli",
+      "case": "ambiguous",
+      "baseline": {
+        "bytes": 6639,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1884,
+          "cl100k_base": 1876
+        }
+      },
+      "candidate": {
+        "bytes": 1100,
+        "rows": 2,
+        "tokens": {
+          "o200k_base": 305,
+          "cl100k_base": 304
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "cli",
+      "case": "one_exact",
+      "baseline": {
+        "bytes": 876,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 253,
+          "cl100k_base": 251
+        }
+      },
+      "candidate": {
+        "bytes": 787,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 227,
+          "cl100k_base": 225
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "cli",
+      "case": "bounded",
+      "baseline": {
+        "bytes": 890,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 253,
+          "cl100k_base": 251
+        }
+      },
+      "candidate": {
+        "bytes": 960,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 266,
+          "cl100k_base": 263
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "cli",
+      "case": "case_mismatch",
+      "baseline": {
+        "bytes": 6838,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1935,
+          "cl100k_base": 1933
+        }
+      },
+      "candidate": {
+        "bytes": 495,
+        "rows": 0,
+        "tokens": {
+          "o200k_base": 146,
+          "cl100k_base": 144
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "cli",
+      "case": "dotted",
+      "baseline": {
+        "bytes": 6645,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1894,
+          "cl100k_base": 1896
+        }
+      },
+      "candidate": {
+        "bytes": 760,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 225,
+          "cl100k_base": 225
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "cli",
+      "case": "small_identifier",
+      "baseline": {
+        "bytes": 6884,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1959,
+          "cl100k_base": 1956
+        }
+      },
+      "candidate": {
+        "bytes": 726,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 223,
+          "cl100k_base": 220
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "cli",
+      "case": "hybrid",
+      "baseline": {
+        "bytes": 6843,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1945,
+          "cl100k_base": 1944
+        }
+      },
+      "candidate": {
+        "bytes": 6843,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1945,
+          "cl100k_base": 1944
+        }
+      },
+      "packet_equal": true
+    },
+    {
+      "channel": "cli",
+      "case": "path",
+      "baseline": {
+        "bytes": 4805,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1441,
+          "cl100k_base": 1439
+        }
+      },
+      "candidate": {
+        "bytes": 4805,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1441,
+          "cl100k_base": 1439
+        }
+      },
+      "packet_equal": true
+    },
+    {
+      "channel": "sdk",
+      "case": "exact",
+      "baseline": {
+        "bytes": 4792,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1230,
+          "cl100k_base": 1206
+        }
+      },
+      "candidate": {
+        "bytes": 615,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 148,
+          "cl100k_base": 143
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "sdk",
+      "case": "missing",
+      "baseline": {
+        "bytes": 4786,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1224,
+          "cl100k_base": 1219
+        }
+      },
+      "candidate": {
+        "bytes": 427,
+        "rows": 0,
+        "tokens": {
+          "o200k_base": 101,
+          "cl100k_base": 98
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "sdk",
+      "case": "ambiguous",
+      "baseline": {
+        "bytes": 4618,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1181,
+          "cl100k_base": 1166
+        }
+      },
+      "candidate": {
+        "bytes": 829,
+        "rows": 2,
+        "tokens": {
+          "o200k_base": 193,
+          "cl100k_base": 188
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "sdk",
+      "case": "one_exact",
+      "baseline": {
+        "bytes": 686,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 166,
+          "cl100k_base": 160
+        }
+      },
+      "candidate": {
+        "bytes": 615,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 148,
+          "cl100k_base": 143
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "sdk",
+      "case": "bounded",
+      "baseline": {
+        "bytes": 700,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 166,
+          "cl100k_base": 160
+        }
+      },
+      "candidate": {
+        "bytes": 763,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 175,
+          "cl100k_base": 167
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "sdk",
+      "case": "case_mismatch",
+      "baseline": {
+        "bytes": 4792,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1230,
+          "cl100k_base": 1206
+        }
+      },
+      "candidate": {
+        "bytes": 425,
+        "rows": 0,
+        "tokens": {
+          "o200k_base": 101,
+          "cl100k_base": 98
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "sdk",
+      "case": "dotted",
+      "baseline": {
+        "bytes": 4599,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1188,
+          "cl100k_base": 1169
+        }
+      },
+      "candidate": {
+        "bytes": 588,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 146,
+          "cl100k_base": 143
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "sdk",
+      "case": "small_identifier",
+      "baseline": {
+        "bytes": 4813,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1244,
+          "cl100k_base": 1220
+        }
+      },
+      "candidate": {
+        "bytes": 554,
+        "rows": 1,
+        "tokens": {
+          "o200k_base": 143,
+          "cl100k_base": 139
+        }
+      },
+      "packet_equal": false
+    },
+    {
+      "channel": "sdk",
+      "case": "hybrid",
+      "baseline": {
+        "bytes": 4792,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1238,
+          "cl100k_base": 1215
+        }
+      },
+      "candidate": {
+        "bytes": 4792,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 1238,
+          "cl100k_base": 1215
+        }
+      },
+      "packet_equal": true
+    },
+    {
+      "channel": "sdk",
+      "case": "path",
+      "baseline": {
+        "bytes": 3239,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 909,
+          "cl100k_base": 904
+        }
+      },
+      "candidate": {
+        "bytes": 3239,
+        "rows": 20,
+        "tokens": {
+          "o200k_base": 909,
+          "cl100k_base": 904
+        }
+      },
+      "packet_equal": true
+    }
+  ]
+}

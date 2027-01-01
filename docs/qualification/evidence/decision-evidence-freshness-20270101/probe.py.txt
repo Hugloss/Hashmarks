@@ -1,0 +1,76 @@
+import asyncio, json, os, subprocess, sys, tempfile
+from pathlib import Path
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+exe = Path(sys.executable).parent / 'hashmarks'
+rows = []
+
+def fixture(root):
+    root.mkdir()
+    (root/'api.py').write_text('def price(x):\n    return x + 1\n')
+    (root/'use.py').write_text('from api import price\n\ndef total(x):\n    return price(x)\n')
+    (root/'other.py').write_text('def unrelated(x): return x - 1\n')
+    subprocess.run(['git','init','-q',str(root)],check=True)
+    subprocess.run(['git','-C',str(root),'add','.'],check=True)
+    subprocess.run(['git','-C',str(root),'-c','user.name=Synthetic','-c','user.email=synthetic@example.invalid','commit','-qm','fixture'],check=True)
+
+def cli(repo,state,args,stage):
+    proc=subprocess.run([str(exe),'--workspace',str(repo),'--state-dir',str(state),*args],capture_output=True,text=True)
+    if proc.returncode: raise RuntimeError((proc.returncode,proc.stdout,proc.stderr))
+    rows.append({'channel':'cli','stage':stage,'tool':args[0], 'utf8':proc.stdout})
+    return json.loads(proc.stdout)
+
+async def mcp(repo,state):
+    params=StdioServerParameters(command=str(exe),args=['--workspace',str(repo),'--state-dir',str(state),'mcp','--tool','find','--tool','structural_locality','--tool','navigation_profile'])
+    async with stdio_client(params,errlog=sys.stderr) as (read,write):
+      async with ClientSession(read,write) as session:
+        await session.initialize()
+        for stage in ['initial','skipped','restored']:
+          if stage == 'skipped':
+            (repo/'other.py').write_text('def unrelated(x): return x - 2\n')
+            (repo/'other.py').chmod(0)
+          elif stage == 'restored':
+            (repo/'other.py').chmod(0o644)
+          try:
+            for name,args in [('structural_locality',{'target':'api.py::price','view':'calls','max_depth':1}),('find',{'query':'price'}),('navigation_profile',{'targets':['api.py::price']})]:
+              result=await session.call_tool(name,args)
+              rows.append({'channel':'mcp','stage':stage,'tool':name,'utf8':result.model_dump_json(by_alias=True)})
+              if result.is_error:
+                raise RuntimeError(result.content)
+          finally:
+            if stage != 'skipped': (repo/'other.py').chmod(0o644)
+
+with tempfile.TemporaryDirectory(prefix='p6fixture-') as tmp:
+    root=Path(tmp)
+    repo,state=root/'cli-repo',root/'cli-state'
+    fixture(repo)
+    try:
+      for stage in ['initial','skipped','restored']:
+        if stage == 'skipped':
+          (repo/'other.py').write_text('def unrelated(x): return x - 2\n')
+          (repo/'other.py').chmod(0)
+        elif stage=='restored':
+          (repo/'other.py').chmod(0o644)
+        cli(repo,state,['structural-locality','api.py::price','--max-depth','1'],stage)
+        cli(repo,state,['find','price'],stage)
+        cli(repo,state,['navigation-profile','api.py::price'],stage)
+    finally: (repo/'other.py').chmod(0o644)
+    repo,state=root/'mcp-repo',root/'mcp-state'
+    fixture(repo)
+    try: asyncio.run(mcp(repo,state))
+    finally: (repo/'other.py').chmod(0o644)
+
+# Report exact response bytes, with no machine-specific paths.
+for row in rows:
+    assert tmp not in row['utf8']
+    payload=json.loads(row['utf8'])
+    body=payload.get('structuredContent',payload)
+    row['utf8_bytes']=len(row['utf8'].encode())
+    row['freshness']=body['freshness']
+    row['generation']=body['generation'] if 'generation' in body else body['freshness']['generation']
+    if row['channel']=='mcp': row['text_bytes']=len(payload['content'][0]['text'].encode())
+    row['omissions']=body.get('omissions')
+    row['caller_count']=body.get('nodes',[{}])[0].get('exact_caller_count')
+    print({k:v for k,v in row.items() if k != 'utf8'},file=sys.stderr)
+Path(sys.argv[1]).write_text(json.dumps(rows,indent=2,ensure_ascii=False)+'\n')

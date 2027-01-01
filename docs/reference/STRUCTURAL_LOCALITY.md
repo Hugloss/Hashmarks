@@ -1604,7 +1604,27 @@ Hashmarks does **not** infer that a helper is a good abstraction, that a wrapper
 
 ## Fresh measurement
 
-The CLI/API performs an explicit CodeMap sync by default before producing the packet. The packet therefore records `freshness.state = "current"` with basis `explicit-sync`.
+The CLI/API performs an explicit CodeMap sync by default before producing
+structural locality or a navigation profile. `freshness.basis = "explicit-sync"`
+records the attempted sync. `freshness.state = "current"` with reason
+`generation-bound-full-sync` requires that the full sync had no skipped
+inputs, its generation matches the measured generation, and the observer
+has not reported a change. A skipped input or an intervening publication
+leaves this proof unknown; an observed change remains stale. Incomplete
+sync is not a reason to discard independent positive observations, but it
+cannot establish currentness of the entire synchronized cut.
+
+This explicit, request-local measurement is distinct from live repository
+continuity. `find` reports the latter through the existing observer status,
+not the fact that an earlier locality request synchronized the map. A
+locality/profile response may therefore be current while `find` on the same
+generation remains unknown. The latter preserves its absence and uniqueness
+qualifiers and names the missing proof in `freshness_evidence_needed`.
+Without a complete generation-bound identity observation, the existing
+`hashmarks map watch` process can supply a qualified live watcher
+observation for the same workspace and state directory. A one-off sync or a
+source-local observation alone does not establish that continuity. Neither
+freshness basis establishes semantic call coverage.
 
 Python call resolution can depend on files outside the measured declaration
 spans. The first syntax read of each such file checks current readability,
@@ -1873,8 +1893,10 @@ the endpoints are incomparable.
 A comparison requires a named target, a producer version, matching qualified
 implementation identities and distinct repository digests. A current label
 cannot override a stale observation. Explicit synchronization can establish
-currentness without a daemon. An observer-status read requires a known
-non-stale result.
+currentness without a daemon only with the recorded `generation-bound-full-sync`
+qualification. An older explicit-sync label without that proof cannot establish
+comparability, even if its content digest is valid. An observer-status read
+requires a known non-stale result.
 
 Changed parser provenance makes the endpoints incomparable. Missing, malformed
 or unbound parser provenance also fails qualification, including older v1

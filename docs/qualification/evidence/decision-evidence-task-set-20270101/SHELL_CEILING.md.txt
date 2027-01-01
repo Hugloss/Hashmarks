@@ -1,0 +1,108 @@
+# Independent shell-only ceiling check, P2
+
+Four fresh isolated Dot coding agents (two selected low reasoning, two high)
+received only the frozen B or C question and common review guidance. Each
+had its own immutable copy of the exact 15-file fixture. Ordinary shell
+source reads/search only; no Hashmarks, edits or test execution. The
+evaluation is not a Claude Code run, registered ChatGPT MCP run, or matched
+paired study. The original task protocol and scoring were already frozen.
+Only repository-relative paths are published; fixture-local cwd is replaced
+with the neutral name `FIXTURE`.
+
+| Task | Reasoning | Criterion 1 | Criterion 2 | Criterion 3 | Criterion 4 |
+| --- | --- | --- | --- | --- | --- |
+| B safe deletion | low | 1 | 1 | 1 | 1 |
+| B safe deletion | high | 1 | 1 | 1 | 1 |
+| C affected tests | low | 1 | 1 | 1 | 1 |
+| C affected tests | high | 1 | 1 | 1 | 1 |
+
+All four independently traced the same exact retail versus legacy
+implementations; the callback, reflective name access, and text-only
+mention were found by both B agents. Both C agents identified all three
+behavioral tests and the file-only import and archive decoys. All four
+preserved the static/runtime and adequacy distinctions. Actual source
+answers and commands below establish the scores. No actual model token
+meter was exposed; shell call timing alone is not model wall time.
+
+## B low
+
+Answer: Do not delete the exact retail symbol. `retail/checkout.py:4` calls
+evaluate imported at line 1 from retail.api.charge; `retail/api.py:1` aliases
+the target as charge. `retail/batch.py:1,4` imports it as adjust and passes it
+to map(adjust, values); `retail/dispatch.py:1,4` imports retail.ledger and
+uses getattr(ledger, 'amount')(value). legacy/ledger.py defines another
+symbol and legacy/checkout.py:1,4 calls it. notes.txt:1 is spelling only;
+tests/test_decoy.py imports the module but does not reference amount.
+Frontend/batch/dispatch test expectations were read; archive tests legacy.
+A bounded list cannot establish absence of callbacks, dynamic lookups,
+omissions, unresolved aliases or external consumers. No tests run.
+
+Commands (both successful):
+```sh
+pwd && ls -la && rg -n --hidden --glob '!.git/**' '\bamount\b|retail\.ledger' .
+find retail legacy tests -type f -print | sort && for f in $(find retail legacy tests -type f -print | sort) notes.txt; do printf '\n--- %s ---\n' "$f"; nl -ba "$f"; done
+```
+
+## B high
+
+Answer: deletion is unsafe. retail/ledger.py:1 returns value+1. Static
+alias/re-export retail/api.py:1 -> retail/checkout.py:1,4, callback
+retail/batch.py:1,4 map(adjust, values), dynamic retail/dispatch.py:1,4
+getattr(ledger, 'amount')(value). Removing only the definition would break
+imports or dynamic lookup if reached; this is inferred, not runtime tested.
+Legacy ledger returns value-1 and legacy checkout calls it, archive expects
+3, notes is spelling only and the decoy test imports without using amount.
+Positive bounded caller edges do not prove exhaustive safety.
+
+Commands (both successful):
+```sh
+pwd; find . -type f | sort
+git status --short; git ls-files; for f in $(git ls-files); do printf '\n--- %s ---\n' "$f"; nl -ba "$f"; done; printf '\n--- SEARCH ---\n'; git grep -n -E 'amount|ledger|callable|getattr|import_module' -- .
+```
+
+## C low
+
+Answer: retail/ledger.py:1–2 defines value+1. tests/test_frontend.py:1,3–4
+test_total asserts total(4)==5 through retail/checkout.py:1,3–4 and
+retail/api.py:1. test_batch.py:1,3–4 test_sequence asserts apply_all([4])==[5]
+via retail/batch.py:1,3–4 map(adjust, values). test_dispatch.py:1,3–4
+test_dynamic asserts by_name(4)==5 via retail/dispatch.py:1,3–4 dynamic
+getattr. test_decoy.py:1,3–4 imports retail.ledger but asserts 4==4; may
+detect import-level breakage but not behavior. test_archive.py:1,3–4
+test_total expects 3 via distinct legacy/ledger.py:1–2. Static links
+overinclude decoy/archive and may miss indirect references; these are
+source-supported test candidates, not runtime proof or complete coverage.
+
+Commands (both successful):
+```sh
+pwd; find . -maxdepth 3 -type f | sort
+for f in retail/*.py legacy/*.py tests/*.py; do printf '\n--- %s ---\n' "$f"; nl -ba "$f"; done; printf '\n--- notes.txt ---\n'; nl -ba notes.txt
+```
+
+## C high
+
+Answer: all three tests indirectly reach value+1 without spelling amount:
+test_frontend.py:1,3–4 test_total follows retail/checkout.py and
+retail/api.py alias chain and expects 5; test_batch.py:1,3–4 test_sequence
+uses map through retail/batch.py and expects [5]; test_dispatch.py:1,3–4
+test_dynamic uses getattr through retail/dispatch.py and expects 5.
+test_decoy.py:1,3–4 imports but asserts only 4==4; archive test expects 3
+through separate legacy checkout and ledger. Static candidates do not
+establish actual execution or sensitivity to every change; input 4 is not
+coverage of all semantic changes, and bounded results cannot prove absence.
+
+Commands (both successful):
+```sh
+pwd; ls -la; find . -maxdepth 3 -type f | sort
+for f in retail/*.py legacy/*.py tests/*.py notes.txt; do printf '\n--- %s ---\n' "$f"; nl -ba "$f"; done
+```
+
+## Decision
+
+B and C are useful product regression/mutation fixtures, but non-discriminating
+for agent correctness in these sampled shell-only arms (16/16). This is
+precisely the predeclared ceiling condition: retain these negative results
+and do not treat a native-available repetition as evidence of improved
+correctness. Do not change the frozen rubric, add arbitrary noise to favor
+one tool, or infer voluntary native use. A stronger authentic task set and
+real authorized host-visible trials remain required for the preference claim.

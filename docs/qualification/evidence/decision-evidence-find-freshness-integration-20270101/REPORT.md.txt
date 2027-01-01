@@ -1,0 +1,59 @@
+# Combined exact-name and freshness evidence: P4/P6
+
+P4 isolated `3ca62ef6e5be0a8398157eee859880a3323eba8e` and P6 isolated
+`534a2552d11473fc28acfa860fceda759b8c73d1` preserve their separate baseline,
+artifact hashes, controls and tests in the sibling evidence reports. Combined
+on the P3 source checkpoint, the existing find packet includes **both**
+scope-completion requirements where relevant and an independent
+freshness-evidence-needed field when live continuity is unknown.
+
+The actual locked native CLI and SDK replay of all ten P4 queries in
+find.json matched decoded payloads exactly. After removing the sole new
+freshness hint, all ten match the isolated P4 packets exactly, including
+hybrid and path controls. The 93-byte / 15-o200k-token overhead is intentional:
+scope completeness must not imply current freshness.
+
+| SDK query | Baseline o200k | Isolated P4 | Integrated |
+| --- | ---: | ---: | ---: |
+| Exact total | 1,230 | 148 | 163 |
+| Missing name | 1,224 | 101 | 116 |
+| Two exact discounts | 1,181 | 193 | 208 |
+| Two discounts, limit 1 | 166 | 175 | 190 |
+| Hybrid | 1,238 | 1,238 | 1,253 |
+| Path | 909 | 909 | 924 |
+
+The two positive bounds and nonnegative controls remain; the bounded and
+nonidentifier cost increases are preserved rather than hidden. These are
+local tiktoken 0.12.0 payload observations, not actual host model usage.
+
+The new P3 dependents mode now shares the existing P6 locality freshness
+owner: exact non-skipped explicit sync at the observed generation qualifies
+the structural facts, but the independent scoped source observer can still
+lack live continuity proof. Native dependents.json shows both states and
+the explicit evidence needed, not a relabelled source state. The rich fixture
+answer costs 2,358 B / 632 o200k tokens, compared to the isolated P3
+2,178 B / 602. It still carries both callback/dynamic witnesses and test
+relations in identical native text and structured channels. Native P4's
+known-name lookup remains 87% fewer local o200k tokens than baseline.
+
+Integrated affected tests: 124 passed before the additional explicit
+dependents freshness assertions; 14 direct P3/P6 tests passed with those
+assertions. The existing actual skipped-input and generation-change controls
+now apply to the shared structural owner. P4 and P6 each retain their wider
+isolated qualification. The find replay uses the existing sibling
+decision-evidence-exact-find-20270101/probe.py.txt; the dependents replay
+uses the P3 frozen fixture and identical native requests. No model or
+release was run.
+
+### Full-suite architecture correction
+
+The first remote full-suite run 53109565863 passed three native shards
+and the static/admission gates, but the fourth shard rejected a
+format-specific assertion in the canonical freshness ownership test.
+The new shared evidence-needed constant is imported alongside
+freshness_state from the same existing owner. The former substring
+assertion accepted only an import with freshness_state first. The
+correction checks the actual AST-resolved import binding instead: the
+canonical owner remains required, and imports from the former alternate
+module remain forbidden, including aliased imports. It changes no
+production code, freshness authority, payload or qualification gate.

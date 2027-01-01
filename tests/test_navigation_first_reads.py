@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pytest
 from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
+from test_structural_locality_freshness import assert_navigation_retry_freshness
 
 from hashmarks.navigation_table import navigation_table
 from hashmarks.store import _queries
@@ -144,7 +145,9 @@ def test_first_read_edit_releases_snapshot_before_reconciliation(
             report = cm.structure.navigation_profile(result_mode="diagnostics")
         costs = assert_object(report["diagnostics"])
         assert assert_object(costs["observation"])["abandoned_attempts"] == 1
-        assert report["profile"] == cm.structure.navigation_profile()
+        assert_navigation_retry_freshness(
+            assert_object(report["profile"]), cm.structure.navigation_profile()
+        )
         assert "worker.py::updated" in str(report["profile"])
 
 

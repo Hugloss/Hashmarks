@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Literal, cast, overload
 
 from hashmarks.digest import hash_file
 from hashmarks.evidence_context import evidence_context_identity
-from hashmarks.freshness import freshness_state
+from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED, freshness_state
 from hashmarks.operation_contract import (
     operation_response,
     operation_schema,
@@ -716,7 +716,7 @@ class TaskEvidencePacketMixin(
             return {
                 "state": freshness,
                 "reason": gap or "filesystem-continuity-unproven",
-                "evidence_needed": "complete generation-bound identity or live watcher observation",
+                "evidence_needed": CONTINUITY_EVIDENCE_NEEDED,
             }
         return {
             "state": freshness,

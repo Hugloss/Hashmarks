@@ -1,0 +1,33 @@
+"""Validate complete receipt bytes and compute local tokenizer observations."""
+import hashlib
+import json
+from pathlib import Path
+
+import tiktoken
+
+
+root = Path(__file__).resolve().parent
+baseline, candidate = [json.loads((root / f"{name}.json").read_text()) for name in ("baseline", "candidate")]
+assert baseline["fixture_sha256"] == candidate["fixture_sha256"]
+assert baseline["cases"] == candidate["cases"]
+encodings = {name: tiktoken.get_encoding(name) for name in ("o200k_base", "cl100k_base")}
+rows = []
+for channel in ("cli", "sdk"):
+    for case in baseline["cases"]:
+        record = {"channel": channel, "case": case}
+        packets = []
+        for variant, data in (("baseline", baseline), ("candidate", candidate)):
+            item = data[channel][case]
+            text = item["text"]
+            raw = text.encode()
+            assert len(raw) == item["bytes"]
+            assert hashlib.sha256(raw).hexdigest() == item["sha256"]
+            packet = json.loads(text)
+            packets.append(packet)
+            record[variant] = {"bytes": len(raw), "rows": len(packet["results"]), "tokens": {name: len(enc.encode(text)) for name, enc in encodings.items()}}
+        record["packet_equal"] = packets[0] == packets[1]
+        if case in ("hybrid", "path"):
+            assert record["packet_equal"]
+            assert baseline[channel][case]["text"] == candidate[channel][case]["text"]
+        rows.append(record)
+print(json.dumps({"tiktoken": tiktoken.__version__, "fixture_sha256": baseline["fixture_sha256"], "rows": rows}, indent=2))

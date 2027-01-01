@@ -221,6 +221,17 @@ Search owner. Context uses `CodeMap.context.build()`, `.orient()`, `.task()`,
 root methods and query/context cache fields are removed. Normalized find routes
 travel with their evidence; presentation does not classify the query again.
 
+The canonical `CodeMap.search.packet()` / CLI / MCP `find` observation routes
+an identifier query to case-sensitive exact declaration locators only, including
+same-name occurrences and fresh native display names. An empty `results` list
+is not an absence claim unless the packet separately admits negative evidence
+within its declared scope. Nonidentifier routes keep bounded lexical retrieval;
+use multiple search terms to explore a concept instead of supplying one exact
+name. `CodeMap.search.find()` remains the broad candidate producer for task and
+context composition. Exact packet omissions identify which bound or discovery
+scope prevented completeness; `scope_completion_requirements`, when present,
+states what evidence would complete that scope, independently of freshness.
+
 In `CodeMap.context.work(action)`, an oversized Python signature contributes
 at most 512 UTF-8 bytes of signature text to its role anchor. The anchor labels
 the prefix `signature preview` and carries `signature_truncated: true`. A

@@ -366,7 +366,7 @@ def test_mcp_correlation_round_trips_max_repeated_anchor_set(
 def test_mcp_find_truncated_only_when_an_extra_hit_exists(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     (repo / "src" / "feature_two.py").write_text(
-        "def flare041_second(value: int) -> int:\n    return value + 2\n",
+        "def flare041(value: int) -> int:\n    return value + 2\n",
         encoding="utf-8",
     )
     surface = HashmarksMcpSurface(str(repo), state_dir=str(tmp_path / "state"))

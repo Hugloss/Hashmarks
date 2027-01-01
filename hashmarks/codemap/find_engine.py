@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
-from hashmarks.freshness import freshness_state
+from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED, freshness_state
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 from hashmarks.records import EvidenceVisibility
 
@@ -83,6 +83,18 @@ def _find_claim_scope(intent: str) -> str:
     }.get(intent, "bounded-retrieval-only")
 
 
+def _find_exact_identifier(query: str, hit: SearchHit) -> bool:
+    if query in {hit.name, hit.qualname}:
+        return True
+    return (
+        hit.qualname is not None
+        and hit.kind != "native-definition"
+        and hit.path.lower().endswith((".py", ".pyi"))
+        and hit.name == query.rsplit(".", 1)[-1]
+        and query == hit.qualname.partition("@L")[0]
+    )
+
+
 def _find_exact_targets(
     query: str,
     intent: str,
@@ -92,14 +104,7 @@ def _find_exact_targets(
         return {
             (hit.path, hit.qualname or hit.name, hit.start_line)
             for hit in hits
-            if query in {hit.name, hit.qualname}
-            or (
-                hit.qualname is not None
-                and hit.kind != "native-definition"
-                and hit.path.lower().endswith((".py", ".pyi"))
-                and hit.name == query.rsplit(".", 1)[-1]
-                and query == hit.qualname.partition("@L")[0]
-            )
+            if _find_exact_identifier(query.strip(), hit)
         }
     if intent == "path":
         normalized = query[2:] if query.startswith("./") else query
@@ -110,6 +115,23 @@ def _find_exact_targets(
             or ("/" not in normalized and hit.path.rsplit("/", 1)[-1] == normalized)
         }
     return set()
+
+
+def _find_completion_requirements(omissions: Sequence[str]) -> list[str]:
+    requirements: list[str] = []
+    if "find-discovery-scope-incomplete" in omissions:
+        requirements.append("unscoped repository indexing with no skipped discoveries")
+    if "find-result-limit" in omissions:
+        requirements.append("a result limit covering all observed exact locators")
+    if set(omissions) & {
+        "find-exact-symbol-limit",
+        "find-native-definition-limit",
+        "find-rerank-limit",
+    }:
+        requirements.append("a complete exact candidate window; larger limits may help")
+    if "find-native-definition-locator-collision" in omissions:
+        requirements.append("native definition identities distinguished at the locator")
+    return requirements
 
 
 def _find_claim_fields(
@@ -223,8 +245,8 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         *,
         limit: int = FIND_DEFAULT_OPTIONS.limit,
     ) -> dict[str, object]:
-        """Return the canonical repository find observation for every transport."""
-        evidence = self._find_evidence(query, limit=limit)
+        """Return exact identifiers or bounded search for every public transport."""
+        evidence = self._find_evidence(query, limit=limit, exact_identifiers=True)
         route = evidence.route
         generation, identity_generation, stale = self.reads.generation_status()
         freshness = freshness_state(stale)
@@ -249,9 +271,17 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
             "freshness": freshness,
             **claims,
         }
+        if route.intent.value == "identifier" and evidence.bound_reasons:
+            result["scope_completion_requirements"] = _find_completion_requirements(
+                evidence.bound_reasons
+            )
+        if stale is None:
+            result["freshness_evidence_needed"] = CONTINUITY_EVIDENCE_NEEDED
         return validate_operation_response("find", result)
 
-    def _find_evidence(self, query: str, *, limit: int) -> _FindEvidence:
+    def _find_evidence(
+        self, query: str, *, limit: int, exact_identifiers: bool = False
+    ) -> _FindEvidence:
         self.reads.ready()
         if not query.strip():
             raise ValueError("query must not be empty")
@@ -262,10 +292,15 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
             self.files.policy_fingerprint(),
             query,
             int(limit),
+            exact_identifiers,
         )
-        result, _shared = self._find_flight.run(
-            key, lambda: self._find_compose(query, limit=limit)
-        )
+
+        def compose() -> _FindEvidence:
+            if exact_identifiers:
+                return self._find_compose(query, limit=limit, exact_identifiers=True)
+            return self._find_compose(query, limit=limit)
+
+        result, _shared = self._find_flight.run(key, compose)
         return result
 
     def _find_context(self, query: str, limit: int) -> _FindContext:
@@ -409,13 +444,16 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
                 )
                 candidates[key] = row
 
-    def _find_native_rows(self, ctx: _FindContext) -> list[dict]:
+    def _find_native_rows(
+        self, ctx: _FindContext, *, exact_name: bool = False
+    ) -> list[dict]:
         rows: list[dict] = []
-        for term in (ctx.query, *ctx.raw_words):
+        terms = (ctx.query.strip(),) if exact_name else (ctx.query, *ctx.raw_words)
+        for term in terms:
             if term.strip():
                 bound = max(30, ctx.limit * 3)
                 selected, reached_bound = self.native._fresh_native_definitions(
-                    term, limit=bound
+                    term, limit=bound, exact_name=exact_name
                 )
                 if reached_bound:
                     ctx.bound_reasons.add("find-native-definition-limit")
@@ -456,11 +494,15 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         }
 
     def _find_add_native_candidates(
-        self, ctx: _FindContext, candidates: dict[_FindCandidateKey, dict]
+        self,
+        ctx: _FindContext,
+        candidates: dict[_FindCandidateKey, dict],
+        *,
+        exact_name: bool = False,
     ) -> None:
         if not ctx.route.native_definitions:
             return
-        native_rows = self._find_native_rows(ctx)
+        native_rows = self._find_native_rows(ctx, exact_name=exact_name)
         file_rows = self.reads.file_rows(str(row["path"]) for row in native_rows)
         for row in native_rows:
             mapped = file_rows.get(str(row["path"]))
@@ -843,17 +885,46 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         state.selected.sort(key=lambda hit: (-hit.score, hit.path, hit.start_line or 0))
         return tuple(state.selected[: ctx.limit])
 
+    def _find_identifier_hits(self, ctx: _FindContext) -> _FindEvidence:
+        """Read exact declaration occurrences before applying the public bound."""
+        query = ctx.query.strip()
+        bound = min(max(100, ctx.limit * 8), 1024)
+        rows = self.store.visible_symbol_candidates(query, limit=bound)
+        if len(rows) >= bound:
+            ctx.bound_reasons.add("find-exact-symbol-limit")
+        candidates: dict[_FindCandidateKey, dict] = {
+            (str(row["path"]), str(row["qualname"]), "symbol"): {
+                "row_type": "symbol",
+                **row,
+            }
+            for row in rows
+        }
+        self._find_add_native_candidates(ctx, candidates, exact_name=True)
+        ranked = [
+            hit
+            for hit in self._find_rank_candidates(ctx, candidates)
+            if _find_exact_identifier(query, hit)
+        ]
+        if len(ranked) > ctx.limit:
+            ctx.bound_reasons.add("find-result-limit")
+        return _FindEvidence(
+            tuple(ranked[: ctx.limit]), tuple(sorted(ctx.bound_reasons)), ctx.route
+        )
+
     def _find_compose(
         self,
         query: str,
         *,
         limit: int = FIND_DEFAULT_OPTIONS.limit,
+        exact_identifiers: bool = False,
     ) -> _FindEvidence:
         if not query.strip():
             raise ValueError("query must not be empty")
         ctx = self._find_context(query, limit)
         if not self.index.has_discovery_baseline():
             ctx.bound_reasons.add("find-discovery-scope-incomplete")
+        if exact_identifiers and ctx.route.intent.value == "identifier":
+            return self._find_identifier_hits(ctx)
         candidates: dict[_FindCandidateKey, dict] = {}
         self._find_add_exact_candidates(ctx, candidates)
         bridge_rows = self._find_add_lexical_candidates(ctx, candidates)

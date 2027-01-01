@@ -305,13 +305,14 @@ def test_lexical_symbol_cut_counts_unmatched_rows_before_filtering(
     index.sync()
     search = _search(index)
     with search.reads.session():
+        broad = search._find_evidence("Quark007", limit=1)
         packet = search.packet("Quark007", limit=1)
         # Query-local scoring must not leak into the complete per-file rows.
         rows = search.reads.symbols_for_path("model.py")
         assert len(rows) == count
         assert not any("_relation_boost" in row or "row_type" in row for row in rows)
-    assert ("find-lexical-symbol-limit" in assert_array(packet["omissions"])) == (
-        count >= 1000
-    )
+    assert ("find-lexical-symbol-limit" in broad.bound_reasons) == (count >= 1000)
+    assert "find-lexical-symbol-limit" not in assert_array(packet["omissions"])
+    assert packet["completeness"] == "complete"
     assert packet["uniqueness_evidence"] == "not-admissible"
     assert assert_records(packet["results"])[0]["qualname"] == "Quark007"

@@ -1,0 +1,153 @@
+# Decision-evidence qualification: synchronization cut versus live continuity
+
+## Why the first answer was misleading
+
+The review's same-session difference is reproducible at base
+`1f82f1ef418b71ce69222c528cf3a6141e8a1104`. Structural locality performs
+an explicit full CodeMap sync, whereas `find` reports the existing
+identity/watcher observation. Without a continuity observer, a completed
+sync at generation 1 can support a locality measurement while `find`
+correctly retains unknown live freshness at the same generation. It would
+be wrong to promote `find` to current merely because an earlier request
+synchronized the map.
+
+There was also a distinct correctness defect: structural locality marked
+**any** requested refresh current, even if the `SyncResult` recorded skipped
+inputs or the observer explicitly reported stale. Navigation profiles had
+the same unchecked current branch for skipped inputs. The raw generation
+could therefore agree while the scope underlying the claimed measurement
+was incomplete. The pure comparator accepted explicit-sync labels without
+establishing that the sync had no skipped inputs.
+
+The existing synchronization result now qualifies the explicit-sync
+projection. `generation-bound-full-sync` requires matching generation,
+no skipped inputs and no reported stale observation. Skips or an intervening
+publication remain unknown and name the missing sync proof; observed stale
+remains stale. Locality and the navigation profile share the projection.
+The comparator rejects legacy unqualified explicit-sync labels instead
+of using a packet digest as a substitute for missing proof. In `find`,
+`freshness_evidence_needed` names the existing continuity requirement when
+unknown, using the same phrase already present in task evidence. Neither
+query changes the underlying observer status, exact matching, ranking,
+negative evidence, static call coverage or test relevance.
+
+No new tool, mode, storage, additional sync or identity/watcher observation
+was added. The original structural-locality module shrank from 1,593 to
+1,582 lines. The response fields are additive; stricter current qualification
+is intentional. The comparator retains independent admissibility checks.
+
+## Actual native CLI and SDK results
+
+Each arm used a separate installed editable checkout and separate state on
+CPython 3.11.18, MCP SDK 2.2.0, Linux, affinity CPU 0–1. Both generated the
+same three-file synthetic repository (`api.py`, a real importing caller
+`use.py`, and unrelated `other.py`). It was a temporary Git repository,
+not private or benchmark source material. For the middle stage, the caller
+changed the bytes of `other.py` and set permission mode 000. The target and
+its exact caller remained readable. Restoring permissions allowed the next
+full sync to regain coverage. An exploratory probe instead making the
+related caller unreadable failed with native permission denial; that was
+not a returned freshness packet and is not counted as a reproduction here.
+
+Nine CLI requests and nine actual SDK stdio requests per arm exercised
+three tools across the three stages. The SDK used one retained server
+session, not a series of independently simulated surface calls. All nine
+pairs in each arm have equal decoded CLI and native `structuredContent`
+packets. The raw SDK text and structured packets are retained separately
+within their exact serialized SDK result. No watcher/identity service was
+available to these paired requests.
+
+| Stage | Generation | Baseline locality | Corrected locality | Baseline profile | Corrected profile | Find both arms |
+| --- | ---: | --- | --- | --- | --- | --- | --- |
+| Initial readable | 1 | current | current, qualified sync | current | current, qualified sync | unknown |
+| Unreadable changed member | 2 | **current** | **unknown, skipped inputs** | **current** | **unknown, skipped inputs** | unknown; incomplete discovery |
+| Permissions restored | 3 | current | current, qualified sync | current | current, qualified sync | unknown |
+
+Across the paired arms, `find` differs only by `freshness_evidence_needed`.
+The native structural and navigation results differ by freshness and the
+necessary producer/content identities, including the producer/content
+identities inside structural locality's resource-lifecycle evidence.
+The observed exact caller count remains 1 in all six native locality
+stage pairs. No unobserved caller is claimed absent. The native find
+negative and uniqueness qualifiers remain unchanged.
+
+A separate live watcher control actually ran the native `map watch`
+process for the same workspace and state. Four exact find receipts show
+unknown, unknown (first poll), current (second poll), and unknown after
+that watcher exited. The same generation 1 is retained throughout. Only
+when the watcher establishes clean continuity does the exact symbol's
+uniqueness become admissible within its declared scope. The unknown hint
+is absent then and returns after the watcher exits. The control demonstrates
+the missing proof is obtainable with an existing product operation; it is
+not a new action performed by the read-only MCP tool.
+
+## Evidence size, not actual host billing
+
+The exact response text and canonical compact structured JSON were measured
+using tiktoken 0.12.0 (`o200k_base` and `cl100k_base`). The complete receipt
+inventory is in `qualification.json` with per-channel SHA-256, bytes and
+token counts. Hash-valued identity changes contribute small changes to
+these token counts. The extra qualification has an explicit, measured
+cost; it is not claimed to be a token saving by itself.
+
+| Native model-facing channel (not a host transcript) | Stage | Bytes before → after | o200k tokens before → after | cl100k tokens before → after |
+| --- | --- | ---: | ---: | ---: |
+| Locality `view=calls` text | Initial | 708 → 746 | 208 → 212 | 205 → 209 |
+| Locality `view=calls` text | Skipped | 708 → 809 | 204 → 224 | 201 → 221 |
+| Locality full structured | Skipped | 4,530 → 4,631 | 1,375 → 1,388 | 1,350 → 1,362 |
+| Find text or structured | Initial | 838 → 931 | 220 → 235 | 215 → 230 |
+| Find text or structured | Skipped | 899 → 992 | 235 → 250 | 229 → 244 |
+| Navigation text or structured | Initial | 3,027 → 3,065 | 860 → 863 | 853 → 856 |
+| Navigation text or structured | Skipped | 3,027 → 3,128 | 857 → 878 | 850 → 871 |
+
+The smallest first-response overhead (38 bytes on clean structural/profile
+text, 93 bytes on unknown find) buys a direct explanation rather than
+requiring the agent to read the full packet or ask another freshness
+question. No avoided follow-up rate, model token usage, actual Claude
+Code/ChatGPT delivery, model preference, or ranking efficacy was measured.
+No external model was invoked.
+
+## Reproduction
+
+`source-sha256.txt` pins the changed producer and regression source used
+for this run before documentation. Install the exact base and candidate
+locked environments and copy `probe.py.txt` outside the target tree as a
+Python file. Execute separately with their installed Python interpreters:
+
+```sh
+taskset -c 0,1 "$PRODUCER/.venv/bin/python" "$PROBE" "$OUT"
+```
+
+The exact output receipts are `baseline.json` and `candidate.json` (18
+requests each). `watcher_probe.py.txt` reproduces the separate actual
+watcher control (`watcher.json`); the number of startup polls can vary.
+The code is intentionally local to the synthetic fixture and never
+calls a user repository or host model. Use the same tiktoken version to
+recompute and compare `qualification.json`:
+
+```sh
+python replay.py.txt "$EVIDENCE_DIRECTORY" > replayed.json
+cmp replayed.json "$EVIDENCE_DIRECTORY/qualification.json"
+```
+
+The frozen tests cover the distinct sync/continuity basis, skipped inputs
+and restoration, navigation parity, observed stale, intervening publication,
+positive identity-backed authority, and legacy/contradictory comparison
+proof. Six of seven fail on the original code (the identity-backed positive
+control passes); all seven pass on the corrected producer.
+
+A broad affected ring initially reported 1,291 passed, 13 skipped, and four
+navigation assertions that had previously treated a generation-reconciled
+retry as equivalent to a later full sync. The accepted retry's facts were
+identical, but its original full sync belonged to the earlier generation.
+The four tests now explicitly assert the changed freshness qualification,
+recompute the content identity, and require equality of every other
+packet field against a fresh full sync. All 46 tests in the four updated
+regression files pass. No code change was made to force a new sync or
+weaken the existing generation/target/overlap checks.
+
+Full `make agent-preflight` passed (1,328 Python files formatted/linted,
+zero lint-debt findings); `ty` and Pyright passed for all changed Python
+files. Evidence replay was byte-identical and verified that all 18 paired
+native packets retain every non-freshness fact, allowing only producer
+and content identity changes required by the changed implementation.

@@ -92,6 +92,7 @@ _CONTEXT_KEYS = frozenset(
         "query_intent",
         "omissions",
         "admissibility_reasons",
+        "scope_completion_requirements",
         "uniqueness_evidence",
         "observed_exact_match_count",
         "before_repository_binding",

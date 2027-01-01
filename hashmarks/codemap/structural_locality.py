@@ -57,6 +57,7 @@ from .structural_locality_model import (
     locality_coordinate,
     locality_dimensions,
     locality_edge_record,
+    locality_freshness,
     locality_identity,
     locality_measurement_identity,
     locality_parser_provenance,
@@ -72,6 +73,7 @@ if TYPE_CHECKING:
     from .decision_session import DecisionScope
     from .evidence_graph import RepositoryRelationships
     from .import_resolution import RepositoryImports
+    from .model import SyncResult
     from .native_evidence import RepositoryNativeEvidence
     from .repository_source import RepositorySource
 
@@ -81,12 +83,6 @@ _LOCALITY_SYMBOL_CANDIDATE_LIMIT = 64
 
 def _is_call_value(node: ast.AST | None) -> bool:
     return isinstance(node.value if isinstance(node, ast.Await) else node, ast.Call)
-
-
-def _freshness(stale: object) -> str:
-    if type(stale) is bool:
-        return "stale" if stale else "current"
-    return "unknown"
 
 
 def _binding_result(
@@ -992,13 +988,12 @@ class RepositoryStructure(ReadScopeOwner):
         self._validate_locality_bounds(
             max_depth, call_limit_per_symbol, ref_limit_per_symbol
         )
-        if refresh:
-            self.index.sync()
+        sync = self.index.sync() if refresh else None
         with self.reads.session() as scope, self.imports._observe_call_inputs():
             scope._source_member_reads.discard_members()
             if result_mode == "dependents":
                 result = structural_dependents(
-                    self, target, ref_limit=ref_limit_per_symbol
+                    self, target, ref_limit=ref_limit_per_symbol, sync=sync
                 )
             elif result_mode == "relationships":
                 result = semantic_relationship_observation(
@@ -1010,7 +1005,7 @@ class RepositoryStructure(ReadScopeOwner):
                     max_depth=max_depth,
                     call_limit_per_symbol=call_limit_per_symbol,
                     ref_limit_per_symbol=ref_limit_per_symbol,
-                    refresh=refresh,
+                    sync=sync,
                 )
                 if captures:
                     result["supplied_relationship_observation"] = (
@@ -1407,7 +1402,7 @@ class RepositoryStructure(ReadScopeOwner):
         max_depth: int = 2,
         call_limit_per_symbol: int = DEFAULT_CALL_LIMIT,
         ref_limit_per_symbol: int = DEFAULT_REF_LIMIT,
-        refresh: bool = True,
+        sync: SyncResult | None = None,
     ) -> dict[str, object]:
         """Return bounded structural facts reachable from one exact symbol.
 
@@ -1452,13 +1447,9 @@ class RepositoryStructure(ReadScopeOwner):
             "verification_max_depth": VERIFICATION_MAX_DEPTH,
             "target_resolution": "exact-path-qualname",
             "call_resolution": "unambiguous-indexed-symbol-only",
-            "refresh": refresh,
+            "refresh": sync is not None,
         }
         parser_provenance = locality_parser_provenance(self.index.range_provider)
-        freshness_fields = self.reads.freshness_fields()
-        freshness_state = (
-            "current" if refresh else _freshness(freshness_fields.get("stale"))
-        )
         semantic = {
             "schema": STRUCTURAL_LOCALITY_SCHEMA,
             "provider": "hashmarks",
@@ -1472,11 +1463,9 @@ class RepositoryStructure(ReadScopeOwner):
             ),
             "target": target,
             "target_symbol_id": locality_symbol_id(target_row),
-            "freshness": {
-                **freshness_fields,
-                "state": freshness_state,
-                "basis": "explicit-sync" if refresh else "observer-status",
-            },
+            "freshness": locality_freshness(
+                self.reads.generation_status_detail(), sync
+            ),
             "bounds": configuration,
             "nodes": ordered_nodes,
             "edges": sorted(

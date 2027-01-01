@@ -295,13 +295,13 @@ class EvidenceFreshnessMixin:
         ]
 
     def _fresh_native_definitions(
-        self, query: str, *, limit: int = 100
+        self, query: str, *, limit: int = 100, exact_name: bool = False
     ) -> tuple[list[dict], bool]:
         if TYPE_CHECKING:
             self = cast("RepositoryNativeEvidence", self)
         # A stale prefix must not hide a potentially fresh suffix beyond the
         # storage window. Count the raw cut before filtering freshness.
-        rows = self.store.native_definitions(query, limit=limit)
+        rows = self.store.native_definitions(query, limit=limit, exact_name=exact_name)
         return (
             [
                 row
