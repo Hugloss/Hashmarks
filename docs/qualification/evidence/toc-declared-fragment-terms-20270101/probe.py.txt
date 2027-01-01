@@ -1,0 +1,47 @@
+"""Paired native documentation fragment lookup, public fixed checkout."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,out=map(Path,sys.argv[1:4]); mode=sys.argv[4]
+workspace="/PATH/PUBLIC_CHECKOUT";state="/PATH/STATE"
+cmd=[str(new/".venv/bin/hashmarks"),"--workspace",workspace,"--state-dir",state]
+cases={"fragment":["Where do I find ChatGPT through secure MCP tunnel?","Where do I find continue a bounded overlap preview?","Where do I find five question QA for declarations and relationships?"],"plain":["Where do I find byte range receipts?","Where do I find semantic state owners?"],"unknown":["Where do I find unfindable unicorn term?"]}
+expected=[("docs/integration/MCP.md","chatgpt-through-secure-mcp-tunnel"),("docs/reference/STRUCTURAL_LOCALITY.md","continue-a-bounded-overlap-preview"),("docs/qualification/REPOSITORY_QUALITY.md","five-question-qa-for-declarations-and-relationships")]
+rows=[]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def record(case,arm,i,start,text,structured=None):
+ body=json.loads(text);toc=body["documentation_toc"]
+ assert toc["negative_evidence_admissible"] is False
+ assert structured is None or body==structured
+ if case=="fragment":
+  for topic,(path,fragment) in zip(toc["topics"],expected,strict=True):
+   assert any(e.get("target")==path and e.get("declared_fragment")==fragment for e in topic["entries"])
+   if arm=="new":
+    assert len(topic["entries"])==1 and topic["selection"]=="all-topic-terms"
+    assert "section_followthrough" not in topic
+  if arm=="new":assert "section_documents" not in toc
+ row={"case":case,"arm":arm,"round":i,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ rows.append(row);out.write_text(json.dumps(rows,separators=(",",":"))+"\n")
+def cli(case,arm,i):
+ args=[*cmd,"orient"]
+ for q in cases[case]:args.extend(["--toc",q])
+ start=time.perf_counter_ns()
+ p=subprocess.run(args,cwd=workspace,env=env(arm),capture_output=True,check=True)
+ record(case,arm,i,start,p.stdout.decode())
+async def mcp(case,arm,i):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","repository_context"],cwd=workspace,env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   arguments={"result_mode":"toc","toc_query":cases[case] if len(cases[case])>1 else cases[case][0]}
+   assert not (await c.call_tool("repository_context",arguments)).is_error
+   start=time.perf_counter_ns();reply=await c.call_tool("repository_context",arguments)
+   assert not reply.is_error
+   record(case,arm,i,start,reply.content[0].text,reply.structured_content)
+for i in range(3):
+ for case in cases:
+  for arm in (("old","new") if i%2==0 else ("new","old")):
+   if mode=="cli":cli(case,arm,i)
+   else:asyncio.run(mcp(case,arm,i))

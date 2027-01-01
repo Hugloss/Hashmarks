@@ -1,0 +1,106 @@
+[
+  {
+    "source": "hm-fragwords-mcp.json",
+    "original_sha256": "2e5a3e864879b934ad976f5d4965297ed525ed78e71d3123d9a9d46907e411dd",
+    "sanitized_sha256": "29fd72a41b7bbfa5401950c55f3ebeda93ed0e839df920e973ac7dca0a0b60c3",
+    "chunks": [
+      "hm-fragwords-mcp.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-cli.json",
+    "original_sha256": "c2394e1a6e4109e1123c827c0d0b806e115a0afe38f32db98ed6543ad70f9adb",
+    "sanitized_sha256": "51978f05421166deeada0f76295a6223b8db118015c30ec66f2ffb6aa822b568",
+    "chunks": [
+      "hm-fragwords-cli.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-new.json",
+    "original_sha256": "12ce45ae1cfb4e5dcd27eee14811d9ef05598aa90c82f85a2cc353b4f23dea8e",
+    "sanitized_sha256": "904cc11722b1fcf7e2b8e35b962e81fddbac051a6d1ce21ee1a660f0541576c1",
+    "chunks": [
+      "hm-fragwords-new.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-old.json",
+    "original_sha256": "2be427fcfe0948758eec5d30091b68a723061716ca9e1378eaae2e8a3a62ca1b",
+    "sanitized_sha256": "7951f95dbd51655a8043b27e1602da4dc817201c216f38c637e936349288a8e5",
+    "chunks": [
+      "hm-fragwords-old.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-agent-high-new.jsonl",
+    "original_sha256": "45e67d56abfe4d80c7f5e32e73e175d4247937f2c53049e4461df49d2e12a6d8",
+    "sanitized_sha256": "80a55bb01c6f0e9e65009cdf4f7f338e2d909362069768503ddcad58e0e4df0e",
+    "chunks": [
+      "hm-fragwords-agent-high-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-agent-low-new.jsonl",
+    "original_sha256": "b47114dfb6d9ece49f7c1fe8e13dfd47180b7d4681055eea434b6ec196b9be21",
+    "sanitized_sha256": "501e79a2658a3e1e335142941b2395f6f560e79bec5feba69fa79cee4f8df097",
+    "chunks": [
+      "hm-fragwords-agent-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-agent-high-old.jsonl",
+    "original_sha256": "e66e544f99c858c1100b8c8053d15570f6341e4a1a6d0df98d2b766ad2ed9583",
+    "sanitized_sha256": "1e9f24cab405d9b6c14c6c695c0e825847dc266be07c9fa31054e34bf49f06e1",
+    "chunks": [
+      "hm-fragwords-agent-high-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-agent-low-old.jsonl",
+    "original_sha256": "845c3c104ec43fe6ea7ef8fc052e642f6d462238a8b6870053f27d8521fe723e",
+    "sanitized_sha256": "32bf49a2c87d5aae4d769fff329ddfb4ae6f7a201c1253b0c7fb95076a448d33",
+    "chunks": [
+      "hm-fragwords-agent-low-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-ty.log",
+    "original_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "sanitized_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "chunks": [
+      "hm-fragwords-ty.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-base-test-repro.log",
+    "original_sha256": "9edadc073e4b84a490ab089ef18d5b47e5cdfea2d36942410a50aafcfb2c6f58",
+    "sanitized_sha256": "9edadc073e4b84a490ab089ef18d5b47e5cdfea2d36942410a50aafcfb2c6f58",
+    "chunks": [
+      "hm-fragwords-base-test-repro.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-base-test.log",
+    "original_sha256": "eb1e6aa9347bc3fc35113f1462e6af499b2abd6d304b2b8621ec302eb5d28331",
+    "sanitized_sha256": "4eb7c19ef7b8fa6d95bcba183eae1bc0c528e6e68b0c9ebb3a27cd16eb4590f9",
+    "chunks": [
+      "hm-fragwords-base-test.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-integrated.log",
+    "original_sha256": "c2388904829c9ad62a35a0f5ada85370c0e357aac9659fcc0514a83a8303c21e",
+    "sanitized_sha256": "c2388904829c9ad62a35a0f5ada85370c0e357aac9659fcc0514a83a8303c21e",
+    "chunks": [
+      "hm-fragwords-integrated.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-fragwords-tests.log",
+    "original_sha256": "4d4d62cadb5d58972fc95a2ab0e401a9eeff1ece63a2b36771f19d709d5ff8f1",
+    "sanitized_sha256": "4d4d62cadb5d58972fc95a2ab0e401a9eeff1ece63a2b36771f19d709d5ff8f1",
+    "chunks": [
+      "hm-fragwords-tests.log.00.zlib.b64"
+    ]
+  }
+]
