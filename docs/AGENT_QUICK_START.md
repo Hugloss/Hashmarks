@@ -195,18 +195,30 @@ outgoing calls and callers together, or a nonzero depth for wider
 structural evidence. The same file-diverse preview applies to member-brief.
 
 ```bash
-hashmarks structural-locality prices.py::total --max-depth 1 --call-limit 16 --ref-limit 32
+hashmarks structural-locality prices.py::total --max-depth 1 --ref-limit 32
+```
+
+The equivalent MCP request is
+`structural_locality({"target":"prices.py::total","max_depth":1,"ref_limit":32})`.
+Use `--ref-limit` on the CLI or `ref_limit` in MCP to bound the number of
+indexed reference candidates per symbol (1–1024, default 256). Both examples
+keep the default limit of 64 calls per symbol. Only the CLI offers
+`--call-limit`. The `member` and `member-brief` modes cap the search at 32
+reference candidates and 16 calls. Even a larger search cannot rule out
+other callers.
+
+In MCP, `view=calls` selects full default evidence and limits the text to
+direct calls. Dynamic callers can remain unresolved. The `relationships`
+result mode reports explicit semantic relationship claims and cannot
+provide a complete caller inventory.
+
+Before moving a symbol, inspect callers and dependencies on both sides
+of the proposed move. Hashmarks does not choose or execute the move.
+
+```bash
 hashmarks deps checkout.py
 hashmarks deps prices.py
 ```
-
-MCP `structural_locality` accepts the exact `target` and `max_depth` but uses
-its existing default per-symbol call/reference bounds. `view=calls` selects
-full default evidence and limits the text to direct calls. Dynamic callers can
-be unresolved and the `relationships` result mode is for explicit semantic
-relationship claims, not a complete caller inventory. Inspect dependency and
-caller evidence on both sides of a proposed move; Hashmarks does not choose
-or execute the move.
 
 ## Which tests are structurally related before editing?
 
