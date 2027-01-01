@@ -78,6 +78,7 @@ _EXPECTED = {
         "member": "hashmarks.source-observation.v1",
         "scope": "hashmarks.scoped-source-occurrences.v1",
         "literals": "hashmarks.scoped-source-literal-set.v1",
+        "anchors": "hashmarks.scoped-source-line-anchors.v1",
         "range": "hashmarks.source-range-receipt.v1",
         "ecmascript": "hashmarks.ecmascript-source-observation.v1",
         "bindings": "hashmarks.source-bindings.v1",

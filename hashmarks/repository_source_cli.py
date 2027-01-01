@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from . import operation_contract as _help
+from .codemap.scoped_source_anchors import validated_scoped_anchors
 from .codemap.source_line_correspondence import validated_source_lines
 from .errors import RepositoryCliError
 from .paths import normalize_relative_path
@@ -44,17 +45,34 @@ def _source_literal_observation(
     )
 
 
+def _source_anchor_cli_request(args: Namespace) -> dict[str, list[int]]:
+    if args.literal or args.balance_paths or args.context_lines:
+        raise RepositoryCliError("anchors mode uses explicit PATH:LINE locators only")
+    requested: dict[str, list[int]] = {}
+    for value in args.path:
+        path, separator, line = value.rpartition(":")
+        if not separator or not line.isascii() or not line.isdecimal():
+            raise RepositoryCliError("anchors mode requires PATH:LINE locators")
+        requested.setdefault(path, []).append(int(line))
+    return validated_scoped_anchors(requested)
+
+
+def _observe_scoped_anchors(
+    codemap: CodeMap, requested: dict[str, list[int]]
+) -> object:
+    codemap.index.sync(list(requested))
+    return codemap.source.scoped_anchors(requested)
+
+
 def source_observation_request(args: Namespace) -> Callable[[CodeMap], object]:
     """Validate CLI selectors before opening repository state."""
     requested = validated_source_lines(args.line or ())
     mode = args.result_mode
     options = _source_observation_options(args)
-    _validate_source_literal_cli(args)
-    if mode in {"scope", "literals"}:
-        for path in args.path:
-            normalize_relative_path(path, allow_root=False)
-    if args.balance_paths and mode != "literals":
-        raise RepositoryCliError("--balance-paths requires literals mode")
+    if mode == "anchors":
+        selected = _source_anchor_cli_request(args)
+        return lambda codemap: _observe_scoped_anchors(codemap, selected)
+    _validate_source_cli_selectors(args)
 
     def observe(codemap: CodeMap) -> object:
         codemap.index.sync(args.path)
@@ -72,6 +90,15 @@ def source_observation_request(args: Namespace) -> Callable[[CodeMap], object]:
         return _source_literal_observation(codemap, args, requested)
 
     return observe
+
+
+def _validate_source_cli_selectors(args: Namespace) -> None:
+    _validate_source_literal_cli(args)
+    if args.result_mode in {"scope", "literals"}:
+        for path in args.path:
+            normalize_relative_path(path, allow_root=False)
+    if args.balance_paths and args.result_mode != "literals":
+        raise RepositoryCliError("--balance-paths requires literals mode")
 
 
 def _validate_source_literal_cli(args: Namespace) -> None:
@@ -145,11 +172,11 @@ def add_source_observation_cli(
     source.add_argument(
         "path",
         nargs="+",
-        help="explicit repository-relative members; up to 32 in scope/literals modes",
+        help="explicit repository-relative members; anchors mode uses PATH:LINE locators",
     )
     source.add_argument(
         "--result-mode",
-        choices=("member", "scope", "literals", "range", "ecmascript", "bindings"),
+        choices=tuple(_help.operation_modes("source_observation")),
         default="member",
         help=_help.SOURCE_MODE_HELP
         + "; scope/literals: exact literal occurrences in selected members",

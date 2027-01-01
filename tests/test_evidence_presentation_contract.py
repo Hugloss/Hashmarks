@@ -266,6 +266,13 @@ def native_packets(
             ),
             (
                 "source_observation",
+                "anchors",
+                codemap.source.scoped_anchors(
+                    {"src/owner.py": [2], "tests/test_owner.py": [2]}
+                ),
+            ),
+            (
+                "source_observation",
                 "range",
                 codemap.source.range_receipt(paths[0], start_byte=0, end_byte=6),
             ),
@@ -732,6 +739,18 @@ def test_service_transports_presentation_and_rejects_older_service(
         )
 
 
+def _source_anchor_mode_arguments(tool: str, mode: str) -> dict[str, object]:
+    if tool != "source_observation" or mode != "anchors":
+        return {}
+    return {
+        "paths": ["src/owner.py", "tests/test_owner.py"],
+        "context_lines": {
+            "anchors": {"src/owner.py": [2], "tests/test_owner.py": [2]},
+            "radius": 1,
+        },
+    }
+
+
 @pytest.mark.host_mcp_sdk
 @pytest.mark.skipif(not _MCP_AVAILABLE, reason="MCP extra is not installed")
 def test_sdk_calls_all_tools_with_native_defaults_and_optional_formats(
@@ -815,6 +834,7 @@ def test_sdk_calls_all_tools_with_native_defaults_and_optional_formats(
                         else {}
                     ),
                 }
+                request.update(_source_anchor_mode_arguments(contract.name, mode))
                 called = _tool_reply(await server.call_tool(contract.name, request))
                 _assert_mode_delivery(
                     contract, called, packets[contract.operation, mode], mode, format

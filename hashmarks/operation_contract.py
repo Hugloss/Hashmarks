@@ -68,7 +68,7 @@ SOURCE_BYTES_HELP = (
 SOURCE_LIMIT_HELP = "maximum source facts returned; omitted facts are not absence"
 SOURCE_MODE_HELP = (
     "member: one source member observation; range: exact byte range; "
-    "ecmascript: syntax facts; bindings: qualified source-local bindings"
+    "ecmascript: syntax facts; bindings: qualified source-local bindings; anchors: explicit physical lines across members"
 )
 FINDINGS_SCOPE_HELP = "path to inspect (default analyzer-nominated paths)"
 CHANGED_LINES_HELP = (
@@ -278,6 +278,7 @@ OPERATION_CONTRACTS = (
             ("member", "hashmarks.source-observation.v1"),
             ("scope", "hashmarks.scoped-source-occurrences.v1"),
             ("literals", "hashmarks.scoped-source-literal-set.v1"),
+            ("anchors", "hashmarks.scoped-source-line-anchors.v1"),
             ("range", "hashmarks.source-range-receipt.v1"),
             ("ecmascript", "hashmarks.ecmascript-source-observation.v1"),
             ("bindings", "hashmarks.source-bindings.v1"),

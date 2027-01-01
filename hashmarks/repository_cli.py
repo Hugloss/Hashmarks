@@ -770,7 +770,7 @@ def _source_observation_code(args: Namespace) -> int:
         value,
         mode=args.result_mode,
         presentation=args.presentation,
-        compact=bool(args.literal),
+        compact=bool(args.literal) or args.result_mode == "anchors",
     )
     return 0
 

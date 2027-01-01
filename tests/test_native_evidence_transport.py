@@ -825,6 +825,7 @@ def _assert_literal_wire_schema(tool: Tool) -> None:
         "member",
         "scope",
         "literals",
+        "anchors",
         "range",
         "ecmascript",
         "bindings",

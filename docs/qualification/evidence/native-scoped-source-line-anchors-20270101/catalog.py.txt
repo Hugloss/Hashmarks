@@ -1,0 +1,14 @@
+import asyncio,json,os,sys
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new=map(Path,sys.argv[1:3])
+async def collect(arm):
+ root="/PATH/PUBLIC_ARCHIVE_AND_BASE";state="/PATH/STATE"
+ p=StdioServerParameters(command=str(new/".venv/bin/hashmarks"),args=["--workspace",root,"--state-dir",state,"mcp"],cwd=root,env={**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"})
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   init=await c.initialize();tools=await c.list_tools()
+   result={"initialize":init.model_dump(mode="json",exclude_none=True),"tools":tools.model_dump(mode="json",exclude_none=True)}
+   Path(f"/PATH/OUTPUT/catalog-{arm}.json").write_text(json.dumps(result,separators=(",",":"))+"\n")
+for arm in ["old","new"]:asyncio.run(collect(arm))
