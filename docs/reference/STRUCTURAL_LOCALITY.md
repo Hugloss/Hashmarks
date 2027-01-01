@@ -43,8 +43,27 @@ decoy or an overlapping call line can still be a textual mention. Related
 tests retain their exact-caller/file-impact basis and are not sufficient test
 selection. Negative evidence is never admissible in this combined view.
 
-Use the legacy `result_mode=default` for full bounded structural-call details,
-or `source_observation` over explicit member paths for detailed text occurrences.
+### Check for callers outside the edited file
+
+The four-row previews for `exact_callers` and `unresolved_caller_candidates`
+each select one row per file for up to four files. Spare slots go to
+additional rows from those files.
+Selected rows keep their original order. When `omitted` is positive,
+`omitted_from_other_files` counts how many of those hidden **rows** came
+from files other than the target. For example, five local callers and one
+imported caller yield three local rows and the imported caller, with two
+rows omitted and zero omitted from other files. Zero describes only the
+observed rows. A reference limit or dynamic dispatch can still hide uses.
+
+To inspect all observed caller rows, use the same target and `--ref-limit`
+in default mode at depth zero. Inspect `nodes[0].exact_callers` and
+`nodes[0].unresolved_caller_candidates` separately.
+
+```bash
+hashmarks structural-locality src/orders.py::total --max-depth 0
+```
+
+Use `source_observation` over explicit member paths for detailed text occurrences.
 No output decides an edit, test execution or safe deletion.
 
 ## Direct exact-member evidence before an edit

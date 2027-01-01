@@ -167,6 +167,19 @@ graph or supplied LSP evidence use the existing locality modes.
 
 ## Who calls it, and what could a move affect?
 
+For a signature change, preview callers across files first. Check confirmed
+callers and unresolved candidates separately. If a group omits rows,
+`omitted_from_other_files` counts the hidden rows outside the target file.
+Use the second command to expand both groups within the same search bounds.
+An empty preview cannot rule out other uses.
+
+```bash
+hashmarks structural-locality prices.py::total --result-mode dependents
+hashmarks structural-locality prices.py::total --max-depth 0
+```
+
+These commands also show outgoing calls and file dependencies.
+
 ```bash
 hashmarks structural-locality prices.py::total --max-depth 1 --call-limit 16 --ref-limit 32
 hashmarks deps checkout.py

@@ -142,6 +142,18 @@ def test_public_quick_start_observes_callers_and_cycle_edges(
     assert locality["bounds"]["ref_limit_per_symbol"] == 32
     assert locality["nodes"][0]["exact_callers"][0]["path"] == "checkout.py"
     assert locality["claims"]["refactor_recommendation"] is False
+    with pytest.raises(SystemExit) as help_exit:
+        main(["structural-locality", "--help"])
+    assert help_exit.value.code == 0
+    examples = [
+        line.split()[1:]
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("  hashmarks structural-locality ")
+    ]
+    preview, expanded = (observe(*args) for args in examples)
+    assert preview["exact_callers"]["shown"] == expanded["nodes"][0]["exact_callers"]
+    assert preview["exact_callers"]["shown"][0]["path"] == "checkout.py"
+    assert expanded["bounds"]["max_depth"] == 0
     assert observe("deps", "checkout.py")["edges"][0]["resolved_paths"] == ["prices.py"]
     assert observe("deps", "prices.py")["edges"] == []
     assert observe("deps", "cycle_left.py")["edges"][0]["resolved_paths"] == [
