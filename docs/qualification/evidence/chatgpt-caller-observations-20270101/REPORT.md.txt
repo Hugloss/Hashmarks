@@ -1,0 +1,196 @@
+# ChatGPT chose search on both public caller tasks
+
+1 January 2027 · [Hashmarks #851](https://github.com/Hugloss/Hashmarks/issues/851)
+
+**Keep #851 open.** All 32 fresh sessions answered correctly. In the 24
+offered Hashmarks, none requested it, including help or a schema.
+Every session searched. The historical question named the three files,
+and the small mixed case had just six Python files. Both questions
+could be answered with one search. Neither tests discovery of an unknown
+change surface. The data cannot establish why a worker chose a tool.
+
+## What workers actually did
+
+| Public question | Correct / scheduled | Hashmarks requests / assisted sessions | Search | Read | List |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Historical #751, cold CLI option | 16/16 | 0/12 | 18 | 11 | 0 |
+| Mixed #843, warm MCP option | 16/16 | 0/12 | 16 | 5 | 8 |
+
+Each row had four bare, four baseline and eight candidate sessions.
+For each question all four bare, four baseline and eight candidate
+answers passed. All 58 relay requests succeeded without clipping.
+No Hashmarks operation was attempted by a worker. Actual worker-side
+first-use availability and latency therefore remain unobserved. Separate
+disposable checks exercised both installations through CLI and MCP.
+Each build's member-brief result matched across transports on mixed.
+
+The controller prepared 12 mixed indexes in 19.336 seconds total
+(median 1.416 seconds). None was used by a worker. Historical sessions
+started without an index. A separate experimental full sync before
+the plan took 143.547 seconds and left about 740 MiB of index state.
+We stopped staging more historical indexes after that measurement.
+Neither setup cost belongs in the search counts.
+
+## Follow-ups by assigned menu
+
+Each pair uses a distinct candidate session. Read the lists in replicate
+order, 85101 then 85102. Δ is candidate minus comparator. Percentage
+reduction uses sums within a row. A zero denominator has no percentage.
+These are descriptive differences between sessions that used ordinary
+tools. No reduction here can be attributed to Hashmarks execution.
+
+| Case | Requested effort | Comparator | Control | Candidate | Δ | Reduction |
+| --- | --- | --- | --- | --- | --- | ---: |
+| #751 | low | bare | 0, 0 | 1, 0 | +1, 0 | undefined |
+| #751 | low | baseline | 1, 1 | 0, 1 | −1, 0 | 50% |
+| #751 | high | bare | 2, 1 | 1, 1 | −1, 0 | 33.3% |
+| #751 | high | baseline | 1, 1 | 1, 1 | 0, 0 | 0% |
+| mixed | low | bare | 0, 1 | 1, 0 | +1, −1 | 0% |
+| mixed | low | baseline | 0, 0 | 0, 0 | 0, 0 | undefined |
+| mixed | high | bare | 2, 1 | 1, 1 | −1, 0 | 33.3% |
+| mixed | high | baseline | 2, 2 | 1, 1 | −1, −1 | 50% |
+
+Every paired accuracy difference is zero. Each row represents one
+question. Removing that question leaves zero pairs in the row.
+Repeat variation is visible above. There is no independent cross-case
+uncertainty estimate for any row. The cases differ in interface and
+cache state, so this table cannot compare CLI with MCP or cold with warm.
+
+## Decision checks
+
+EvalShot's strict expected-json-v2 accepted 32/32 gradeable answers.
+The historical source answer was independently reconstructed and
+matched its public commitment. The seven positive and nine negative
+grader controls passed on the pinned original EvalShot checkout. An
+initial check rejected a dirty checkout. It was repeated on a clean
+worktree. The answer grader blob is identical at both EvalShot revisions.
+
+Two independent ChatGPT reviewers received scrambled records with arm,
+effort and session labels removed. Both separately derived reference
+locations from source. They matched the path, line and text of all 288
+reported locations to observations in the corresponding session.
+
+| Location class | Correct | Extra | Missed |
+| --- | ---: | ---: | ---: |
+| Five changed helpers | 176 | 0 | 0 |
+| Unchanged control | 16 | 0 | 0 |
+| Local self call | 16 | 0 | 0 |
+| Uncertain external receiver | 64 | 0 | 0 |
+| Literal dynamic lookup | 16 | 0 | 0 |
+
+These are repeated observations of 18 distinct locations. All 16
+same-name method exclusions, 16 runtime uncertainty decisions and 16
+receiver uncertainty decisions were correct. No false confirmation or
+unsupported absence was observed. Four historical sessions saw the
+control call without its import line, 14 saw the method without its
+class header and eight mixed sessions missed the class header. The
+questions supplied relevant identities. Correct line recovery here
+cannot demonstrate that workers independently established all bindings.
+
+## How to read the evidence
+
+[PLAN.md.txt](PLAN.md.txt) was fixed in commit
+5b56a0cceec124e444b7caf90027b2e225268305 before worker launch, SHA-256
+e880b5a31525ad5464912c1fbaf30ed289c7ea793d78dd7c12af7d77bceec29d.
+The original [public manifest](https://github.com/Hugloss/Hashmarks/tree/ea5a2d7a16c44b6074ccb29301eccdc52f4e1274/benchmarks/repository_evaluation/manifests/caller_review_v1)
+and [preflight](../caller-study-preflight-20270101/REPORT.md.txt) remain
+unchanged. The host supplied fresh ChatGPT sessions without inherited
+conversation turns. We requested low and high effort. Effective model,
+effort, context, complete host permissions and total provider input and
+output are unverified. Only the local workloads were pinned to CPUs 0,1.
+
+[observations.jsonl](observations.jsonl) is one sanitized row per
+assignment. The controller copied each final JSON answer from the worker
+message for grading. Answers were identical within each question.
+Answer hashes cover compact sorted UTF-8 JSON. They can be checked
+against the historical commitment and the mixed object in
+synthetic-controls.json. The ledger contains no raw messages or call
+arguments and cannot independently prove provider provenance. Relay logs supply operation
+types, bytes and service milliseconds. Service timing excludes launching
+the relay itself. Job-to-first starts when the job was opened. First-to-last
+runs from the first request through the final relay response, including
+intervening waits. Neither measures end-to-end inference. The handoff
+size covers the menu and question, excluding platform instructions and
+clarifications. Worker response bytes exclude the agent host's rendering.
+The CLI menu added 92 bytes and the MCP menu added 108. Token usage and
+savings, including definitions and follow-ups, remain unknown.
+
+Seven sessions asked about running the local relay. Five received a
+scope clarification. For t18 and t23 the controller also passed the
+unchanged job text directly. Each received the case once. We kept the
+original sessions without retrying answers or replacing slots. Sessions
+could overlap. Assignment order followed the plan, but t12 opened
+before t11. Their observed order therefore failed to reverse. Removing
+all pairs with any nonstandard handoff leaves 12 pairs, 24 correct
+answers and zero calls in 18 assisted sessions. In that subset the
+mixed low baseline row disappears entirely. The remaining high bare
+#751 pair has two control follow-ups and one candidate follow-up. The
+remaining low bare mixed pair has one and zero. No worker was given
+instructions to prefer a particular tool.
+
+The menu was cooperative. We verified assigned source hashes after
+each session. This does not independently establish confinement or
+exclusive tool exposure. Worker choice refers only to the relay.
+Including job text, operation records, returned evidence and final
+answer text, the local sample was 180,244 bytes across 32 sessions,
+2,256–11,340 bytes per session. This excludes platform traces and
+indexes. No raw sessions, private inputs or bulk objects are published.
+
+## Separate diagnostic on the later Source interface
+
+After scoring, we replayed a common three-file search with observer
+640f54cd070f32d3217b0db8cd9b44ff57db5ceb. This build was never in a
+worker arm. The first fixed-string search reproduced t02's and t04's
+2,231 returned bytes exactly. The expanded selector also looks for
+class declarations and the control name without an opening parenthesis.
+Each row uses one request per tool, including one real MCP tools/call.
+
+| Selector | Neighbor radius | Matching lines | rg bytes | CLI bytes | MCP text bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Six call spellings | 0 | 21 | 2,231 | 11,974 | 11,973 |
+| Six call spellings | 1 | 21 | 5,259 | 21,386 | 21,385 |
+| Expanded | 0 | 29 | 2,837 | 15,640 | 15,639 |
+| Expanded | 1 | 29 | 7,380 | 28,631 | 28,630 |
+
+CLI and MCP agreed in all four decoded comparisons. Search and Source
+returned the same matching line sets, including declarations, the
+unrelated method and an incidental iter_fields substring. Only 12
+lines were requested direct calls. Source adds revision, symbol and
+coverage fields. With radius zero it omits line text. At radius one
+it returned clipped excerpts on navigation_body_shape.py line 296 and
+also on line 26 in the expanded request. The latter omits the start of
+the import. Both are marked as clipped. The expanded packet with
+neighbors would exceed this relay's 24,000-byte response limit.
+No worker saw that packet. Completeness applies to the selected literal
+matches. Freshness remained unknown and negative evidence inadmissible.
+
+To replay the diagnostic, use a clean observer checkout at the revision
+above with uv sync --frozen --extra mcp --no-dev and Python 3.12.16.
+Set OBS to that directory, ES to clean EvalShot ead76c8e, SRC to clean
+#751 source 662009ca and E to this evidence directory. Use ripgrep 15.2.0
+on Linux. The script runs only public source queries in temporary exports.
+
+    taskset -c 0,1 "$OBS/.venv/bin/python" -I "$E/replay-native.py.txt" "$ES" "$OBS" "$SRC"
+
+[native.json](native.json) records the selectors, process times, sizes
+and digests. CLI includes its newline. MCP counts the text mirror only,
+excluding protocol framing. Its subprocess time includes initialization
+and catalog discovery. The replay verifies packet and source parity,
+including Hashmarks file-domain revisions. The recorded launcher
+digest and timings are local observations excluded from replay checks. A first local comparison mistakenly used a raw file
+checksum for that revision field and was corrected to use hash_file.
+This replay checks observer outputs. It cannot regenerate model sessions.
+
+## Decision
+
+For this known-file question, a targeted search already has a one-request
+path. Prioritize a smaller source view only if it preserves the evidence
+a reviewer needs, including the import, relevant declarations and explicit
+clipping. Avoid steering workers toward a tool to manufacture adoption.
+
+The native campaign still has 0/320 pairs launched. This separate exercise
+does not qualify the six other public cases, private holdouts, native
+discovery, the 20% token target or the 30% follow-up target. The next
+dependency is [EvalShot #161](https://github.com/Hugloss/EvalShot/issues/161)
+for verified exposure and provider accounting. Keep #851 and host
+qualifications open.

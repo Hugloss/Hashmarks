@@ -1,0 +1,80 @@
+# ChatGPT caller observations · 1 January 2027
+
+Question for #851. When the source files and task are fixed, do fresh
+ChatGPT workers choose an optional caller tool and need fewer follow-ups?
+This is a separate public, exploratory exercise. It cannot admit, fill or
+replace any slot in the native v1 campaign. No tuning or private cases.
+
+## Inputs and selection
+
+Reuse the two verbatim prompts and public images in
+benchmarks/repository_evaluation/manifests/caller_review_v1 at candidate
+ea5a2d7a16c44b6074ccb29301eccdc52f4e1274. Verify the manifest, input
+digests and launchers against caller-study-preflight-20270101. Compare
+with bare and 6bb411e1bcc7f206ef71b4952d4f5a09662891ca independently.
+Use EvalShot ead76c8ec0787a31c2826a07e06615507c385012 for subject identity,
+preparation, bounded processes, MCP exchange helpers and strict grading.
+Its oracle blob matches the original freeze. Check the historical reference
+against its answer commitment and use the exact mixed public control.
+
+Use 16 pairs, 32 fresh sessions. In order, cross the following two rows
+with requested effort (low, high), comparator (bare, baseline) and v1
+replicate labels (85101, 85102). Use v1's SHA-256 order with the listed
+case, interface and cache strings. Reverse the order for the second
+replicate. Give each comparison its own candidate. No replacement runs.
+
+| Case | Interface | Cache | Focus |
+| --- | --- | --- | --- |
+| review751 | CLI | cold | Historical review, 11 local call lines and one external control |
+| mixed | MCP | warm | Local call, four uncertain receivers and a literal lookup |
+
+Start fresh source exports, homes and state under CPU affinity 0,1.
+For the historical checkout use the clean tracked image of
+662009ca7b5fe98d25b05fe7af08d8af7b8720fa without Git metadata.
+For mixed use the complete before map. Prepare assisted mixed sessions
+with one controller sync each. A preliminary historical sync used
+about 740 MiB of state. Avoid staging twelve such indexes in advance.
+No comparison of one interface against the other from these two rows.
+
+## Worker exposure
+
+Use this ChatGPT environment's default model in new contexts without
+conversation history. Supply only the job handoff, common menu, optional
+tools where assigned and the question. No choice recommendation, tool
+examples, references, model answer or grading feedback. No automatic
+root guide injection. The historical guide remains readable. Require
+the cooperative relay as the sole source of evidence, with no external
+requests, cross-session inspection, subdelegation or edits. The host
+does not enforce exclusive tool access. Shared infrastructure and worker
+compliance limit interpretation. Requested effort is not verified effort.
+
+Offer list by prefix, numbered read by file and optional line range, and
+ripgrep regex search with optional glob. Assisted CLI adds hashmarks
+with help, find, refs, navigation-profile, structural-locality, source and
+grep. Assisted MCP adds find, structural_locality, navigation_profile
+and source_observation by name over a real local stdio server. An omitted
+JSON argument requests its schema. Start a server per MCP request.
+This is a menu in a relay, not native ChatGPT tool discovery.
+
+Allow 100 requests per worker, 24,000 returned bytes per request including
+a clipping marker if needed, and 200 seconds and 2,000,000 bytes per stream
+per child command. Recheck source hashes after each session. Preserve
+failures, unavailable operations, missing answers and any protocol issues.
+Record actual relay requests including help, schema and errors. Exclude
+the common job handoff and controller prep. Follow-ups equal requests
+after the first. Record response bytes and service times separately from
+setup, provider tokens and total model latency. A lack of observed calls
+is only relay non-use. Distinguish help from evidence and attempted errors.
+
+## Decision rule
+
+Grade raw answers with strict expected-json-v2. Account for direct,
+possible and dynamic locations separately, decoy binding, unwarranted
+certainty, missing answers and decision accuracy. Retain the two paired
+follow-up differences in each stratum. For complete pairs compute one
+minus total candidate follow-ups divided by comparator follow-ups in
+that stratum. Report zero denominators as undefined. Do not combine
+comparators or treat repeats as independent cases. Independently review
+classifications before publication. Report negative findings. Any lack
+of provider usage, independent host verification or broad case coverage
+leaves v1 thresholds and #851 unresolved, regardless of observed results.
