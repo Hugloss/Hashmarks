@@ -1,0 +1,51 @@
+"""Audit all results, including the 31-position controls and any larger responses."""
+from pathlib import Path
+import json
+
+root = Path(__file__).resolve().parent
+def read(name):
+    rows = list(map(json.loads,(root/(name+".jsonl")).read_text().splitlines()))
+    data = {r["case"]:r for r in rows}
+    assert len(rows)==len(data)==39
+    return data
+
+
+a,b = read("base"), read("candidate")
+assert a.keys()==b.keys()
+for mode in ("dependents","dependents-context"):
+    for case in a:
+        x,y = a[case][mode],b[case][mode]
+        assert a[case]["line"] == b[case]["line"]
+        assert x["work"] == y["work"] and x["reads"] == y["reads"],case
+        for r in (x,y):
+            assert len(r["locations"]) <= 4 and sum(map(len,r["anchors"].values())) <= 8
+            assert len(r["locations"])+r["omitted"]+r["unexamined"]==r["work"][1]
+            assert "keys" not in r
+            if case in {"deny","outline","removed"}:
+                assert not r["hits"]
+            if mode=="dependents":
+                assert not r["context"]
+        if a[case]["cohort"]=="original":
+            assert not x["hits"] or y["hits"],case
+    print(mode)
+    for cohort in ("original","moved"):
+        selected = [k for k in a if a[k]["cohort"]==cohort and k not in ("deny","outline","removed")]
+        for name,data in (("base",a),("candidate",b)):
+            misses = [k for k in selected if not data[k][mode]["hits"]]
+            remaining = [k for k in misses if data[k]["line"] not in data[k][mode].get("follow",{}).get("lines",[])]
+            print(cohort,name,"out of",len(selected),"first",len(selected)-len(misses),
+                  "with returned anchors",len(selected)-len(remaining),"still missed",remaining)
+    for name in ("identical","varied"):
+        for data in (a,b):
+            r = data[name][mode]
+            positions = {line for path,line in r["locations"] if path=="use.py"}
+            span = set(range(302,333))
+            after = (positions | set(r["follow"]["lines"])) & span
+            print(name,"first",sorted(positions & span),"after anchors",len(after),"miss",len(span-after))
+    for k in ("eight","beyond"):
+        for data in (a,b):
+            r = data[k][mode]
+            print(k,r["bytes"],r.get("follow",{}).get("bytes",[]),r["hits"])
+    for i,api in enumerate(("library","CLI","MCP")):
+        changes = [b[k][mode]["bytes"][i]-a[k][mode]["bytes"][i] for k in b]
+        print(api,"byte changes",min(changes),max(changes),"total",sum(changes),"larger",sum(c>0 for c in changes))

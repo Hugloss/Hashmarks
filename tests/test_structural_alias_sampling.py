@@ -205,11 +205,11 @@ def test_omitted_sampled_alias_lines_continue_with_bounded_anchors(
         packet = cm.structure.locality(_TARGET, result_mode="dependents")
         group = assert_object(packet["possible_references"])
         shown = assert_records(group["shown"])
-        assert [r["line"] for r in shown] == [302, 303, 304, 309]
+        assert [r["line"] for r in shown] == [302, 303, 307, 309]
         locators = assert_object(group["unshown_alias_locations"])
-        assert locators == {"use.py": [305, 306, 307, 308]}
+        assert locators == {"use.py": [304, 305, 306, 308]}
         anchors = cm.source.scoped_anchors(validated_scoped_anchors(locators))
-    assert _USE.strip() in str(anchors)
+    assert "log(draw, draw)" in str(anchors)
     assert anchors["negative_evidence"] == "not-admissible"
     assert group["omitted"] == 60
     assert group["source_occurrences_not_examined"] == 252
@@ -233,3 +233,80 @@ def test_alias_continuation_caps_multiple_paths_and_excludes_withheld_members(
     assert sum(map(len, locators.values())) == 8
     assert "private.py" not in str(packet)
     assert all(r["line"] not in locators.get(str(r["path"]), []) for r in shown)
+
+
+@pytest.mark.parametrize("mode", ["dependents", "dependents-context"])
+@pytest.mark.parametrize(
+    ("before", "after", "use", "surrounding"),
+    [
+        (5, 2, "queue.put(draw)", "log(draw)"),
+        (10, 10, "publish(draw)", "log(draw)"),
+        (18, 5, "queue.put(draw)", "sink{}(draw)"),
+        (7, 23, "log(event, callback=draw)", "log(event, draw)"),
+        (
+            13,
+            9,
+            "queue.put(event,  # callback\n    handler=draw)",
+            "queue.put(event, draw)",
+        ),
+        (12, 12, "second.put(\n    draw)", "first.put(draw)"),
+        (16, 10, "second.put(key(), draw)", "first.put(key(), draw)"),
+    ],
+)
+def test_interior_alias_syntax_survives_dense_arguments(
+    tmp_path: Path, mode: str, before: int, after: int, use: str, surrounding: str
+) -> None:
+    lines = [surrounding.format(i) for i in range(before + after)]
+    lines.insert(before, use)
+    _write(tmp_path, "\n".join(lines) + "\n")
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode=mode)
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    target = 302 + before + use.count("\n")
+    assert [row["line"] for row in shown] == [302, 303, target, target + after]
+    assert all(
+        row["kind"] == "identifier" and row["import_spelling"] == "draw"
+        for row in shown
+    )
+    if mode == "dependents-context":
+        context = assert_object(shown[2]["line_context"])
+        assert [
+            row["text"] for row in assert_records(context["lines"])
+        ] == use.splitlines()
+    else:
+        assert all("line_context" not in row for row in shown)
+    assert group["omitted"] == 60
+    assert group["source_occurrences_not_examined"] == 240 + before + after
+    assert assert_object(packet["exact_callers"])["shown"] == []
+    assert packet["negative_evidence_admissible"] is False
+
+
+def test_interior_anchors_for_identical_shapes_refresh_after_an_edit(
+    tmp_path: Path,
+) -> None:
+    lines = [f"sink{i:02}(draw)" for i in range(40)]
+    _write(tmp_path, "\n".join(lines) + "\n")
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode="dependents")
+        group = assert_object(packet["possible_references"])
+        locators = validated_scoped_anchors(group["unshown_alias_locations"])
+        anchors = cm.source.scoped_anchors(locators)
+        hidden = locators["use.py"]
+        assert len(hidden) == 4
+        assert min(hidden) < 322 < max(hidden)
+        assert all(lines[line - 302] in str(anchors) for line in hidden)
+        index = hidden[-1] - 302
+        lines[index] = lines[index].replace("draw", "noop")
+        _write(tmp_path, "\n".join(lines) + "\n")
+        after = cm.structure.locality(_TARGET, result_mode="dependents")
+    changed = assert_object(after["possible_references"])
+    assert (
+        changed["source_observation_identity"] != group["source_observation_identity"]
+    )
+    assert (
+        hidden[-1]
+        not in validated_scoped_anchors(changed["unshown_alias_locations"])["use.py"]
+    )
+    assert all(row["line"] != hidden[-1] for row in assert_records(changed["shown"]))
+    assert after["negative_evidence_admissible"] is False

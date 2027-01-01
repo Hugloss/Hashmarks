@@ -1,0 +1,32 @@
+dependents
+original base out of 25 first 22 with returned anchors 23 still missed ['computed', 'beyond']
+original candidate out of 25 first 24 with returned anchors 24 still missed ['computed']
+moved base out of 9 first 3 with returned anchors 4 still missed ['middle', 'dotted', 'split_named', 'split_pos', 'nested']
+moved candidate out of 9 first 9 with returned anchors 9 still missed []
+identical first [302, 303, 304, 332] after anchors 9 miss 22
+identical first [302, 303, 323, 332] after anchors 16 miss 15
+varied first [302, 303, 304, 332] after anchors 9 miss 22
+varied first [302, 303, 323, 332] after anchors 16 miss 15
+eight [2120, 2121, 2120] [3463, 3464, 3463] []
+eight [2121, 2122, 2121] [] ['identifier']
+beyond [2120, 2121, 2120] [3439, 3440, 3439] []
+beyond [2121, 2122, 2121] [] ['identifier']
+library byte changes -1 1 total 1 larger 3
+CLI byte changes -1 1 total 1 larger 3
+MCP byte changes -1 1 total 1 larger 3
+dependents-context
+original base out of 25 first 22 with returned anchors 23 still missed ['computed', 'beyond']
+original candidate out of 25 first 24 with returned anchors 24 still missed ['computed']
+moved base out of 9 first 3 with returned anchors 4 still missed ['middle', 'dotted', 'split_named', 'split_pos', 'nested']
+moved candidate out of 9 first 9 with returned anchors 9 still missed []
+identical first [302, 303, 304, 332] after anchors 9 miss 22
+identical first [302, 303, 323, 332] after anchors 16 miss 15
+varied first [302, 303, 304, 332] after anchors 9 miss 22
+varied first [302, 303, 323, 332] after anchors 16 miss 15
+eight [2770, 2771, 2770] [3463, 3464, 3463] []
+eight [2780, 2781, 2780] [] ['identifier']
+beyond [2770, 2771, 2770] [3439, 3440, 3439] []
+beyond [2780, 2781, 2780] [] ['identifier']
+library byte changes 0 29 total 91 larger 9
+CLI byte changes 0 29 total 91 larger 9
+MCP byte changes 0 29 total 91 larger 9
