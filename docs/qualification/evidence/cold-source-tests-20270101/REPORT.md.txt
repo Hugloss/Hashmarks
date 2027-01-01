@@ -1,0 +1,84 @@
+# SOURCE-TESTS-002 | First-request work
+
+Hashmarks #881 and #702. Python 3.12.16 on two logical CPUs, 1 January 2027.
+Synthetic checks only. The parent is 7a679ff6491dd3cae903525c7252abd74e577b31.
+The base is f5dfb18d8c66c809028aa8b420e453dbb042ee3f (#880).
+
+## What changed
+
+Compact locality still reconciles the workspace. It skips optional Git
+base/overlay accounting during that reconciliation. Explicit sync and the
+default and relationships modes keep their existing behavior. The compact
+Find path skips it during the explicit second reconciliation only. General
+index readiness and other Git uses are outside this claim. A new path in
+the complete reuse batch no longer causes a second single-row lookup inside
+the publication transaction.
+
+In each instrumented cold 22-file case the base made 22 such lookups,
+the candidate zero. The small and option costs fell from one and two to
+zero. Warm calls already made zero. Each compact call skipped one base
+probe, and in the Git control also one overlay query. All arms indexed the
+same count and parsed the same number of artifacts. The no-exact case
+still needed one source byte request, down from 13 before #880. The option
+control retained two, down from three before #880. Within each interface,
+cold and warm packet digests matched, including the complete #880 receipts.
+The parent matched the previous study, including the different source
+receipt on no-exact and option. That study also retains the other modes.
+
+## Timing limits
+
+| Cold median wall ms | Parent | Base | Candidate | Faster pairs vs base |
+| --- | ---: | ---: | ---: | ---: |
+| No exact, library | 33.42 | 32.88 | 21.73 | 4/6 |
+| No exact, CLI | 107.80 | 110.96 | 106.18 | 4/6 |
+| No exact, SDK | 43.95 | 36.89 | 35.93 | 3/6 |
+| Small, CLI | 38.05 | 44.87 | 49.28 | 1/6 |
+| Option, SDK | 35.31 | 24.10 | 28.60 | 2/6 |
+| Git no exact, CLI | 71.31 | 62.57 | 94.39 | 1/6 |
+
+See summary.txt for all 15 cells including CPU and warm costs. Cold wall
+medians improved in 12/15, warm in 15/15. Only 48/90 cold wall pairs and
+37/90 cold process CPU pairs improved. The last three rows above are all
+the cold wall median regressions. Git CLI process CPU also increased from
+43.67 to 89.59 ms. Parent vs base did not repeat the earlier across-the-board
+cold slowdown. Variation remains large. No general latency improvement or
+cause of all timing differences is established.
+
+Each arm runs all five fixtures and three interfaces in one worker per
+round. Order of arms covers all six permutations. Cold means new workspace,
+state and cache directory. One warm call follows. Interpreter startup,
+fixture creation, library construction and SDK setup are outside the timer.
+CLI includes its parser and open. Lazy initialization, filesystem caches,
+process scheduling, different import roots and shared host load can affect
+the measurements. CPU excludes child Git processes. The clean Git control
+uses the no-exact fixture. Round -1 is separately instrumented and excluded
+from timings. Each arm stores [digests, cold, warm]. Each timed row stores
+[wall_ns, process_cpu_ns]. Instrumented rows append base probe count,
+overlay query count, single-row rechecks, member byte requests and sync
+records [discovered, indexed, parsed, generation, sync_ns]. Sync time is
+nested within the instrumented request and includes instrumentation cost.
+
+## Failures and replay
+
+Three pilots with persistent workers lost a pipe. Their 3, 99 and 4
+completed rows remain in interrupted.jsonl, interrupted-99.jsonl and
+interrupted-gc.jsonl. The last forced garbage collection between pairs.
+The incomplete second pilot includes a mixed CLI cold median of 186.92 ms
+against 60.68 ms. These are separate runs with a different process layout.
+Use streaming.py.txt with the same arguments for that setup, optionally
+setting COLLECT_BETWEEN_PAIRS=1. The accepted replay runs only one arm at a
+time. The two regression checks initially failed. A default-view sync
+test caught an unnecessary keyword argument during development. A broader
+local pytest run was killed before its summary. The focused run was repeated.
+
+With locked test and MCP dependencies, set PARENT and BASE to the import
+roots of clean archives of the hashmarks package at the revisions above.
+
+    export HASHMARKS_NO_UPDATE_CHECK=1
+    d=docs/qualification/evidence/cold-source-tests-20270101
+    python "$d/verify.py.txt" | diff -u "$d/summary.txt" -
+    taskset -c 0,1 python "$d/probe.py.txt" "$PARENT" "$BASE" "$PWD" > new.jsonl
+    taskset -c 0,1 python -m pytest -q tests/test_codemap_worktree_overlay.py tests/test_large_repo_warm_reconciliation.py tests/test_structural_locality_freshness.py tests/test_structural_source_tests.py tests/test_structural_member.py tests/test_structural_method_candidates.py
+
+Run verify in a copy of the evidence tree with new.jsonl as replay.jsonl.
+Preserve the sibling source-tests-scope-20270101 directory. Times will vary.

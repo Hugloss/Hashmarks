@@ -188,3 +188,18 @@ def test_compact_rows_stream_only_requested_paths_in_bounded_batches(
             assert row is not None
             assert rows[path][0] == row["file_digest"]
             assert rows[path][4] is True
+
+
+def test_new_files_need_no_single_row_recheck_after_batched_lookup(
+    tmp_path: Path,
+) -> None:
+    _repo(tmp_path)
+    with CodeMap(tmp_path) as cm:
+        with patch.object(cm.store, "file_row", side_effect=AssertionError):
+            cold = cm.index.sync(include_base_snapshot=False)
+            (tmp_path / "src/added.py").write_text("VALUE = 42\n")
+            mixed = cm.index.sync(include_base_snapshot=False)
+        assert cold.parsed_artifacts == 12
+        assert mixed.indexed == 13 and mixed.reused_artifacts == 12
+        assert mixed.workspace_fingerprint != cold.workspace_fingerprint
+        assert cm.index.is_current("src/added.py")

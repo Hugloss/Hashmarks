@@ -1,0 +1,127 @@
+"""One-at-a-time fresh-state replay. Pass three import roots in chronological order."""
+import asyncio
+import io
+import itertools
+import json
+import os
+import runpy
+import subprocess
+import sys
+import time
+from contextlib import redirect_stdout, ExitStack
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+here = Path(__file__).resolve().parent
+previous = here.parent / "source-tests-scope-20270101"
+cases = ("no-exact", "mixed", "small", "option", "git-no-exact")
+arms = ("parent", "base", "candidate")
+
+
+async def worker():
+    from hashmarks.codemap import indexing_lifecycle as life
+    from hashmarks.codemap.repository_source import RepositorySource
+    import hashmarks
+    assert Path(hashmarks.__file__).resolve().parent.parent == Path(os.environ["PYTHONPATH"])
+    p = runpy.run_path(str(previous / "probe.py.txt"))
+    for line in sys.stdin:
+        case, api, track = json.loads(line)
+        with TemporaryDirectory() as folder, ExitStack() as stack:
+            root, state = Path(folder)/"repo", Path(folder)/"state"
+            os.environ["XDG_CACHE_HOME"] = os.environ["LOCALAPPDATA"] = str(Path(folder)/"cache")
+            target = p["fixture"](root, case.removeprefix("git-"))
+            if case.startswith("git-"):
+                for args in (["init","-q"], ["add","."], ["-c","user.name=Fixture","-c","user.email=test@example.invalid",
+                             "-c","commit.gpgsign=false","commit","-qm","fixture"]):
+                    subprocess.run(["git",*args],cwd=root,check=True)
+            if api == "library":
+                cm = stack.enter_context(p["CodeMap"](root, state_dir=state))
+            elif api == "sdk":
+                server = p["build_server"](root,state_dir=state,tool_names=("structural_locality",))
+                stack.callback(p["close_sdk_server"], server)
+            args = ["--workspace",str(root),"--state-dir",str(state),"structural-locality",target,
+                    "--result-mode","source-tests"]
+            data = []
+            if track:
+                identity = stack.enter_context(patch.object(life,"git_base_identity",wraps=life.git_base_identity))
+                overlay = stack.enter_context(patch.object(life,"git_overlay_paths",wraps=life.git_overlay_paths))
+                index = life.RepositoryIndex
+                original, batch, member = index.sync, index._sync_index_discovered, RepositorySource.member
+
+                def observe(self,*args,**kwargs):
+                    result = original(self,*args,**kwargs)
+                    syncs.append([result.discovered, result.indexed, result.parsed_artifacts,
+                                  result.generation, round(result.seconds*1e9)])
+                    return result
+
+                def count(self,*args,**kwargs):
+                    with patch.object(self.store,"file_row",wraps=self.store.file_row) as query:
+                        result = batch(self,*args,**kwargs)
+                        lookups.append(query.call_count)
+                        return result
+
+                def read(self,*args,**kwargs):
+                    if kwargs.get("include_bytes"):
+                        reads.append(1)
+                    return member(self,*args,**kwargs)
+
+                stack.enter_context(patch.object(index,"sync",observe))
+                stack.enter_context(patch.object(index,"_sync_index_discovered",count))
+                stack.enter_context(patch.object(RepositorySource,"member",read))
+
+            for _ in range(2):
+                out = io.StringIO()
+                if track:
+                    reads, syncs, lookups = [], [], []
+                    identity.reset_mock()
+                    overlay.reset_mock()
+                wall, cpu = time.perf_counter_ns(), time.process_time_ns()
+                if api == "library":
+                    packet = cm.structure.locality(target,result_mode="source-tests")
+                elif api == "sdk":
+                    reply = await server.call_tool("structural_locality",{"target":target,"result_mode":"source-tests"})
+                else:
+                    with redirect_stdout(out):
+                        status = p["main"](args)
+                elapsed = [time.perf_counter_ns()-wall, time.process_time_ns()-cpu]
+                if api == "sdk":
+                    assert not reply.is_error
+                    packet = reply.structured_content
+                    assert packet == json.loads(reply.content[0].text)
+                elif api == "cli":
+                    assert status == 0
+                    packet = json.loads(out.getvalue())
+                assert packet["negative_evidence_admissible"] is False
+                receipt = [p["digest"](packet), p["digest"]({k:v for k,v in packet.items()
+                           if k != "source_evidence_identity"})]
+                if data:
+                    assert receipt == cold
+                cold = receipt
+                if track:
+                    elapsed.extend([identity.call_count,overlay.call_count,sum(lookups),len(reads),syncs])
+                data.append(elapsed)
+            print(json.dumps([cold,*data]),flush=True)
+
+
+def run():
+    assert len(sys.argv) == 4
+    for i, order in enumerate([arms,*itertools.permutations(arms)],start=-1):
+        rows = [dict(case=case,api=api,round=i,order=order) for case in cases for api in ("library","cli","sdk")]
+        for arm in order:
+            directory = sys.argv[arms.index(arm)+1]
+            requests = [json.dumps([r["case"],r["api"],i<0]) for r in rows]
+            result = subprocess.run([sys.executable,__file__],env={**os.environ,"PYTHONPATH":str(Path(directory).resolve())},
+                                    input="\n".join(requests)+"\n",text=True,stdout=subprocess.PIPE,check=True)
+            for row, output in zip(rows,result.stdout.splitlines(),strict=True):
+                row[arm] = json.loads(output)
+        for row in rows:
+            assert row["base"][0] == row["candidate"][0]
+            assert row["base"][0][1] == row["parent"][0][1]
+            print(json.dumps(row,separators=(",",":")),flush=True)
+
+
+if len(sys.argv) == 1:
+    asyncio.run(worker())
+else:
+    run()

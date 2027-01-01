@@ -150,6 +150,11 @@ lexical name references. For a Python method with only same-file exact callers, 
 clipped lexical search can retain external candidate locations without
 extra source excerpts. This also applies when the indexed reference
 lookup fits within its own limit.
+The member, dependents and source-tests views still reconcile the full
+workspace by default. These compact requests skip optional Git base
+snapshot and overlay accounting. Use an explicit index sync to collect
+that accounting or refresh the reusable base snapshot.
+
 The `source-tests` view skips possible-reference scans both when there
 are no exact callers and when only local exact callers appear. It still
 collects test definitions, import paths and option witnesses. Its source

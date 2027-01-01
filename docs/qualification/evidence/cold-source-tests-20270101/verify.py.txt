@@ -1,0 +1,53 @@
+"""Check the replay against #880's committed receipts and print every comparison."""
+from itertools import permutations
+import json
+from pathlib import Path
+from statistics import median
+
+d = Path(__file__).resolve().parent
+old = d.parent/"source-tests-scope-20270101"
+arms = ("parent", "base", "candidate")
+orders = [arms,*permutations(arms)]
+receipts = {}
+for arm in ("baseline","candidate"):
+    for row in map(json.loads,(old/(arm+".jsonl")).read_text().splitlines()):
+        receipts[arm,row["case"]] = [row["focus"]["digest"],row["visible"]]
+raw = list(map(json.loads,(d/"replay.jsonl").read_text().splitlines()))
+pairs = {(r["case"],r["api"],r["round"]):r for r in raw}
+assert len(pairs) == len(raw) == 105
+print("Cold wall / warm wall / cold CPU / warm CPU in ms, each parent,base,candidate. Last two columns count paired wall wins vs base.")
+scores = [0]*4
+wins = [0]*4
+for case in ("no-exact","mixed","small","option","git-no-exact"):
+    key = case.removeprefix("git-")
+    for api in ("library","cli","sdk"):
+        rows = [pairs[case,api,i] for i in range(-1,6)]
+        for row, order in zip(rows,orders,strict=True):
+            assert tuple(row["order"]) == order
+            assert row["parent"][0] == receipts["baseline",key]
+            assert row["base"][0] == row["candidate"][0] == receipts["candidate",key]
+            assert all(len(call) == (7 if row["round"] == -1 else 2)
+                       for arm in arms for call in row[arm][1:])
+        for arm in arms:
+            for i, call in enumerate(rows[0][arm][1:]):
+                wall,cpu,git,overlay,lookups,reads,syncs = call
+                (discovered,indexed,parsed,generation,sync_ns), = syncs
+                n = {"small":1,"option":2}.get(key,22)
+                assert discovered == indexed == n and generation == 1
+                assert parsed == (0 if i else min(n,4))
+                assert 0 < sync_ns <= wall
+                assert git == (arm != "candidate") and overlay == git*case.startswith("git-")
+                assert lookups == (n if git and not i else 0)
+                assert reads == (13 if key == "no-exact" and arm == "parent" else 1 + (key == "option") * (1 + (arm == "parent")))
+        values, counts = [], []
+        for j,(step,clock) in enumerate(((1,0),(2,0),(1,1),(2,1))):
+            samples = [[r[arm][step][clock] for r in rows[1:]] for arm in arms]
+            medians = list(map(median,samples))
+            values.append(",".join(f"{n/1e6:.2f}" for n in medians))
+            scores[j] += medians[2] < medians[1]
+            n = sum(b < a for a,b in zip(*samples[1:]))
+            counts.append(n)
+            wins[j] += n
+        print(case,api,*values,*counts[:2])
+print("Lower medians vs base out of 15",*scores)
+print("Lower paired samples vs base out of 90",*wins)
