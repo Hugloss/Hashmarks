@@ -88,6 +88,30 @@ and bounds retrieval, not just display. Request `--result-mode default` or
 alternatives and freshness before interpreting a locator; ambiguity and
 omitted results are not proof of an owner or of absence.
 
+## I know the exact symbol; what code and tests should I inspect?
+
+```bash
+hashmarks structural-locality src/prices.py::total --result-mode member
+```
+
+MCP: `structural_locality({"target":"src/prices.py::total","result_mode":"member"})`.
+This direct-member mode avoids broad task selection and recursive callee
+traversal. It returns already admitted complete source (within 512
+estimated tokens and 4,096 bytes, otherwise explicit omission), bounded
+direct outgoing calls, exact incoming callers, unresolved caller
+candidates, and existing ordered test-file import witnesses. Exact
+test callers remain separate from file-level relationships. When no
+exact callers are observed, bounded literal/name mentions can show
+potential registration sites; when no exact test caller is observed,
+explicit CLI option spellings in the admitted definition can nominate
+positive test-path mentions. Neither is runtime binding or test
+sufficiency. No new ownership, execution or absence authority.
+
+This is a non-portable direct member observation, not the native full
+task-evidence v5 baseline. For task ownership, portable comparison
+or arbitrary unknown behavior use task-evidence. For a full structural
+graph or supplied LSP evidence use the existing locality modes.
+
 ## Who calls it, and what could a move affect?
 
 ```bash

@@ -43,7 +43,8 @@ SUPPLIED_OBSERVATIONS_HELP = (
 )
 LOCALITY_MODE_HELP = (
     "default includes bounded calls and references; relationships selects explicit "
-    "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests"
+    "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests; "
+    "member returns exact bounded source, direct calls and test-path witnesses without callee traversal"
 )
 NAV_TARGETS_HELP = "exact symbol targets instead of automatic selection"
 NAV_PATH_HELP = "scope automatic selection to a file or directory"
@@ -349,6 +350,7 @@ OPERATION_CONTRACTS = (
             ("default", "hashmarks.structural-locality.v1"),
             ("relationships", "hashmarks.semantic-relationship-observation.v1"),
             ("dependents", "hashmarks.structural-dependents.v1"),
+            ("member", "hashmarks.structural-member.v1"),
         ),
         description=(
             "Observe static calls, exact callers, unresolved targets, verifier paths "

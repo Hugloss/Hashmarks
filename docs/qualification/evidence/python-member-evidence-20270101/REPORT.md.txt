@@ -1,0 +1,144 @@
+# Direct exact-member evidence in the Python coding workflow
+
+Producer base: merged PR 820, c51d54bb2847beaccbb691e26b80f0a77e6f8ce7,
+tree 69b89c662e5d84913fb0ae54503d91e03702f001. Observed public source
+archive d7501b22631c301da5ceac225cf24d37c7b497ac,
+tree b8532ea3778d146c2ab04987be80cc78a1f71a7a. Executed directly in
+the ChatGPT Dot coding environment using installed native CLI and
+official MCP SDK stdio, Python 3.11.18/MCP 2.2.0. Two-core affinity per
+arm; preindexed corpus; unrelated warmup for native SDK sessions.
+Other work occasionally ran on different CPU pairs, so elapsed
+observations are descriptive, not provider/model time.
+
+## Actual coding obstacle
+
+After the explicit option search corrected the initial --plain location,
+the next exact question was the known Python handler
+hashmarks/repository_cli.py::_task_evidence_code. The native task-evidence
+brief took 15.510 seconds and returned the admitted handler body, but
+only a selected test-file plan and unestablished alternate witness.
+The dedicated plain test was not in that brief. Native full locality
+took 1.442 seconds and 25,838 UTF-8 bytes; dependents took 0.822 seconds
+and only file-impact tests (59 omitted); direct source read took
+0.605 seconds. A separate source lookup was needed for the body.
+These are different scopes, not equal packet semantics.
+
+The new explicit existing operation mode, structural_locality
+result_mode=member, observes exactly the requested member without broad
+task retrieval or recursively traversing callees. It reuses the same
+source, indexed direct-call resolver and ordered test navigation owners.
+No new cache, parser, graph, ownership, runtime binding, test selection
+or execution authority. The old full and dependents modes stay.
+The direct-call helper was extracted from the existing locality graph:
+the real full packet retained exact nodes, edges, unresolved/external
+calls, test paths/reasons and lifecycle observation facts. The
+implementation identity and derived packet/observation identities
+changed as expected on new source, not a purported old producer replay.
+
+The exact member supplies the complete admitted definition up to 512
+estimated tokens/4,096 bytes, otherwise no partial source. It includes
+bounded native direct calls with exact resolved IDs or explicit
+unresolved/external state, exact callers, unresolved caller candidates,
+and distinct test observations: exact test callers and the existing
+file-level import witnesses. If no exact caller is observed, bounded
+source name mentions may expose a registration reference with its
+actual matching line. If no exact test caller is observed, explicit
+long-option spellings in the admitted definition reuse the existing
+option observer to nominate positive test-path occurrences. These
+are spellings, not proof of test behavior or runtime callback binding.
+No supplied LSP observations in this direct mode. Full task v5 portable
+comparison and full graph remain separate.
+
+In the actual handler answer the new mode exposed the entire source,
+direct call at line 669 to hashmarks/repository_cli_output.py::
+_print_plain_task_evidence, lexical registration at
+repository_cli.py:1352 (_add_task_evidence_cli), and both --plain and
+--result-mode positive test spellings in
+tests/test_cli_plain_evidence.py::test_plain_reuses_exact_native_text_and_identity.
+Exact caller group remains empty within its bound; the registration
+is not promoted to a direct runtime call and the test spelling is
+not proof of coverage. One warm CLI observation was 1.252 seconds.
+This is materially useful firsthand coding evidence, not proof that
+a separate ChatGPT or Claude model will voluntarily prefer the tool.
+
+## Paired native CLI qualification
+
+Six genuine public Python exact targets, three alternating pairs each.
+Old arm makes actual native source read (512 tokens), full locality
+(max depth 1, call/ref 16/32), and ordered test navigation (depth 3,
+limit 4). New arm makes one member query. Every one of 18 pairs
+checked exact admitted body/omission, root source identity, direct
+call site/target/qualification/candidate prefix, root incoming and
+unresolved caller prefixes, and exact ordered test witness rows/count.
+Five of six targets had complete bodies; initial_task_evidence
+exceeded the same token budget in both arms. No source body clipped.
+Old full graphs contain additional facts (callee metrics, lifecycle,
+etc.) intentionally excluded from the new member observation; this
+is a comparison for the stipulated direct member facts only.
+
+| CLI workflow | Requests | Median ms | Local o200k stdout tokens |
+|---|---:|---:|---:|
+| Old source + full locality | 2 | 1668.10 | 8525.5 |
+| Old source + full + test navigation | 3 | 2268.94 | 9271.5 |
+| New exact member | 1 | 917.08 | 2234.5 |
+
+For the stipulated source, direct calls and ordered test witnesses,
+59.6% lower observed native time and 75.9% fewer estimated stdout
+tokens vs the old three-request path. Even omitting the third old
+test navigation call (and its richer witness facts), the old
+two-request path took longer and transported more context. This is
+not a universal shell-vs-Hashmarks or model cost comparison.
+
+## Fresh native SDK qualification
+
+Two independent public targets (the real handler and git_overlay_paths),
+two fresh preindexed SDK sessions per arm, unrelated warmup. Old arm:
+task_evidence source view with exact target/512 source budget, full
+structural locality depth 1, optional native tests navigation depth 3/
+limit 4. New arm: member mode. Actual same stipulated body, direct
+resolved/unresolved call locators and ordered test witness parity
+checked; old task/source output also carries richer ownership/full
+packet evidence and its larger native structured channel.
+
+| Warm native SDK workflow | Requests | Median ms | Text tokens | Structured tokens |
+|---|---:|---:|---:|---:|
+| Old source + full + navigation | 3 | 4713.83 | 8673.5 | 26816 |
+| New member | 1 | 363.59 | 2344 | 2344 |
+
+About 92.3% lower native call time and 91.3% lower structured response
+token estimate for those facts. The old native source-only view is
+not a direct source command; alternative shell/native paths may be
+cheaper. No registered model-visible host, billed tokens, independent
+actual agent preference or general full-task accuracy claim.
+
+## Exact root byte-acquisition reuse
+
+A synthetic source+callee+aliased test fixture with no need for fallback
+name/option mentions captured the root source twice during the first
+member implementation. The existing locality metric observer already
+held a canonical source_member_once capture in the same disposable
+DecisionScope. Make source.read/slice opt into that existing reuse only
+for the new member mode; default source reads remain independent.
+The measured root canonical byte acquisitions decrease 2 to 1 with
+the complete member packet exactly identical. A same-size edit with
+restored mtime between the capture and definition is rejected by
+DecisionRefreshRequired and the next observation returns the new
+source identity/body. Existing policy and navigation source reuse
+tests pass. No speculative cross-request cache or universal time
+saving attributed to this one read. Earlier wider/development
+measurements are preserved; the table uses the final reuse candidate.
+
+## Reproduction and limits
+
+Raw native receipts, including earlier implementation variants and
+full/source/dependents/task comparison, exact read counts, and
+reproduction drivers are retained in receipts-*.json (zlib/base64).
+account.py.txt checks every exact byte count/hash and calculates local
+tokenizer estimates (optional tiktoken, no runtime dependency).
+No private repository inputs or absolute machine paths. Validation
+includes exact call alias and same-name decoys, unavailable/oversized
+source, call bounds, dynamic lexical registration, option spelling
+tests, drift and presentation/CLI/MCP parity. Development fixture
+coverage initially omitted the new mode from the existing every-mode
+presentation inventory; corrected by adding its actual native producer,
+not bypassing the gate.

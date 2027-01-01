@@ -1,0 +1,20 @@
+import json,tempfile,sys
+from pathlib import Path
+from unittest.mock import patch
+from hashmarks.codemap import CodeMap
+records=[]
+with tempfile.TemporaryDirectory() as work:
+ root=Path(work)/"repo"; (root/"src").mkdir(parents=True);(root/"tests").mkdir()
+ (root/"src/core.py").write_text("from src.helpers import normalize as clean\ndef calculate(value):\n    return clean(value)\n")
+ (root/"src/helpers.py").write_text("def normalize(value):\n    return value.strip()\n")
+ (root/"tests/test_core.py").write_text("from src.core import calculate as total\ndef test_total():\n    assert total(' a ')=='a'\n")
+ with CodeMap(root,state_dir=Path(work)/"state") as code:
+  code.index.sync()
+  original=code.source.member
+  def observe(path,**kwargs):
+   if kwargs.get("include_bytes"):records.append(path)
+   return original(path,**kwargs)
+  with patch.object(code.source,"member",side_effect=observe):
+   packet=code.structure.locality("src/core.py::calculate",result_mode="member")
+ print(records)
+ Path(sys.argv[1]).write_text(json.dumps({"reads":records,"packet":packet},separators=(",",":"))+"\n")

@@ -47,6 +47,7 @@ from .source_line_correspondence import (
     source_shape,
     validated_source_lines,
 )
+from .source_member_reuse import source_member_once
 from .source_range_receipt import (
     SOURCE_RANGE_RECEIPT_SCHEMA,
     source_range_evidence,
@@ -1282,9 +1283,9 @@ class RepositorySource(
         self,
         query: str,
         row: dict[str, object],
+        reuse_member: bool,
     ) -> tuple[str, str, dict[str, object], str]:
-        path = str(row["path"])
-        qualname = str(row["qualname"])
+        path, qualname = str(row["path"]), str(row["qualname"])
         self.ensure_current(path)
         current_row = self.store.symbol_at(path, qualname)
         if current_row is None:
@@ -1298,12 +1299,15 @@ class RepositorySource(
             cast("int", current["start_line"]),
             cast("int", current["end_line"]),
             qualname=qualname,
+            reuse_member=reuse_member,
         )
         return path, qualname, current, content
 
     @operation_response("source")
     @decision_scoped
-    def read(self, query: str, *, token_budget: int = 4000) -> dict[str, object]:
+    def read(
+        self, query: str, *, token_budget: int = 4000, reuse_member: bool = False
+    ) -> dict[str, object]:
         self.reads.ready()
         if token_budget < 16:
             raise ValueError("token budget must be at least 16")
@@ -1323,7 +1327,9 @@ class RepositorySource(
             # spelling can match several children without addressing any one.
             if requested != visible[0]["qualname"]:
                 return {**result, "ambiguous": True}
-        path, qualname, current, body = self._source_current_content(query, visible[0])
+        path, qualname, current, body = self._source_current_content(
+            query, visible[0], reuse_member
+        )
         tokens = estimate_tokens(body)
         result.update(
             symbol_id=f"{path}::{qualname}",
@@ -1474,9 +1480,13 @@ class RepositorySource(
             "stale": stale,
         }
 
-    def _slice_bytes(self, path: str) -> bytes:
+    def _slice_bytes(self, path: str, *, reuse_member: bool = False) -> bytes:
         """Read the exact member revision that supplies the slice coordinates."""
-        observation, raw = self.member(path, include_bytes=True)
+        observation, raw = (
+            source_member_once(self, path)
+            if reuse_member
+            else self.member(path, include_bytes=True)
+        )
         if raw is None:
             if observation.get("reason") == "member-revision-mismatch":
                 raise DecisionRefreshRequired(path)
@@ -1487,7 +1497,13 @@ class RepositorySource(
 
     @decision_scoped
     def slice(
-        self, path: str, start: int, end: int, *, qualname: str | None = None
+        self,
+        path: str,
+        start: int,
+        end: int,
+        *,
+        qualname: str | None = None,
+        reuse_member: bool = False,
     ) -> str:
         self.ensure_current(path)
         row = self.reads.file_row(path)
@@ -1507,7 +1523,7 @@ class RepositorySource(
             if span is None:
                 raise SourceRangeError(f"invalid declaration span: {path}::{qualname}")
             start, end = span
-        raw = self._slice_bytes(path)
+        raw = self._slice_bytes(path, reuse_member=reuse_member)
         python_basis = indexed_python_line_basis(row)
         if qualname is not None and end > indexed_line_count(
             raw, line_basis=python_basis or "physical-lf"

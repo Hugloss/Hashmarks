@@ -1,0 +1,61 @@
+"""Actual paired CLI source/locality/navigation versus exact member evidence."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+producer,old_source,corpus,state,out=(Path(x).resolve() for x in sys.argv[1:])
+targets=(
+    "hashmarks/repository_cli.py::_task_evidence_code",
+    "hashmarks/repository_cli_output.py::_print_plain_task_evidence",
+    "hashmarks/codemap/git_observation.py::git_overlay_paths",
+    "hashmarks/codemap/task_evidence_initial.py::initial_task_evidence",
+    "hashmarks/codemap/structural_locality_model.py::locality_target_parts",
+    "hashmarks/codemap/repository_source.py::RepositorySource.read",
+)
+records=[]
+env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+env.pop("PYTHONPATH",None)
+def call(label,target,round,args,old):
+    started=time.perf_counter_ns()
+    run=subprocess.run([str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state),*args],cwd=corpus,env={**env,"PYTHONPATH":str(old_source)} if old else env,capture_output=True,check=True)
+    ns=time.perf_counter_ns()-started
+    text=run.stdout.decode()
+    packet=json.loads(text)
+    records.append({"label":label,"target":target,"round":round,"ns":ns,"text":text})
+    out.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+    return packet
+def check(target,source,full,nav,member):
+    d=member["definition"]
+    node=next(row for row in full["nodes"] if row["symbol_id"]==target)
+    assert member["target_source_identity"]==node["symbol_source_identity"]
+    assert d["lines"]==source["lines"]==node["lines"]
+    if d["content_complete"]:
+        assert d["content"]==source["content"]
+    else:
+        assert "content" not in d and (source["too_large"] or d.get("content_omitted")=="source-byte-bound")
+    root=[row for row in full["edges"] if row["source_symbol_id"]==target]
+    group=member["direct_calls"]
+    assert group["resolved_or_qualified_call_rows"]==len(root)
+    assert group["omitted"]==len(root)-len(group["shown"])
+    for current,original in zip(group["shown"],root,strict=False):
+        for key in ("line","target_text","confidence","resolved_symbol_id","candidate_search"):
+            assert current[key]==original[key],(target,key,current,original)
+        assert current.get("binding_limitation")==original.get("binding_limitation")
+        assert current["candidate_symbol_ids"]==original["candidate_symbol_ids"][:2]
+        assert current["candidate_ids_omitted"]==max(0,len(original["candidate_symbol_ids"])-2)
+    assert member["exact_callers"]["shown"]==node["exact_callers"][:4]
+    assert member["unresolved_caller_candidates"]["shown"]==node["unresolved_caller_candidates"][:4]
+    file=member["related_tests"]["file_import_witnesses"]
+    assert file["tests"]==nav["tests"] and file["observed_test_count"]==nav["observed_test_count"]
+    assert member["negative_evidence_admissible"] is False
+    assert member["related_tests"]["test_selection_authority"] is False
+for i in range(3):
+    for j,target in enumerate(targets):
+        data={}
+        for arm in ("old","new") if (i+j)%2==0 else ("new","old"):
+            if arm=="old":
+                data["source"]=call("source",target,i,["source",target,"--budget","512"],True)
+                data["full"]=call("full",target,i,["structural-locality",target,"--max-depth","1","--call-limit","16","--ref-limit","32"],True)
+                data["nav"]=call("nav",target,i,["tests",target.split("::",1)[0],"--result-mode","navigation","--max-depth","3","--limit","4"],True)
+            else:
+                data["member"]=call("member",target,i,["structural-locality",target,"--result-mode","member","--max-depth","1","--call-limit","16","--ref-limit","32"],False)
+        check(target,**data)
+        print(i,target,flush=True)

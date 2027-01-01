@@ -29,6 +29,18 @@ def _sample(rows: Sequence[object], limit: int = _DISPLAY_LIMIT) -> dict[str, ob
     return {"shown": list(rows[:limit]), "omitted": max(0, len(rows) - limit)}
 
 
+def _mention_context(row: Mapping[str, object]) -> dict[str, object]:
+    raw = row.get("context_excerpt")
+    if not isinstance(raw, list):
+        return {}
+    shown = [
+        item
+        for item in raw
+        if isinstance(item, Mapping) and item.get("role") == "match"
+    ]
+    return {"context_excerpt": shown, "context_rows_omitted": len(raw) - len(shown)}
+
+
 def _mention_rows(
     occurrences: Sequence[Mapping[str, object]],
     node: LocalityNode,
@@ -60,6 +72,7 @@ def _mention_rows(
                 "column": row["column"],
                 "kind": row["occurrence_kind"],
                 "enclosing_symbol": row["enclosing_symbol"],
+                **_mention_context(row),
                 **(
                     {"location_relation": relation}
                     if relation != "other-name-mention"
@@ -119,8 +132,13 @@ def _direct_alias_spellings(
     return aliases, sorted(reasons)
 
 
-def _possible_references(
-    structure: RepositoryStructure, node: LocalityNode, ref_limit: int
+def bounded_possible_references(
+    structure: RepositoryStructure,
+    node: LocalityNode,
+    ref_limit: int,
+    *,
+    display_limit: int = _DISPLAY_LIMIT,
+    include_context: bool = False,
 ) -> dict[str, object]:
     """Nominate bounded indexed paths, then reuse the existing source observer."""
     name = node["name"]
@@ -144,6 +162,7 @@ def _possible_references(
         limit=_OCCURRENCE_LIMIT,
         max_total_bytes=_TOTAL_BYTES,
         max_member_bytes=_MEMBER_BYTES,
+        context_lines=1 if include_context else 0,
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
     rows = _mention_rows(occurrences, node, aliases)
@@ -169,7 +188,7 @@ def _possible_references(
         "source_occurrences_not_examined": (
             cast("int", observed["observed_match_count"]) - len(occurrences)
         ),
-        **_sample(rows),
+        **_sample(rows, limit=display_limit),
     }
 
 
@@ -212,7 +231,7 @@ def structural_dependents(
         )
     ]
     tests.sort(key=lambda row: ("exact-caller" not in row["basis"], row["path"]))
-    mentions = _possible_references(structure, node, ref_limit)
+    mentions = bounded_possible_references(structure, node, ref_limit)
     result: dict[str, object] = {
         "schema": operation_schema("structural_locality", "dependents"),
         "target": node["symbol_id"],

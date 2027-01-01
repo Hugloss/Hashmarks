@@ -1,0 +1,31 @@
+"""Verify retained native bytes and summarize paired source/call/test workflows."""
+import base64,hashlib,json,statistics,sys,zlib
+from pathlib import Path
+import tiktoken
+archive={}
+for path in sys.argv[1:]:archive.update(json.loads(Path(path).read_text()))
+raws={}
+pieces={}
+for entry in archive.values():pieces.setdefault(entry["receipt"],[]).append(entry)
+for name,entries in pieces.items():
+    entries.sort(key=lambda entry:entry["part"])
+    first=entries[0]
+    assert [entry["part"] for entry in entries]==list(range(first["parts"]))
+    assert all(entry["bytes"]==first["bytes"] and entry["sha256"]==first["sha256"] and entry["parts"]==first["parts"] for entry in entries)
+    raw=zlib.decompress(base64.b64decode("".join(entry["zlib_base64"] for entry in entries)))
+    assert len(raw)==first["bytes"] and hashlib.sha256(raw).hexdigest()==first["sha256"]
+    raws[name]=raw
+e=tiktoken.get_encoding("o200k_base")
+def tokens(row,channel):
+    text=row["text"] if channel=="text" else json.dumps(row["structured"],ensure_ascii=False,separators=(",",":"))
+    return len(e.encode(text,disallowed_special=()))
+for name in ("cli-before-reuse","cli-final","mcp-before-reuse","mcp-final"):
+    values=json.loads(raws[name]);groups={}
+    for row in values:groups.setdefault((row["target"],row["round"]),{})[row["label"]]=row
+    print(name,len(groups))
+    for label,components in (("old2",("source","full")),("old3",("source","full","nav")),("member",("member",))):
+        group=list(groups.values())
+        print(label,statistics.median(sum(p[k]["ns"] for k in components)/1e6 for p in group),statistics.median(sum(tokens(p[k],"text") for k in components) for p in group),statistics.median(sum(tokens(p[k],"structured") for k in components) for p in group) if name.startswith("mcp") else None)
+a=json.loads(raws["root-capture-before"]);b=json.loads(raws["root-capture-after"])
+assert a["packet"]==b["packet"]
+print("exact root packet parity",a["reads"],b["reads"])

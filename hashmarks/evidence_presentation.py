@@ -19,6 +19,7 @@ from hashmarks.evidence_presentation_dependencies import (
     project_dependency_consumers,
     project_dependency_projection,
 )
+from hashmarks.evidence_presentation_locality import project_bounded_locality
 from hashmarks.evidence_presentation_task import (
     compact_initial_declarations,
     compact_initial_groups,
@@ -829,26 +830,6 @@ def _locality(
     )
 
 
-def _dependents(
-    p: _Projection,
-    packet: Mapping[str, object],
-    ref: tuple[object, ...],
-    ctx: Mapping[str, object],
-) -> None:
-    _fields(
-        p,
-        packet,
-        ref,
-        ctx,
-        (
-            ("exact_callers", "relationship", "record"),
-            ("unresolved_caller_candidates", "relationship", "record"),
-            ("possible_references", "retrieval_evidence", "record"),
-            ("related_tests", "verification", "record"),
-        ),
-    )
-
-
 def _direct_relationships(
     p: _Projection,
     packet: Mapping[str, object],
@@ -1370,7 +1351,8 @@ def _projectors() -> dict[str, Any]:
         operation_schema("change_impact"): _impact,
         operation_schema("post_change"): _impact,
         operation_schema("structural_locality"): _locality,
-        operation_schema("structural_locality", "dependents"): _dependents,
+        operation_schema("structural_locality", "dependents"): project_bounded_locality,
+        operation_schema("structural_locality", "member"): project_bounded_locality,
         operation_schema("navigation_profile"): _navigation_profile,
         operation_schema("navigation_profile", "diagnostics"): _navigation_profile,
         operation_schema("repository_findings"): _findings,
@@ -1440,6 +1422,13 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
             "exact_callers",
             "unresolved_caller_candidates",
             "possible_references",
+            "related_tests",
+        ),
+        operation_schema("structural_locality", "member"): (
+            "definition",
+            "direct_calls",
+            "exact_callers",
+            "unresolved_caller_candidates",
             "related_tests",
         ),
         operation_schema("navigation_profile"): ("selection", "summary", "targets"),
