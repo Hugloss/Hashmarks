@@ -1,0 +1,68 @@
+[
+  {
+    "raw_name": "hm-mixed-cli.json",
+    "encoded_name": "hm-mixed-cli.json.zlib.b64",
+    "bytes": 69338,
+    "sha256": "98c4e41d5e3d857444db28c544ba8e80b185fab4b8d40c327161bc0d78541a81"
+  },
+  {
+    "raw_name": "hm-mixed-mcp.json",
+    "encoded_name": "hm-mixed-mcp.json.zlib.b64",
+    "bytes": 131678,
+    "sha256": "c4cd138a88729c39f9e1f296c247640d0462d670773cd29d3bc5adb9dfe4c3cc"
+  },
+  {
+    "raw_name": "hm-mixed-method-real-old.json",
+    "encoded_name": "hm-mixed-method-real-old.json.zlib.b64",
+    "bytes": 2758,
+    "sha256": "b38bc7d7044b93623ebfaa29d5862410c6a47928afcb29e36d046c83357cadb0"
+  },
+  {
+    "raw_name": "hm-mixed-method-real-partial.json",
+    "encoded_name": "hm-mixed-method-real-partial.json.zlib.b64",
+    "bytes": 2938,
+    "sha256": "8dcfefda91ffe0b15cdb741ef3d7667a46f5061627f66e717eb144b0826f127d"
+  },
+  {
+    "raw_name": "hm-mixed-method-real-priority.json",
+    "encoded_name": "hm-mixed-method-real-priority.json.zlib.b64",
+    "bytes": 3306,
+    "sha256": "e556747aeabf4dda64243dbe50f1c20d57c7be3fdd143b05faafab810cbe98db"
+  },
+  {
+    "raw_name": "hm-mixed-agent-low-old.jsonl",
+    "encoded_name": "hm-mixed-agent-low-old.jsonl.zlib.b64",
+    "bytes": 5018,
+    "sha256": "db6b49b59197a81d14ceb7398f8f6bff7ed1f3c7af160bfd41eeaeab217f49be"
+  },
+  {
+    "raw_name": "hm-mixed-agent-low-new.jsonl",
+    "encoded_name": "hm-mixed-agent-low-new.jsonl.zlib.b64",
+    "bytes": 3842,
+    "sha256": "d3a7962d535825a568d7c3c2e09059ddf18e91394fb37f1cdb8cc1af2bb1fd1c"
+  },
+  {
+    "raw_name": "hm-mixed-agent-high-old.jsonl",
+    "encoded_name": "hm-mixed-agent-high-old.jsonl.zlib.b64",
+    "bytes": 6181,
+    "sha256": "8d800528e6f30243003c19d8b36968f4a54db6e3f425b129e0a399dce556c004"
+  },
+  {
+    "raw_name": "hm-mixed-agent-high-new.jsonl",
+    "encoded_name": "hm-mixed-agent-high-new.jsonl.zlib.b64",
+    "bytes": 3842,
+    "sha256": "7a3c5196d57ef22e24adca815def3fbf53cad9846c4474b10f048f930945c99e"
+  },
+  {
+    "raw_name": "hm-mixed-member-real.json",
+    "encoded_name": "hm-mixed-member-real.json.zlib.b64",
+    "bytes": 5296,
+    "sha256": "a7b6aca3ce3d429f2137510b7bde576f65a2032422a43d9fe389df1618f4e8c7"
+  },
+  {
+    "raw_name": "fixtures.json",
+    "encoded_name": "fixtures.json.zlib.b64",
+    "bytes": 2912,
+    "sha256": "521316a25f7c681ec79581a147a66e3b95bc8dd6446e02b700ce451c698f6f79"
+  }
+]

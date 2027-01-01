@@ -604,3 +604,74 @@ def test_unshown_source_observed_call_candidate_path_is_not_lost(
         )
     )
     assert after_paths == candidate_paths - {"z_entry3.py"}
+
+
+def test_local_exact_method_caller_does_not_hide_external_unqualified_candidates(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "core.py",
+        "class Engine:\n    def render(self, x): return x\n    def wrapper(self,x): return self.render(x)\n",
+    )
+    for idx in range(16):
+        _write(tmp_path, f"a_note{idx:02d}.md", "render\n")
+    _write(
+        tmp_path, "z_api.py", "def public(engine, value): return engine.render(value)\n"
+    )
+    _write(
+        tmp_path,
+        "z_cli.py",
+        "def command(engine, value): return engine.render(value)\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(
+            "core.py::Engine.render", result_mode="dependents"
+        )
+    exact = assert_records(assert_object(packet["exact_callers"])["shown"])
+    assert [row["path"] for row in exact] == ["core.py"]
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    assert {
+        row["path"]
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    } == {"z_api.py", "z_cli.py"}
+    assert packet["negative_evidence_admissible"] is False
+
+
+def test_external_method_candidate_line_survives_dense_local_literal_prefix(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "core.py",
+        "class Engine:\n    def render(self, x): return x\n    def wrapper(self,x): return self.render(x)\n",
+    )
+    for idx in range(16):
+        _write(tmp_path, f"a_note{idx:02d}.md", "render\n")
+    _write(
+        tmp_path,
+        "z_api.py",
+        "# render\n" * 100 + "def public(engine, value): return engine.render(value)\n",
+    )
+    _write(
+        tmp_path,
+        "z_cli.py",
+        "# render\n" * 100
+        + "def command(engine, value): return engine.render(value)\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(
+            "core.py::Engine.render", result_mode="dependents"
+        )
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    assert {
+        (row["path"], row["line"])
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    } == {("z_api.py", 101), ("z_cli.py", 101)}
+    omitted = group["source_occurrences_not_examined"]
+    assert isinstance(omitted, int) and omitted > 0
+    assert packet["negative_evidence_admissible"] is False

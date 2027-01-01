@@ -297,3 +297,43 @@ def test_internal_path_balance_preserves_counts_and_default_literal_order(
     )
     assert_literal_returned_counts(balanced)
     assert roomy == complete
+
+
+def test_internal_preferred_lines_keep_late_hits_with_unchanged_counts(
+    tmp_path: Path,
+) -> None:
+    for name in ("a.py", "b.py"):
+        (tmp_path / name).write_text(
+            "# needle\n" * 100 + "needle = 1\n", encoding="utf-8"
+        )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        default: Any = cm.source.scoped_literals(
+            ["a.py", "b.py"], ["needle"], limit=4, balance_paths=True
+        )
+        priority: Any = cm.source.scoped_literals(
+            ["a.py", "b.py"],
+            ["needle"],
+            limit=4,
+            balance_paths=True,
+            preferred_lines={"a.py": frozenset({101}), "b.py": frozenset({101})},
+        )
+        with pytest.raises(ValueError, match="preferred lines"):
+            cm.source.scoped_literals(
+                ["a.py"], ["needle"], preferred_lines={"b.py": frozenset({101})}
+            )
+    assert priority["selection_order"] == "indexed-line-priority-then-round-robin"
+    assert {(row["path"], row["line"]) for row in priority["occurrences"][:2]} == {
+        ("a.py", 101),
+        ("b.py", 101),
+    }
+    assert all(row["line"] < 101 for row in default["occurrences"])
+    assert default["exact_match_count"] == priority["exact_match_count"] == 202
+    assert priority["observed_source_bytes"] == default["observed_source_bytes"]
+    assert priority["source_coverage"] == default["source_coverage"] == "complete"
+    assert (
+        priority["negative_evidence"]
+        == default["negative_evidence"]
+        == "not-admissible"
+    )
+    assert_literal_returned_counts(priority)
