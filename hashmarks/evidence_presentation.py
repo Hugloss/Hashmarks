@@ -1546,6 +1546,8 @@ def present_repository_evidence(
         for family, rows in projection.grouped.items()
         if rows
     ]
+    if packet.get("schema") == operation_schema("change_impact"):
+        groups.sort(key=lambda group: group["family"] != "verification")
     identity = presentation_source_identity(packet)
     result: dict[str, object] = {
         "schema": operation_schema("evidence_presentation", "projection"),

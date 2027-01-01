@@ -13,7 +13,11 @@ from .change_line_evidence import (
     normalize_changed_line_spans,
     observe_changed_line_spans,
 )
-from .change_relationship_projection import change_impact_roles
+from .change_relationship_projection import (
+    CHANGE_IMPACT_SURFACES,
+    change_impact_roles,
+    reverse_impact_order,
+)
 from .decision_session import ReadScope, ReadScopeOwner, diagnostic_producer
 from .project_impact_codec import compact_project_impact
 
@@ -23,6 +27,8 @@ if TYPE_CHECKING:
     from .decision_session import DecisionScope
     from .ownership_relation_types import OwnershipPathHop
     from .repository_changes import RepositoryChanges
+    from .repository_source import RepositorySource
+    from .task_evidence_types import TaskActionMap
 
 
 def _reported_change_paths(paths: Sequence[str | Path]) -> tuple[str, ...]:
@@ -101,6 +107,7 @@ class _ImpactCandidate:
     relation: str | None = None
     force_role: str | None = None
     verification: dict[str, object] | None = None
+    changed_symbol_reference: dict[str, object] | None = None
 
     def attach_route(self, row: dict[str, object]) -> None:
         previous = row.get("via")
@@ -126,17 +133,7 @@ class _ImpactState:
     per_surface_limit: int
     excluded: set[str] = field(default_factory=set)
     surfaces: dict[str, list[dict[str, object]]] = field(
-        default_factory=lambda: {
-            role: []
-            for role in (
-                "implementation",
-                "contract",
-                "verification",
-                "build_config",
-                "orientation",
-                "other",
-            )
-        }
+        default_factory=lambda: {role: [] for role in CHANGE_IMPACT_SURFACES}
     )
     by_role_path: dict[tuple[str, str], dict[str, object]] = field(default_factory=dict)
     adjacency: dict[str, dict[str, str | None]] = field(default_factory=dict)
@@ -183,6 +180,8 @@ class _ImpactState:
                 self.by_role_path[key] = row
                 surface.append(row)
             candidate.attach_route(row)
+            if candidate.changed_symbol_reference is not None:
+                row["changed_symbol_reference"] = candidate.changed_symbol_reference
             if candidate.verification:
                 row["verify"] = candidate.verification
                 row["selected"] = True
@@ -220,9 +219,17 @@ class _ImpactState:
         provenance = row.get("provenance")
         relation = str(row.get("relation") or "") or None
         if provenance == "reverse-file-graph":
+            witness = row.get("changed_symbol_reference")
             self.add(
                 _ImpactCandidate(
-                    path, depth, "reverse-impact", relation=relation, force_role=role
+                    path,
+                    depth,
+                    "reverse-impact",
+                    relation=relation,
+                    force_role=role,
+                    changed_symbol_reference=witness
+                    if isinstance(witness, dict)
+                    else None,
                 )
             )
         elif (
@@ -238,7 +245,7 @@ class _ImpactState:
         # Merge one bounded root at a time. A later, nearer observation can
         # displace an earlier row without retaining every root's candidates.
         surface = self.surfaces[role]
-        surface.sort(key=lambda row: (cast(int, row["depth"]), str(row["path"])))
+        surface.sort(key=reverse_impact_order)
         for omitted in surface[self.per_surface_limit :]:
             del self.by_role_path[role, str(omitted["path"])]
         del surface[self.per_surface_limit :]
@@ -247,7 +254,7 @@ class _ImpactState:
                 sorted(adjacent.items())[: self.per_surface_limit]
             )
 
-    def merge_impact(self, impact: dict[str, Any]) -> None:
+    def merge_impact(self, impact: Mapping[str, Any]) -> None:
         self.impacted_projects.update(
             str(value) for value in impact.get("affected_projects", [])
         )
@@ -294,6 +301,102 @@ class _ImpactState:
             "complete": set(self.project_depths) >= self.impacted_projects,
         }
         return compact_project_impact(verbose) if encoding == "compact" else verbose
+
+
+def _observed_changed_function(
+    source: RepositorySource,
+    action: TaskActionMap,
+    evidence: Mapping[str, object],
+    path: str,
+) -> tuple[str, str, str] | None:
+    """One current, uniquely indexed top-level Python function at an edited span."""
+    edit = action["edit"]
+    if edit is None or edit["path"] != path or not path.endswith(".py"):
+        return None
+    name = edit.get("name")
+    if not name or edit.get("qualname") != name or not name.isidentifier():
+        return None
+    # The canonical scoped occurrence query includes repeated Python names.
+    # Its two-row lookahead avoids materializing every declaration in a file.
+    if len(source.store.visible_symbol_candidates(name, path=path, limit=2)) != 1:
+        return None
+    for index, observed in enumerate(
+        cast("list[dict[str, Any]]", evidence["observations"])
+    ):
+        if (
+            observed["path"] != path
+            or observed["state"] != "source-index-correspondence-observed"
+            or observed["evidence_visibility"] != "source"
+            or observed["symbol_coverage"] != "complete-index-range-query"
+            or len(observed["symbols"]) != 1
+        ):
+            continue
+        for symbol_index, symbol in enumerate(observed["symbols"]):
+            if (
+                symbol["qualname"] == name
+                and symbol["kind"] == "function"
+                and symbol["start_line"] == edit.get("start_line")
+                and symbol["end_line"] == edit.get("end_line")
+            ):
+                return (
+                    name,
+                    observed["member_revision"],
+                    (
+                        f"/changed_line_evidence/observations/{index}/symbols/{symbol_index}"
+                    ),
+                )
+    return None
+
+
+def _reference_member_revision(
+    members: list[dict[str, object]], path: str
+) -> str | None:
+    for member in members:
+        if (
+            member.get("path") == path
+            and member.get("state") == "known-present"
+            and member.get("index_state") == "indexed"
+            and member.get("evidence_visibility") == "source"
+        ):
+            revision = member.get("member_revision")
+            return revision if isinstance(revision, str) and revision else None
+    return None
+
+
+def _changed_symbol_verifier_references(
+    source: RepositorySource,
+    action: TaskActionMap,
+    evidence: Mapping[str, object] | None,
+    changed: tuple[str, ...],
+) -> dict[str, dict[str, object]]:
+    """Reuse positive task reference observations, never infer missing ones."""
+    if evidence is None or len(changed) != 1:
+        return {}
+    path = changed[0]
+    target = _observed_changed_function(source, action, evidence, path)
+    if target is None:
+        return {}
+    name, revision, source_ref = target
+    result: dict[str, dict[str, object]] = {}
+    for candidate in action["verification_relevance"]["candidates"]:
+        if (
+            candidate.get("direct_reference") is not True
+            or candidate.get("reference_strength") != "reachable-symbol-use"
+            or candidate.get("reference_symbols") != [name]
+        ):
+            continue
+        members = candidate.get("supporting_source_members", [])
+        test_path = candidate["path"]
+        test_revision = _reference_member_revision(members, test_path)
+        if test_revision and _reference_member_revision(members, path) == revision:
+            result[test_path] = {
+                "target": f"{path}::{name}",
+                "source_ref": source_ref,
+                "test_revision": test_revision,
+                "reference_strength": "reachable-symbol-use",
+                "coverage": "not-asserted",
+            }
+    return result
 
 
 class ChangeImpactMixin(ReadScopeOwner):
@@ -380,6 +483,7 @@ class ChangeImpactMixin(ReadScopeOwner):
         max_depth: int,
         impact_limit_per_surface: int,
         effective_project_impact_limit: int,
+        verification_references: Mapping[str, dict[str, object]] | None = None,
     ) -> _ImpactState:
         if TYPE_CHECKING:
             self = cast("RepositoryChanges", self)
@@ -406,10 +510,22 @@ class ChangeImpactMixin(ReadScopeOwner):
                 )
                 state.merge_project_fragment(fragment)
             try:
-                impact = self.impact(
-                    changed,
-                    max_depth=max_depth,
-                    limit_per_surface=impact_limit_per_surface,
+                # This private projection consumes only same-scope verified
+                # reference witnesses. The public file-impact operation cannot
+                # accept caller-supplied ranking evidence.
+                impact = (
+                    self.tasks._observe_change_relationships(
+                        changed,
+                        max_depth=max_depth,
+                        limit_per_surface=impact_limit_per_surface,
+                        verification_references=verification_references,
+                    )
+                    if verification_references
+                    else self.impact(
+                        changed,
+                        max_depth=max_depth,
+                        limit_per_surface=impact_limit_per_surface,
+                    )
                 )
             except KeyError:
                 continue
@@ -713,11 +829,18 @@ class ChangeImpactMixin(ReadScopeOwner):
 
         def observe(scope: ReadScope) -> dict[str, object]:
             action = self.tasks.action_map(task, limit=limit, per_role=per_role)
+            line_evidence = (
+                observe_changed_line_spans(self.source, spans) if spans else None
+            )
+            verification_references = _changed_symbol_verifier_references(
+                self.source, action, line_evidence, normalized
+            )
             state = self._change_impact_surface_state(
                 normalized,
                 max_depth=options.max_depth,
                 impact_limit_per_surface=options.impact_limit_per_surface,
                 effective_project_impact_limit=options.effective_project_impact_limit,
+                verification_references=verification_references,
             )
             edit_path, verify, verify_path, chain, edge_relations = (
                 self._change_impact_owner_chain(task, action, state.visible)
@@ -730,10 +853,8 @@ class ChangeImpactMixin(ReadScopeOwner):
             result = self._project_change_impact(
                 state, scope.generation, options, declared_refresh
             )
-            if spans:
-                result["changed_line_evidence"] = observe_changed_line_spans(
-                    self.source, spans
-                )
+            if line_evidence is not None:
+                result["changed_line_evidence"] = line_evidence
             return validate_operation_response("change_impact", result)
 
         return self.reads.observe(observe, expected_generation=decision_generation)
