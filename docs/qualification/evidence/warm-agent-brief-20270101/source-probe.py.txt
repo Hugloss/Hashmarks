@@ -1,0 +1,53 @@
+"""One brief supplies the already-admitted body and plan without an extra native call."""
+import asyncio,json,os,sys,tempfile,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,output=(Path(x).resolve() for x in sys.argv[1:3])
+multi = "--multi" in sys.argv[3:]
+task="Inspect src/feature.py::normalize_value"
+records=[]
+with tempfile.TemporaryDirectory() as work:
+    root=Path(work)/"fixture"
+    (root/"src").mkdir(parents=True)
+    (root/"tests").mkdir()
+    (root/"src/feature.py").write_text("def normalize_value(text: str) -> str:\n    return text.strip().lower()\n")
+    (root/"tests/test_feature.py").write_text("from src.feature import normalize_value\ndef test_normalize():\n    assert normalize_value(' A ') == 'a'\n")
+    if multi:
+        (root/"tests/test_other.py").write_text("from src.feature import normalize_value as clean\ndef test_alias():\n    assert clean(' B ') == 'b'\n")
+    params=StdioServerParameters(command=str(producer/".venv/bin/hashmarks"),args=["--workspace",str(root),"--state-dir",str(Path(work)/"state"),"mcp","--tool","task_evidence"],cwd=str(root),env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"})
+    async def probe():
+        async with stdio_client(params,errlog=sys.stderr) as (read,write):
+            async with ClientSession(read,write) as session:
+                await session.initialize()
+                await session.call_tool("task_evidence",{"task":task,"view":"agent"})
+                for i in range(12):
+                    round={}
+                    for mode in ("agent","brief") if i%2==0 else ("brief","agent"):
+                        start=time.perf_counter_ns()
+                        r=await session.call_tool("task_evidence",{"task":task,"view":mode})
+                        ns=time.perf_counter_ns()-start
+                        assert not r.is_error,r
+                        round[mode]=r.structured_content
+                        records.append({"label":mode,"round":i,"ns":ns,"text":r.content[0].text,"structured":r.structured_content})
+                    assert round["agent"]["view"]==round["brief"]["view"]
+                    assert round["agent"]["next_reference"]==round["brief"]["next_reference"]
+                start=time.perf_counter_ns()
+                full=await session.call_tool("task_evidence",{"task":task,"result_mode":"default","view":"normal"})
+                ns=time.perf_counter_ns()-start
+                assert not full.is_error
+                records.append({"label":"full-followup","ns":ns,"text":full.content[0].text,"structured":full.structured_content})
+                for r in records:
+                    if r["label"]!="brief":continue
+                    d=r["structured"]["details"]
+                    assert d["source_observation"]["source_evidence"]==full.structured_content["ownership"]["source_evidence"]
+                    assert d["verification_plan"]["plan"]==full.structured_content["verification"]["plan"]
+                    assert json.loads(r["text"])==r["structured"]
+                    assert d["source_observation"]["display_qualified"] is False
+                    if multi:
+                        group=d["verification_candidates"]
+                        assert group["negative_evidence_admissible"] is False
+                        assert any(row["path"]=="tests/test_other.py" and row["test_symbol"]=="test_alias" for row in group["shown"])
+
+    asyncio.run(probe())
+output.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")

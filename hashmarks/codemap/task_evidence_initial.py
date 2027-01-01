@@ -508,10 +508,31 @@ def _project_field_declarations(
             )
 
 
+def _initial_copy_input(packet: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
+    """Copy only facts admitted into the existing initial projection."""
+    source = dict(packet)
+    source.pop("related", None)
+    retrieval = source["retrieval"]
+    rows = retrieval["results"]
+    # Preserve the first three retrieval rows, admitted declaration supplements,
+    # and the producer's owner row. Determine membership before copying; the
+    # source packet is never modified.
+    retained = rows[:3] + [row for row in rows[3:] if row.get("supplement")][:2]
+    owner = source["ownership"].get("owner")
+    if isinstance(owner, dict):
+        owner_row = next(
+            (row for row in rows if row.get("path") == owner.get("path")), None
+        )
+        if owner_row is not None and owner_row not in retained:
+            retained.append(owner_row)
+    source["retrieval"] = {**retrieval, "results": retained}
+    return deepcopy(source), len(rows)
+
+
 def initial_task_evidence(packet: Mapping[str, Any]) -> InitialTaskEvidenceProjection:
     """Project existing facts, retaining qualifiers and accounting for detail loss."""
     validate_operation_response("task_evidence", packet)
-    result = deepcopy(dict(packet))
+    result, observed_rows = _initial_copy_input(packet)
     result["schema"] = operation_schema("task_evidence", "initial")
     result["source_evidence_identity"] = result.pop("evidence_packet_identity")
     omissions: dict[str, Any] = {
@@ -535,29 +556,16 @@ def initial_task_evidence(packet: Mapping[str, Any]) -> InitialTaskEvidenceProje
     if isinstance(source, dict) and "content" in source:
         source.pop("content")
         omissions["sections"].append("/ownership/source_evidence/content")
-    retrieval = result["retrieval"]
-    rows = retrieval["results"]
-    # Preserve the first three retrieval rows and already admitted declaration
-    # supplements. No authority or retrieval decision is made by this profile.
-    retained = rows[:3] + [row for row in rows[3:] if row.get("supplement")][:2]
-    owner = ownership.get("owner")
-    if isinstance(owner, dict):
-        owner_row = next(
-            (row for row in rows if row.get("path") == owner.get("path")), None
-        )
-        if owner_row is not None and owner_row not in retained:
-            retained.append(owner_row)
-    retrieval["results"] = retained
+    retained = result["retrieval"]["results"]
     _encode_class_declarations(retained)
     _project_field_declarations(retained, omissions)
     omissions["collections"]["/retrieval/results"] = {
-        "observed_in_source_packet": len(rows),
+        "observed_in_source_packet": observed_rows,
         "returned": len(retained),
-        "omitted": len(rows) - len(retained),
+        "omitted": observed_rows - len(retained),
     }
     _project_verification(result["verification"], omissions)
-    if "related" in result:
-        result.pop("related")
+    if "related" in packet:
         omissions["sections"].append("/related")
     result["initial_projection"] = {
         "authority": "projection-only",

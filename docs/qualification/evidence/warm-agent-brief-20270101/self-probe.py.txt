@@ -1,0 +1,31 @@
+"""Warm real-repository response comparison over a pinned public source archive."""
+import asyncio,json,os,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,root,state,output=(Path(x).resolve() for x in sys.argv[1:])
+records=[]
+params=StdioServerParameters(command=str(producer/".venv/bin/hashmarks"),args=["--workspace",str(root),"--state-dir",str(state),"mcp","--tool","task_evidence"],cwd=str(root),env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"})
+async def main():
+    async with stdio_client(params,errlog=sys.stderr) as (read,write):
+        async with ClientSession(read,write,read_timeout_seconds=120) as client:
+            await client.initialize()
+            for task in ("Inspect hashmarks/codemap/git_observation.py::git_overlay_paths","why is Git status missing?"):
+                args={"task":task,"limit":8,"per_role":3,"token_budget":1200}
+                warmup=await client.call_tool("task_evidence",{**args,"view":"agent"})
+                assert not warmup.is_error
+                for i in range(4):
+                    pair={}
+                    for mode in ("agent","brief") if i%2==0 else ("brief","agent"):
+                        start=time.perf_counter_ns()
+                        r=await client.call_tool("task_evidence",{**args,"view":mode})
+                        ns=time.perf_counter_ns()-start
+                        assert not r.is_error,r
+                        pair[mode]=r.structured_content
+                        records.append({"phase":task,"round":i,"mode":mode,"ns":ns,"text":r.content[0].text,"structured":r.structured_content})
+                        if mode=="brief":assert json.loads(r.content[0].text)==r.structured_content
+                    assert pair["agent"]["view"]==pair["brief"]["view"]
+                    assert pair["agent"]["next_reference"]==pair["brief"]["next_reference"]
+                    print(task,i,flush=True)
+asyncio.run(main())
+output.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")

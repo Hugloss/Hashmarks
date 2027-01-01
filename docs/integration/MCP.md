@@ -352,7 +352,7 @@ all selectors and limits:
 | Observation | CLI | MCP |
 | --- | --- | --- |
 | Broad orientation / exact lookup | `orient`, `find`; no presentation selector or `max_areas` on `orient` | `repository_context` may set `max_areas`; both tools accept presentation |
-| Task evidence | `--result-mode default` is the full v5 default; `--budget`, `--limit`, `--per-role` | `result_mode=initial` default; `token_budget`, `limit`, `per_role`; `view=source` forces default, `first_look` only narrows text; `agent` is opt-in structured locators/reference |
+| Task evidence | `--result-mode default` is the full v5 default; `--budget`, `--limit`, `--per-role` | `result_mode=initial` default; `token_budget`, `limit`, `per_role`; `view=source` forces default, `first_look` only narrows text; `agent` wraps native evidence; `brief` returns bounded readable evidence/reference |
 | Structural locality | `--max-depth`, `--call-limit`, `--ref-limit`; default, relationships or dependents | `max_depth` (1–6); producer-default call/reference limits; `view=calls` forces default; `result_mode=dependents` returns the same bounded incoming evidence in both channels |
 | Change impact / post-change | `--changed`, additional impact and candidate limits; `post-change` requires saved unwrapped full v5 JSON | `changed_paths`; impact exposes depth and optional changed-line spans; `post_change` reuses baseline candidate limits and accepts same-server retained evidence/reference as well as a full packet |
 | Explicit source facts | `source-observation` selects one path in member, range, ecmascript or bindings mode | `source_observation` supports literal scope/multi-literal modes for up to 32 explicit paths as well; one path in the other modes |
@@ -706,6 +706,40 @@ same full packet under `result`. Agent view ignores the independent
 `presentation` selector, like the other focused views; its text mirrors the
 bounded metadata/view, without the native result or envelope schema label. This is native SDK
 capability, not verified Claude Code model-visible delivery or token savings.
+
+### Brief evidence for agent first questions (opt-in)
+
+For a coding task where the agent needs actionable evidence rather than a
+portable copy of the complete packet, request
+`task_evidence({"task":"Inspect src/feature.py::normalize_value","view":"brief"})`.
+Both MCP channels carry the identical readable `hashmarks.mcp-agent-brief.v1`
+envelope, without the opaque native `result`. The existing qualified `view`,
+canonical `source_evidence_identity` and same-session `next_reference` remain.
+Use `post_change` with `view="brief"` and the reference exactly as in the
+agent-view flow above.
+
+The additional `details` contain only facts already produced by the native
+observation, not a second retrieval:
+
+- A complete admitted owner source range when available and within the
+  2,048-byte group bound; otherwise bounded metadata and explicit omissions.
+  Unknown freshness remains unknown; source display is not edit authorization.
+- The existing advisory verification plan (768-byte group bound) with its
+  authority and selection qualification. It is not permission to execute a
+  command or proof that the suggested test is sufficient.
+- Bounded positive alternate verification witnesses for a resolved owner
+  (768-byte group bound), with explicit omissions and no negative authority.
+
+Oversized detail groups are explicitly omitted, never silently clipped into
+different source or command facts. If the task requires evidence not shown,
+read the relevant source or request ordinary full v5 (`result_mode="default"`,
+`view="normal"`). The brief is not a portable baseline and cannot authenticate
+the omitted packet. It does not change any existing result mode or default.
+For structured-only consumers it avoids transporting the unused native
+payload; text-only consumers receive more context than the older agent view.
+The [warm native qualification](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/warm-agent-brief-20270101)
+distinguishes response-size estimates, conditional avoided follow-ups, warm
+repetition, and actual host/model availability.
 
 **Installed native qualification (#788).** On a synthetic repository with two
 edits, Python 3.11.18/MCP SDK 2.2.0, two CPUs, the exact final SDK exchanges

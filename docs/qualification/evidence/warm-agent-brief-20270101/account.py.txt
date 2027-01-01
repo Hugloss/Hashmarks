@@ -1,0 +1,25 @@
+"""Decode exact raw fixture receipts, verify SHA-256, summarize SDK channels."""
+import base64,hashlib,json,statistics,sys,zlib
+from pathlib import Path
+import tiktoken
+archive=json.loads(Path(sys.argv[1]).read_text())
+encoders={name:tiktoken.get_encoding(name) for name in ("o200k_base","cl100k_base")}
+for name,record in archive.items():
+    raw=zlib.decompress(base64.b64decode(record["zlib_base64"]))
+    assert len(raw)==record["bytes"] and hashlib.sha256(raw).hexdigest()==record["sha256"]
+    rows=json.loads(raw)
+    if not isinstance(rows,list) or not rows or "text" not in rows[0]:
+        if isinstance(rows,dict) and "ns" in rows:
+            print(name,"projection ms",round(statistics.median(rows["ns"])/1e6,4))
+        continue
+    groups={}
+    for row in rows:
+        key=(row.get("phase",""),row.get("mode",row.get("label","")))
+        groups.setdefault(key,[]).append(row)
+    for (phase,mode),group in groups.items():
+        result={"n":len(group),"median_ms":round(statistics.median(r["ns"] for r in group)/1e6,3)}
+        for encoder,enc in encoders.items():
+            for channel in ("text","structured"):
+                samples=[r[channel] if channel=="text" else json.dumps(r[channel],ensure_ascii=False,separators=(",",":")) for r in group]
+                result[encoder+"_"+channel]=statistics.median(len(enc.encode(s,disallowed_special=())) for s in samples)
+        print(name,phase,mode,result)

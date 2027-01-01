@@ -1,0 +1,20 @@
+"""Warm in-process projection CPU cost with exact source/output identity."""
+import hashlib,json,statistics,sys,time
+from pathlib import Path
+from hashmarks.codemap.task_evidence_initial import initial_task_evidence,initial_response
+input_path,output=map(Path,sys.argv[1:])
+raw=input_path.read_bytes()
+packet=json.loads(raw)
+expected=initial_response(packet)
+for _ in range(10): initial_task_evidence(packet)
+times=[]
+for _ in range(100):
+    start=time.perf_counter_ns()
+    projection=initial_task_evidence(packet)
+    times.append(time.perf_counter_ns()-start)
+assert initial_response(packet)==expected
+assert packet==json.loads(raw)
+def digest(obj):return hashlib.sha256(json.dumps(obj,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+output.write_text(json.dumps({"input_sha256":hashlib.sha256(raw).hexdigest(),"projection_sha256":digest(projection),"wire_sha256":digest(expected),
+    "source_related_bytes":len(json.dumps(packet.get("related"),separators=(",",":")).encode()),"row_count":len(packet["retrieval"]["results"]),"ns":times},indent=2)+"\n")
+print(round(statistics.median(times)/1e6,3))

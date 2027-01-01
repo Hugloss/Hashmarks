@@ -1,0 +1,55 @@
+"""Fresh equivalent native sessions, unrelated warmup, then first target query."""
+import asyncio,json,os,sys,tempfile,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,output=(Path(x).resolve() for x in sys.argv[1:])
+task="Inspect src/feature.py::normalize_value"
+records=[]
+async def run(root,state,round,mode):
+    params=StdioServerParameters(command=str(producer/".venv/bin/hashmarks"),args=["--workspace",str(root),"--state-dir",str(state),"mcp","--tool","task_evidence"],cwd=str(root),env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"})
+    async with stdio_client(params,errlog=sys.stderr) as (read,write):
+        async with ClientSession(read,write) as session:
+            await session.initialize()
+            warm=await session.call_tool("task_evidence",{"task":"Inspect src/unrelated.py::other_value","view":"brief"})
+            assert not warm.is_error
+            async def call(label,args):
+                start=time.perf_counter_ns()
+                r=await session.call_tool("task_evidence",args)
+                elapsed=time.perf_counter_ns()-start
+                assert not r.is_error,r
+                records.append({"label":label,"round":round,"ns":elapsed,"text":r.content[0].text,"structured":r.structured_content})
+                return r.structured_content
+            first=await call(mode,{"task":task,"view":mode})
+            if mode=="agent":
+                full=await call("full-followup",{"task":task,"result_mode":"default","view":"normal"})
+                return first,full
+            assert json.loads(records[-1]["text"])==first
+            return first,None
+with tempfile.TemporaryDirectory() as work:
+    root=Path(work)/"fixture"
+    for path,body in {
+        "src/feature.py":"def normalize_value(text: str) -> str:\n    return text.strip().lower()\n",
+        "src/unrelated.py":"def other_value(value: int) -> int:\n    return value+1\n",
+        "tests/test_feature.py":"from src.feature import normalize_value\ndef test_normalize():\n    assert normalize_value(' A ') == 'a'\n",
+        "tests/test_other.py":"from src.feature import normalize_value as clean\ndef test_alias():\n    assert clean(' B ') == 'b'\n",
+    }.items():
+        dest=root/path;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(body)
+    for i in range(8):
+        pairs={}
+        for mode in ("agent","brief") if i%2==0 else ("brief","agent"):
+            pairs[mode]=asyncio.run(run(root,Path(work)/f"state-{i}-{mode}",i,mode))
+        old,full=pairs["agent"];brief,_=pairs["brief"]
+        # Session-specific identity may differ if the native producer has a
+        # different order/tie. Preserve full observations before scoring.
+        output.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+        if old["view"]!=brief["view"]:
+            print("view mismatch",i,[k for k in old["view"] if old["view"][k]!=brief["view"].get(k)],flush=True)
+        for packet in (old,brief):
+            assert packet["next_reference"]=={"source_evidence_identity":packet["source_evidence_identity"]}
+        d=brief["details"]
+        assert d["source_observation"]["source_evidence"]==full["ownership"]["source_evidence"]
+        assert d["verification_plan"]["plan"]==full["verification"]["plan"]
+        assert any(row["path"]=="tests/test_other.py" and row["test_symbol"]=="test_alias" for row in d["verification_candidates"]["shown"])
+        print(i,flush=True)
+output.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
