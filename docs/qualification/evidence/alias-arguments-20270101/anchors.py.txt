@@ -1,0 +1,68 @@
+"""Use only the alias locators returned by the first response."""
+import asyncio
+import io
+import json
+import runpy
+from contextlib import redirect_stdout
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from hashmarks import CodeMap
+from hashmarks.cli import main
+from hashmarks.mcp_sdk_server import close_sdk_server
+from hashmarks.mcp_server import build_server
+
+
+async def run():
+    base = runpy.run_path(str(Path(__file__).resolve().parents[1] / "alias-sampling-20270101/probe.py.txt"))
+    for left, right in ((5, 2), (10, 10)):
+        with TemporaryDirectory() as name:
+            root = Path(name) / "repo"
+            root.mkdir()
+            state = root.parent / "state"
+            (root / "core.py").write_text("def render(x): return x\n")
+            (root / "use.py").write_text("from core import render as draw\n" + base["before"]
+                + "log(draw)\n" * left + "registry.add(draw)\n" + "log(draw)\n" * right)
+            with CodeMap(root, state_dir=state) as cm:
+                packet = cm.structure.locality("core.py::render", result_mode="dependents")
+                anchors = packet["possible_references"]["unshown_alias_locations"]
+                lib = cm.source.scoped_anchors(anchors)
+            args = [f"{path}:{line}" for path, lines in anchors.items() for line in lines]
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                assert main(["--workspace", str(root), "--state-dir", str(state), "source-observation",
+                    *args, "--result-mode", "anchors"]) == 0
+            server = build_server(root, state_dir=state, tool_names=("source_observation",))
+            try:
+                reply = await server.call_tool("source_observation", {
+                    "paths": list(anchors), "result_mode": "anchors",
+                    "context_lines": {"anchors": anchors, "radius": 1}})
+                assert not reply.is_error
+                text = reply.content[0].text
+                assert lib == json.loads(stdout.getvalue()) == json.loads(text) == reply.structured_content
+                assert lib["negative_evidence"] == "not-admissible"
+                print(json.dumps({"uses":left + right + 1, "anchors": anchors,
+                    "found": "registry.add(draw)" in text, "source_bytes": lib["observed_source_bytes"],
+                    "cli_bytes":len(stdout.getvalue().encode()), "sdk_bytes":len(text.encode())}))
+                if left == 10:
+                    # Optional separate fallback for this exact observed spelling.
+                    row = packet["possible_references"]["shown"][0]
+                    needle = "(" + row["import_spelling"]
+                    with CodeMap(root, state_dir=state) as cm:
+                        lib = cm.source.observe(row["path"], literal=needle, context_lines=1)
+                    stdout = io.StringIO()
+                    with redirect_stdout(stdout):
+                        assert main(["--workspace", str(root), "--state-dir", str(state), "source-observation",
+                            row["path"], "--literal", needle, "--context-lines", "1"]) == 0
+                    reply = await server.call_tool("source_observation", {
+                        "paths": [row["path"]], "literal": needle, "context_lines": 1})
+                    assert not reply.is_error
+                    text = reply.content[0].text
+                    assert lib == json.loads(stdout.getvalue()) == json.loads(text) == reply.structured_content
+                    print(json.dumps({"uses":21, "literal":needle, "found":"registry.add(draw)" in text,
+                        "cli_bytes":len(stdout.getvalue().encode()), "sdk_bytes":len(text.encode())}))
+            finally:
+                close_sdk_server(server)
+
+
+asyncio.run(run())

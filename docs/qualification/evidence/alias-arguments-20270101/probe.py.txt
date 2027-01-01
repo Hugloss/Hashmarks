@@ -1,0 +1,48 @@
+"""Extend the #855 replay. Count source locations and preceding excerpts separately."""
+import io
+import json
+import runpy
+from contextlib import redirect_stdout
+from pathlib import Path
+
+here = Path(__file__).resolve().parents[1]
+base = runpy.run_path(str(here / "alias-sampling-20270101/probe.py.txt"))
+prefix = "from core import render as draw\n" + base["before"]
+cases = base["cases"]
+cases.update(
+    keyword=(prefix + "def demo(provider): return provider(factory=draw)\n", 302, ""),
+    keyword_split=(prefix + "def demo(provider):\n    return provider(\n        factory=draw\n    )\n", 304, ""),
+    four=(prefix + "def a(): x(draw)\ndef b(): y(draw)\ndef demo(registry): registry.add(draw)\ndef d(): z(draw)\n", 304, ""),
+    eight=(prefix + "log(draw)\n" * 5 + "registry.add(draw)\n" + "log(draw)\n" * 2, 307, ""),
+    beyond=(prefix + "log(draw)\n" * 10 + "registry.add(draw)\n" + "log(draw)\n" * 10, 312, ""),
+)
+views = []
+query = base["query"]
+
+
+def observe(*args, **kwargs):
+    result = query(*args, **kwargs)
+    group = result["possible_references"]
+    views.append({
+        "context": [
+            [item["line"], item["text"]]
+            for row in group["shown"] if row["path"] == "use.py"
+            for item in row.get("line_context", {}).get("lines", [])
+        ],
+        "continuation": group.get("unshown_alias_locations", []),
+    })
+    return result
+
+
+base["main"].__globals__["query"] = observe
+out = io.StringIO()
+with redirect_stdout(out):
+    base["main"]()
+for line in out.getvalue().splitlines():
+    record = json.loads(line)
+    for mode in base["probe"]["MODES"]:
+        a, b, c = (views.pop(0) for _ in range(3))
+        assert a == b == c
+        record[mode].update(a)
+    print(json.dumps(record, separators=(",", ":")))
+assert not views

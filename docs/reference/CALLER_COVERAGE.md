@@ -34,15 +34,26 @@ alias, consumer path or line number is required.
 hashmarks structural-locality core.py::render --result-mode dependents-context
 ```
 
-With a resolved Python import spelling, the literal observer samples the
-first two and last syntax lines where that identifier follows `(` or `,`.
-It reuses the admitted file's token stream. This can surface
-`registry.add(draw)` even after hundreds of `item = draw` assignments.
-Indexed method-candidate lines retain their existing priority.
+For a qualified Python import, the existing token stream nominates the
+first seven distinct syntax lines and the last where the spelling follows
+an opening parenthesis or comma, optionally after a keyword such as
+`handler=`. A four-row preview with one dominant alias can show three
+early uses and the last. Indexed method candidates keep priority.
+`dependents-context` also shows the preceding line for an argument split
+immediately after a delimiter. A longer split may still hide the callee.
 
-Read these as possible mentions. A parameter, a shadowed name and a tuple
-can have the same spelling. A multiline excerpt may show only the name.
-Other uses can still fall between the sampled lines or outside the preview.
+When `possible_references.unshown_alias_locations` is present, it gives
+up to eight additional sampled lines. Pass the map to
+`cm.source.scoped_anchors(locations)` or use the displayed paths and lines.
+
+```bash
+hashmarks source-observation use.py:305 use.py:306 use.py:307 use.py:308 --result-mode anchors
+```
+
+These are possible mentions. A parameter, a shadowed name and a tuple
+can have the same spelling. Further uses may lie outside both samples.
+Check the new source revision before combining results across edits.
+
 For example, four rows shown, 60 omitted and 240 occurrences outside the
 sample account for 304 matches in the [dense alias example](https://github.com/Hugloss/Hashmarks/blob/2c93858c1c646d843a0034f719431403ae0e64f1/docs/qualification/evidence/alias-sampling-20270101/REPORT.md.txt).
 The path nomination limit was never reached in that example.

@@ -13,6 +13,7 @@ from hashmarks.paths import normalize_relative_path
 
 from .python_option_call_context import attach_option_call_context
 from .repository_observation import evidence_identity
+from .scoped_source_anchors import MAX_SCOPED_ANCHORS
 from .source_member_reuse import source_member_once
 
 if TYPE_CHECKING:
@@ -23,8 +24,8 @@ if TYPE_CHECKING:
 class _AliasSample:
     """Sample syntax lines during tokenization, without inferring a call.
 
-    Keep the first two lines and the last per spelling. This leaves room
-    for the original name in a four-row preview with one import alias.
+    Keep a bounded prefix plus the last distinct line per spelling.
+    A single spelling's sample fits one scoped anchor request.
     Ignore comments and non-terminating newlines between delimiter and name.
     """
 
@@ -42,7 +43,7 @@ class _AliasSample:
         if start and kind == "identifier" and token.string in self.lines:
             selected = self.lines[token.string]
             if line not in selected:
-                if len(selected) == 3:
+                if len(selected) == MAX_SCOPED_ANCHORS:
                     del selected[max(selected)]
                 selected[line] = start + 1 == line
         # Only a delimited NAME followed by a single '=' introduces a

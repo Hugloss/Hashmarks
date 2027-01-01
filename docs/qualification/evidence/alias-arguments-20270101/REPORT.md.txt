@@ -1,0 +1,57 @@
+# CALLER-010 to CALLER-012 | Dense Python alias arguments
+
+Hashmarks #702 and #855, 1 January 2027. Base 4e271f400dc11e9e44bd631f14caae734c5f7e17.
+Python 3.12.16 on two CPU cores. Synthetic engineering checks only.
+
+The replay extends #855's 23 cases with five new uses after 300 assignments.
+Each revision has 28 cases x two modes x three interfaces = 168 responses.
+CodeMap, CLI JSON and native MCP SDK text/structured content agreed on
+locations, context and omitted counts. Each starts with core.py::render.
+The known-line control is excluded from discovery. The 25 visible positive
+locations exclude a removal and two restricted sources.
+
+| Revision | Hits per mode | Remaining limitations |
+| --- | ---: | --- |
+| #874 | 19/25 | Both new keyword cases and all three denser positional cases missed. Split showed only the alias. |
+| CALLER-010 | 21/25 | Both keywords recovered. Both split cases still hid the callee. |
+| CALLER-011 | 21/25 | Both split calls now show a preceding line with the callee. No location gain. |
+| CALLER-012 | 22/25 | The third of four is visible. The sixth of eight and eleventh of 21 require further inspection. |
+
+The computed key "ren" + "der" has no contiguous spelling and missed in
+every revision. All earlier labelled hits survived. The sampler may also
+select parameter defaults, shadowed names and tuple elements. Exact caller
+status never follows from these rows. The four-use preview trades the
+import line for the third argument. A blank or comment-only intervening
+line can still separate an argument from its callee.
+
+All 28 cases in each mode retained the baseline source bytes, use.py byte
+requests, displayed counts, omitted counts and occurrences outside the
+sample. Up to eight distinct lines per admitted spelling replace three
+during the same tokenizer pass. The observer retains 64 occurrences and
+shows at most four mentions in either dependents mode. Aggregate CLI bytes
+including newlines grew from 56,098 to 56,293 for dependents and from
+69,740 to 70,036 for dependents-context. These are payload sizes, with
+no latency, agent performance or protocol-framing inference.
+
+Continuation uses only returned locations. For eight uses the extra
+anchor request recovered line 307 at 3,462 CLI bytes. For 21 it missed
+line 312 at 3,438 bytes. A separate exact "(draw" literal with context
+found the registration at 16,818 bytes. That fallback depends on spelling
+and spacing and has its own cap. The SDK text cost one byte less each
+time. These separate reads make no first-response or absence claim.
+
+The new regressions first failed in six keyword, four split and three
+interior/anchor cases. The final tests include a multi-file cap and denied
+path control. Run from this checkout with the locked test and MCP extras.
+
+    export PYTHONPATH=. HASHMARKS_NO_UPDATE_CHECK=1
+    d=docs/qualification/evidence/alias-arguments-20270101
+    python "$d/probe.py.txt" | diff -u "$d/candidate.jsonl" -
+    python "$d/anchors.py.txt" | diff -u "$d/anchors.jsonl" -
+    python -m pytest -q tests/test_structural_alias_sampling.py
+
+Use the candidate scripts with PYTHONPATH pointing at the baseline checkout
+to reproduce baseline.jsonl with the first command. The two intermediate
+files contain all changed rows against baseline. Byte triples are compact
+library JSON, CLI stdout and SDK text. Each context pair gives a physical
+line and the displayed text for use.py.
