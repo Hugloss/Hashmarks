@@ -1145,7 +1145,7 @@ class HashmarksMcpSurface:
         target = _bounded_text(
             target, name="target", maximum=_MAX_QUERY_CHARS, strip=False
         )
-        max_depth = _bounded_int(max_depth, name="max_depth", minimum=1, maximum=6)
+        max_depth = _bounded_int(max_depth, name="max_depth", minimum=0, maximum=6)
 
         def project() -> dict[str, object]:
             try:

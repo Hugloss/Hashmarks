@@ -1,0 +1,62 @@
+Cross-file caller previews: share observed-path evidence across first answers
+2027-01-01. Baseline merged #834: 0afa922a65e8e55a52c7fef02e6dded75abdfded,
+tree cba1a6710bb4625bcf422d76ad20d9f1f7faea40.
+Original PR head 63865f3f274a06ce90e42a5c3a0b68269b29611c reviewed;
+CI 7/7 and 61 independent focused tests. Main contains intervening #833
+fragment changes; exact #834 code/test files retained and 57 combined
+post-merge affected tests passed.
+
+External #751 review on commit 662009ca7b5fe98d25b05fe7af08d8af7b8720fa
+said repo-wide search returned no hits and callers outside inspected files
+were not confirmed. Static review only; reviewer did not identify search
+tool. Independent native depth-zero replay on exact reviewed workspace:
+_render: 5 grouped exact rows, all navigation_body_dump.py, 0 unresolved;
+_call: 1 local, _scalar: 1 local, _sequence: 2 local;
+_fields: 1 local, 1 unresolved same-name method call;
+try_body_dump: 1 cross-file navigation_body_shape.py, 8 unresolved.
+Indexed candidate bounds reported complete in these observed calls;
+this is not runtime or repository-wide absence proof. Source was not
+executed by the caller scan.
+
+Adjacent concrete regression: #834's dependents preview reserved distinct
+paths but member and member-brief, used as first evidence by coding
+agents, still truncated to the first four caller rows. Alias fixture
+(5 local grouped callers and one imported alias cross-file) proved the
+external caller visible in dependents, hidden in member-brief.
+Fanout fixture (4 local groups, 7 distinct other-file groups) showed
+3 other-file paths in dependents and counted 4 hidden rows, but not
+their actual path names. Shared projection keeps the original #834
+selection/counts, then names at most four entirely unshown observed
+other-file paths with observed row counts and explicit remaining path
+omissions. Omissions in represented files are not unshown paths.
+Apply the same pure group projection to member, member-brief, and
+exact test callers; no extra search, changed binding or authority.
+Source-tests retains exact-test groups, not the general caller graph.
+Fix guide claim: depth-zero and dependents do not show outgoing calls.
+MCP default-mode max_depth=0 now supported, matching existing native CLI;
+no change to default depth, search bounds, or new tool.
+
+Paired native CLI and SDK MCP, 3 warm rounds per synthetic case, 2 CPU
+cores, Python 3.12.16 and MCP 2.2.0. Alias baseline member-brief plus
+dependents, candidate member-brief alone. Fanout baseline dependents
+plus default full locality (CLI depth 0; old MCP minimum depth 1),
+candidate dependents alone; only for the question which observed paths,
+not a replacement for full caller-row details. All native MCP mirrors
+equal structured content. Actual group census matches exact baseline
+depth-zero observed paths; candidate count/omissions remain bounded.
+
+Local estimated output tokens (tiktoken 0.14.0 o200k_base, not model
+accounting); all three runs per condition identical token counts:
+CLI alias 1263 -> 632 (2 -> 1 calls), median wall 1159.43 -> 482.42 ms.
+MCP alias 1258 -> 629, median wall 50.36 -> 24.18 ms.
+CLI fanout 2234 -> 715, median wall 1102.65 -> 590.08 ms.
+MCP fanout 2237 -> 714, median wall 99.75 -> 38.25 ms.
+Conditional reductions ~50% and ~68% when the second request would only
+recover the missing observed path(s). Not a universal token/speed or
+host-preference claim. No new inferred binding, execution authority or
+negative evidence. Actual source path/row-count controls, alias reroute
+and restoration, exact versus unresolved and test witness separation,
+bounded omitted-distinct-file controls and MCP depth-zero parity.
+136 integrated tests passed. All fixture sources and raw native receipts
+retained, with original/path-normalized SHA256. Concatenate listed
+base64 parts, decode and zlib-decompress.

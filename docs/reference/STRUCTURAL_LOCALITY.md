@@ -53,7 +53,13 @@ Selected rows keep their original order. When `omitted` is positive,
 from files other than the target. For example, five local callers and one
 imported caller yield three local rows and the imported caller, with two
 rows omitted and zero omitted from other files. Zero describes only the
-observed rows. A reference limit or dynamic dispatch can still hide uses.
+observed rows. When a distinct observed other-file path is entirely unshown,
+`unshown_other_files` names up to four such paths with their observed
+row counts; `unshown_other_file_count` counts all such observed paths, and
+`unshown_other_files_omitted` counts additional unlisted paths. An omitted
+row in a shown file is not an unshown file. This shared projection applies
+to direct member/brief and exact test callers too. A reference limit or
+dynamic dispatch can still hide uses.
 
 To inspect all observed caller rows, use the same target and `--ref-limit`
 in default mode at depth zero. Inspect `nodes[0].exact_callers` and
@@ -62,6 +68,9 @@ in default mode at depth zero. Inspect `nodes[0].exact_callers` and
 ```bash
 hashmarks structural-locality src/orders.py::total --max-depth 0
 ```
+
+In MCP use `structural_locality({"target":"src/orders.py::total","max_depth":0})`
+for the same depth-zero expansion at native default bounds.
 
 Use `source_observation` over explicit member paths for detailed text occurrences.
 No output decides an edit, test execution or safe deletion.
