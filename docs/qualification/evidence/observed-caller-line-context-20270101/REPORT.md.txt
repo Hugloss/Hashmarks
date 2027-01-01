@@ -1,0 +1,90 @@
+Grouped caller locators and optional exact external source line context
+2027-01-01. Baseline #835 local 41b480087a06ad86c4ee349807f77aa2b3a790db,
+tree 963bb6292b17a199d95a286e852e633709d77494; merged same tree
+57fd6195e140e19949befe88e746d13d71a42948.
+External #751 review only asked to confirm callers outside inspected
+files and did not identify search tool. In addition to #834/#835 path
+diversity, a distinct signature-edit problem: existing native exact
+caller rows group by path/enclosing declaration and retain a single
+representative line. On the synthetic fixture the old response gave
+view.py::show line 5 alone; source has 4 invocations on lines 3, 4, 5.
+The native reference index can collapse identical targets on the same
+line, so counting rows or distinct lines is NOT an invocation count.
+Keep representative line; append up to eight distinct observed call
+lines, observed distinct-line count and explicit omitted line count
+only where multiple lines actually observed. No search expansion or
+stronger authority. Exact and unresolved remain distinct.
+A single-call fixture's ordinary dependents result is byte-equivalent
+JSON to baseline. Ordinary multi-line result 569->606 estimated tokens
+(37 added) for the actual missing locators.
+
+Explicit dependents-context mode adds bounded physical line text at
+already qualified external caller locations using canonical Source
+member read reuse and existing line anchor/display projection. Maximum
+two external files, four observed lines, reserve a line for each
+selected file; prioritize repeated observed lines, not semantic rank.
+Keep indexed member revision, truncation and omission; source line
+receipts omitted from this focus; no complete call expression, argument
+binding, coverage, or negative evidence. Bare-CR incompatible basis,
+invalid source, unavailable text and long lines remain explicit.
+Member/source-tests do not acquire extra source context reads. One
+test confirms one admitted capture of an external file even with the
+existing lexical observation. Native Source line text/coordinates/
+member revision all match; direct member/read projections retain
+identical identity when no extra source context is requested.
+
+Paired native CLI + SDK MCP, three rounds on warm synthetic fixture,
+2 CPU cores, Python 3.12.16 and MCP 2.2.0. Baseline dependents plus
+standalone Source physical-line query at oracle-supplied lines;
+candidate one dependents-context request. Actual exact row retains all
+3 observed line locators (4 calls, 3 lines); candidate context text
+matches old standalone Source anchor text/revision. Local tiktoken
+o200k_base output proxies:
+CLI 2165->763, 2->1 calls, median wall 1307.23->662.87ms.
+MCP 1740->762, 2->1 calls, median wall 47.92->38.40ms.
+Conditional ~65%/~56% fewer output tokens if a native Source
+follow-up would otherwise be needed; not a universal saving.
+The actual initial versions attached source display by default;
+compact follow-up narrowed repeated context but still added tokens.
+The explicit mode was chosen instead after the actual editing pilots
+below. No added cost from source context for the ordinary preview.
+
+Public reviewed #751 corpus exact 662009ca7b5fe98d25b05fe7af08d8af7b8720fa
+real control: operation_schema's dependents search is reference-limited
+and has 100 observed external grouped caller rows, 60 unshown distinct
+external paths. New response identifies two distinct lines 516 and 561
+in DependencyProjectionMixin._dependency_projection and exact physical
+text of both; other shown line 132 starts a multiline call and is not
+a whole call expression. Reference-limit and omission qualifiers remain
+explicit; no claim that unobserved external callers are absent.
+
+Actual signature-edit pilot: synthetic fixture has 400 irrelevant
+setup statements and 4 calls across 3 lines (line 204 has 2 calls).
+Change render(x) -> render(x, *, scale), return x * scale, and
+all calls to scale=1, preserve all else, run affected test.
+Four fresh low/high agents per pilot, exact independent verification
+of all edited bytes and independent pytest 1/1 for each.
+Initial nongit fixture: old low 3 calls/688 tokens, new low
+3/886; old high 3/4389, new high 4/4731 (both high attempted
+incorrect nongit diff; actual failure output retained). All chose
+native first when guided; all still did targeted shell checks.
+Repeated pilot with actual isolated Git repos, compact automatic
+context variant versus old, fresh agents. All native first, exact
+expected bytes, correct diff and tests, 3 calls each:
+low old 1025 -> new 1205; high old 1025 -> new 1252 output tokens.
+No end-to-end token improvement in this signature edit. New reply
+did identify each caller line, but agents correctly confirmed tracked
+uses because bounded structural evidence is not global absence.
+We retained this negative result rather than promoting default source
+context. Ordinary dependents now adds only observed repeated line
+locators; explicit dependents-context is available when source text
+can replace a native follow-up. This is a more accurate first decision
+basis, not evidence that agents should skip verification or that
+ChatGPT/Claude registered hosts prefer it.
+
+417 integrated tests passed (including owner inventory/contract and
+native presentation), targeted type/Ruff clean. Raw paired baseline,
+intermediate and final native receipts, real control, all actual agent
+traces, independent exact output hash/test receipts and source fixtures
+retained. Normalize temporary paths only; concatenate manifest parts
+in order, base64 decode and zlib-decompress, verify SHA256.

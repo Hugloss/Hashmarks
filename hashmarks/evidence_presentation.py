@@ -1331,6 +1331,9 @@ def _projectors() -> dict[str, Any]:
         operation_schema("post_change"): _impact,
         operation_schema("structural_locality"): _locality,
         operation_schema("structural_locality", "dependents"): project_bounded_locality,
+        operation_schema(
+            "structural_locality", "dependents-context"
+        ): project_bounded_locality,
         operation_schema("structural_locality", "member"): project_bounded_locality,
         operation_schema(
             "structural_locality", "member-brief"
@@ -1407,6 +1410,12 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
         ),
         operation_schema("structural_locality"): ("nodes", "edges"),
         operation_schema("structural_locality", "dependents"): (
+            "exact_callers",
+            "unresolved_caller_candidates",
+            "possible_references",
+            "related_tests",
+        ),
+        operation_schema("structural_locality", "dependents-context"): (
             "exact_callers",
             "unresolved_caller_candidates",
             "possible_references",

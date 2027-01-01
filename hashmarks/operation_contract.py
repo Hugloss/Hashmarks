@@ -43,7 +43,7 @@ SUPPLIED_OBSERVATIONS_HELP = (
 )
 LOCALITY_MODE_HELP = (
     "default includes bounded calls and references; relationships selects explicit "
-    "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests; "
+    "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests; dependents-context adds selected external source lines; "
     "member returns exact bounded source, direct calls and test-path witnesses without callee traversal; "
     "member-brief retains source and positive coding locators; source-tests omits call graphs for source/test focus"
 )
@@ -363,6 +363,7 @@ OPERATION_CONTRACTS = (
             ("default", "hashmarks.structural-locality.v1"),
             ("relationships", "hashmarks.semantic-relationship-observation.v1"),
             ("dependents", "hashmarks.structural-dependents.v1"),
+            ("dependents-context", "hashmarks.structural-dependents-context.v1"),
             ("member", "hashmarks.structural-member.v1"),
             ("member-brief", "hashmarks.structural-member-brief.v1"),
             ("source-tests", "hashmarks.structural-source-tests.v1"),

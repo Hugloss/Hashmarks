@@ -1,0 +1,49 @@
+"""One exact caller witness reply vs separate native Source physical-line reads."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,corpus,state,out=map(Path,sys.argv[1:6]);transport=sys.argv[6]
+records=[];cmd=[str(new/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state)]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def record(arm,label,i,start,text,structured=None):
+ row={"arm":arm,"label":label,"round":i,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row);out.write_text(json.dumps(records,separators=(",",":"))+"\n");return json.loads(text)
+def check(pair):
+ a,b=pair["old"],pair["new"]
+ oldrow=a["first"]["exact_callers"]["shown"][0];newrow=b["first"]["exact_callers"]["shown"][0]
+ assert all(newrow[k]==v for k,v in oldrow.items())
+ assert newrow["observed_call_lines"]==[3,4,5]
+ assert newrow["observed_call_line_count"]==3
+ context=newrow["line_context"]
+ source=a["source"]
+ assert context["member_revision"]==source["member"]["member_revision"]
+ anchors=[next(row for row in anchor["context_excerpt"] if row["role"]=="anchor") for anchor in source["line_anchors"]]
+ assert [(r["line"],r["text"]) for r in context["lines"]]==[(r["line"],r["text"]) for r in anchors]
+def cli(i,arm):
+ def call(label,args):
+  start=time.perf_counter_ns();r=subprocess.run([*cmd,*args],cwd=corpus,env=env(arm),capture_output=True,check=True)
+  return record(arm,label,i,start,r.stdout.decode())
+ p={"first":call("first",["structural-locality","core.py::render","--result-mode","dependents"])}
+ if arm=="old":p["source"]=call("source",["source-observation","view.py","--line","3","--line","4","--line","5"])
+ return p
+async def mcp(i,arm):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","structural_locality","--tool","source_observation"],cwd=str(corpus),env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   async def call(label,tool,args):
+    start=time.perf_counter_ns();res=await c.call_tool(tool,args)
+    assert not res.is_error,res
+    body=record(arm,label,i,start,res.content[0].text,res.structured_content)
+    assert body==res.structured_content
+    return body
+   p={"first":await call("first","structural_locality",{"target":"core.py::render","result_mode":"dependents"})}
+   if arm=="old":p["source"]=await call("source","source_observation",{"paths":["view.py"],"result_mode":"member","context_lines":{"lines":[3,4,5],"radius":1}})
+   return p
+for i in range(3):
+ pair={}
+ for arm in (("old","new") if i%2==0 else ("new","old")):
+  pair[arm]=cli(i,arm) if transport=="cli" else asyncio.run(mcp(i,arm))
+ check(pair)
