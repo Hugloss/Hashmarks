@@ -182,6 +182,8 @@ external `line_context` from the admitted member. Possible name witnesses
 can also carry their matched physical line, plus one following line when an
 indexed call-candidate match visibly ends in an open parenthesis. These are not qualified receiver bindings
 or complete call expressions; read targeted source when more is needed.
+Check `unshown_call_candidate_locations` for compact positive name-match
+locators when the detailed possible-reference preview is full.
 
 ```bash
 hashmarks structural-locality prices.py::total --result-mode dependents

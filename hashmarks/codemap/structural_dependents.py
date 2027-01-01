@@ -25,7 +25,8 @@ _TOTAL_BYTES = 524_288
 _OCCURRENCE_LIMIT = 64
 _DISPLAY_LIMIT = 4
 _ALIAS_LIMIT = 7
-_CALL_SITE_PATH_LIMIT = 3
+_CALL_SITE_PATH_LIMIT = 4
+_CALL_SITE_DISPLAY_LIMIT = 3
 
 
 def _sample(rows: Sequence[object], limit: int = _DISPLAY_LIMIT) -> dict[str, object]:
@@ -171,8 +172,9 @@ def _mention_rows(
         rows[index]
         for index in dict.fromkeys(
             [
-                *call_paths.values(),
+                *list(call_paths.values())[:_CALL_SITE_DISPLAY_LIMIT],
                 *independent_kinds,
+                *call_paths.values(),
                 *kinds.values(),
                 *first.values(),
                 *paths.values(),
@@ -198,7 +200,25 @@ def _possible_sample(
             else:
                 seen.add(site)
         shown.append(row)
-    return {"shown": shown, "omitted": max(0, len(rows) - limit)}
+    result: dict[str, object] = {"shown": shown, "omitted": max(0, len(rows) - limit)}
+    represented = {
+        row["path"]
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    }
+    hidden: dict[object, dict[str, object]] = {}
+    for row in rows[limit:]:
+        if (
+            row.get("location_relation") == "shares-indexed-call-candidate-line"
+            and row["path"] not in represented
+        ):
+            hidden.setdefault(row["path"], {"path": row["path"], "line": row["line"]})
+    if hidden:
+        result["unshown_call_candidate_locations"] = list(hidden.values())
+        result["unshown_call_candidate_location_basis"] = (
+            "source name match on indexed candidate line; not binding proof"
+        )
+    return result
 
 
 def _direct_alias_spellings(

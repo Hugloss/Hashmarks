@@ -1,0 +1,67 @@
+Retain a fourth source-observed method call-candidate path in a full preview
+2027-01-01. Exact local base #840 7277e218e02a8c77d797cd558e325036cb192f58,
+tree 169db681e5f97c8b771074f716a255188122b34a. Public workload is main
+1234feaa148f03a36897481e0b034acf3e6f1000 (tree 58efee90205e4bf57edabfe70bb5522010acfb3f).
+
+The earlier #839 real reviewed historical source surfaced the two
+application entrypoints. Current public main adds an indexed call in
+hashmarks/codemap/find_member_context.py:95. The prior 3-path nomination
+now shows that and hashmarks/mcp_surface.py:1155 plus a benchmark, but
+cannot surface hashmarks/repository_cli.py:586. The first #840 real probe
+for both entrypoints fails and is retained in its evidence directory.
+This is a current-real-code bounded nomination/display omission, not
+a claim that the historical reviewer used Hashmarks.
+
+Nominate up to four same-spelling external call candidate paths within
+the SAME 12-path source scope and existing 64-occurrence and byte bounds.
+Keep a maximum of three candidate path rows ahead of independent
+lexical kinds in the four-row preview. If a distinct source-observed
+candidate path is unrepresented by a displayed candidate row, preserve
+its compact first observed name-match path/line under
+unshown_call_candidate_locations. Its basis explicitly disclaims
+binding proof. This uses already observed rows, not unseen index hits,
+does not promote a reference or imply complete use coverage, and does
+not add an extra source reader. The remaining call and source caps may
+still omit real paths. Member-brief's tighter row display also gets
+the compact locator for observed unrepresented candidates.
+
+Real native result: prior three paths, no CLI; candidate includes
+repository_cli.py:586 and find_member_context.py:95 in main rows,
+mcp_surface.py:1155 as compact unshown candidate, and preserves
+independent string witness. Zero exact-caller promotion; bounded
+source occurrence omissions remain explicit. Synthetic four callers
+behind 16 doc paths and a dynamic string retains all four observed
+candidate locations and independent dynamic-name witness, with <=4
+detailed rows and <=12 source paths. Reindex after removing fourth
+call relabels it correctly. Member-brief retains the same four
+observed candidate locators. Small complete control byte-identical.
+Existing deny/outline and exact receiver controls unchanged.
+
+Final actual alternating 3 rounds, two CPU cores, 36 native CLI/MCP
+first answers, decoded MCP semantic parity. Local o200k_base RESPONSE
+text token estimates (not model/provider):
+                       CLI old/new             MCP old/new
+crowded                583/619                 581/617
+real current main      709/752                 707/750
+small                  521/521                 519/519
+Observed median ms (concurrent qualification, not controlled speed):
+CLI crowded 583.34/534.04, real 1448.44/1307.10, small 625.49/549.14;
+MCP crowded 16.10/18.63, real 531.98/535.88, small 13.93/13.14.
+The extra admitted path may add work and source occurrence truncation.
+Do not claim unconditional latency or response-size reduction.
+
+Four actual independent guided low/high workers, exact current main:
+task was explicitly to find both CLI/MCP application entrypoint
+file/line locators as candidate evidence, no exact binding or absence.
+Both baseline arms needed TWO wrapped observations, 709 output tokens
+plus targeted rg 59 (=768). Both candidate arms needed ONE, 752 output
+tokens; all four correct. 2->1 calls, 768->752 (-2.1%) local output
+tokens for this task, not provider usage or universal adoption.
+Raw command outputs and SHA-256 verified reversible receipts retained,
+source fixtures and script included. Actual narrow search of only the
+already-known CLI file is cheaper than broad rg; no universal savings.
+
+709 integrated tests pass, original new regression fails on base,
+new control includes independent dynamic name, member-brief, edit
+invalidation and row/path caps. Full lint/format/hygiene/debt, ty and
+Pyright qualification and CI gates. No release or forced issue closure.
