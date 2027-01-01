@@ -1,0 +1,88 @@
+[
+  {
+    "raw_name": "hm-inline-cli.json",
+    "encoded_name": "hm-inline-cli.json.zlib.b64",
+    "normalized_bytes": 57503,
+    "serialized_sha256": "db3f8e357367109402f27bba92d6962432a9362f49dca69de9d32a5d4e148770",
+    "original_file_sha256": "f77885c3a46dedeb11c0353385996af0810f923f01fa2cedfebf2cb8b0d18f00",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-inline-mcp.json",
+    "encoded_name": "hm-inline-mcp.json.zlib.b64",
+    "normalized_bytes": 105974,
+    "serialized_sha256": "6f2d4411a835472d95ee9708a7c01e0463a1a385694ac34222f1bca60d50eea7",
+    "original_file_sha256": "0def0908b12ac38e136a534c8c41d7ceccb8a38925456f3d7f4e253097aac5a3",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-inline-final-cli.json",
+    "encoded_name": "hm-inline-final-cli.json.zlib.b64",
+    "normalized_bytes": 57503,
+    "serialized_sha256": "5150d345db477446a59d7aff0a55f63d0d79bf54bb8cbdc9b84396c95d1c2ac5",
+    "original_file_sha256": "36e29572cbeb51367a779ef46c5d7c8525b19677ba6a0f3533a588ab26f25998",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-inline-final-mcp.json",
+    "encoded_name": "hm-inline-final-mcp.json.zlib.b64",
+    "normalized_bytes": 105974,
+    "serialized_sha256": "c06a078bb6a9fce4b98b19bab3bfbf6d801f6282ae5d6ebe73c9bbf50498cb3c",
+    "original_file_sha256": "361dcdd18a31ab5494b05e211deea1e1ac97f6bf03ac4509ec8174e3e58da176",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-toc-inline-real-new.json",
+    "encoded_name": "hm-toc-inline-real-new.json.zlib.b64",
+    "normalized_bytes": 3078,
+    "serialized_sha256": "879390498d2087d3bc4468a90f2fbe01db99831edd3574e0bf613ac4851d8201",
+    "original_file_sha256": "1ef95e19f5c319495dd5fe59da35b414ee35c7b76fe27148da9bfd6a9e292eae",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-toc-inline-real-final.json",
+    "encoded_name": "hm-toc-inline-real-final.json.zlib.b64",
+    "normalized_bytes": 2789,
+    "serialized_sha256": "57f3d674f44c25eaadb7601debcbbf5e30a6a31ad4282ef0ab0c14024bc36076",
+    "original_file_sha256": "c7120507a2a06c7672660da1630c0ca247756e6d5cc732bb76dcb19f79828851",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-inline-agent-low-old.jsonl",
+    "encoded_name": "hm-inline-agent-low-old.jsonl.zlib.b64",
+    "normalized_bytes": 7736,
+    "serialized_sha256": "1f59bf29c6c76ecb676016dd288550e3f630683b83d9405786322a30478e947e",
+    "original_file_sha256": "100c4fe752f76890e3176d2a2ebf245ce78fc42a0682335234ae9904ac2348ee",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-inline-agent-low-new.jsonl",
+    "encoded_name": "hm-inline-agent-low-new.jsonl.zlib.b64",
+    "normalized_bytes": 3315,
+    "serialized_sha256": "5acff0766f1b9cae511d1f05b836b4f6c0e0ebb93130939c9985454410f309f7",
+    "original_file_sha256": "d01018574dedb0d281036488267174639d573eb40d30d9cb94e7b90acae69514",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-inline-agent-high-old.jsonl",
+    "encoded_name": "hm-inline-agent-high-old.jsonl.zlib.b64",
+    "normalized_bytes": 5161,
+    "serialized_sha256": "ad06d51e4b2615bb28374a6a7441af4659fe4477975c781fa986c48ebf349fad",
+    "original_file_sha256": "5f05f87b4049b1f12e442625916fccd881f7fce2bd95da7d3f310662270f01f3",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-inline-agent-high-new.jsonl",
+    "encoded_name": "hm-inline-agent-high-new.jsonl.zlib.b64",
+    "normalized_bytes": 3315,
+    "serialized_sha256": "3ea29491dfe7e759242d42bce8091d52d756d4c98bc2177b74112ad5b3d975d0",
+    "original_file_sha256": "b4685393b386926d6d2fe63e4b18081552d8e6b0dd71c4175d30a0812301c748",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "fixtures.json",
+    "encoded_name": "fixtures.json.zlib.b64",
+    "normalized_bytes": 326,
+    "serialized_sha256": "de8be8c9322b7e1f5b7df19c45043ebb96883b27a98683e7e2c612d045215f4c"
+  }
+]

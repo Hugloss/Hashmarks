@@ -9,7 +9,12 @@ from urllib.parse import urlsplit
 
 from hashmarks.records import EvidenceVisibility
 
-from .asset_reference_syntax import _INLINE_LINK, _markdown_lines, _relative_destination
+from .asset_reference_syntax import (
+    _INLINE_LINK,
+    _inline_code_ticks,
+    _markdown_lines,
+    _relative_destination,
+)
 
 if TYPE_CHECKING:
     from .repository_source import RepositorySource
@@ -103,16 +108,15 @@ def _heading_entry(heading: re.Match[str], line: int) -> dict[str, object] | Non
     }
 
 
-def _entry(
-    source: RepositorySource, path: str, line: int, text: str, paths: set[str]
+def _link_entry(
+    source: RepositorySource,
+    path: str,
+    line: int,
+    paths: set[str],
+    link: re.Match[str],
+    description: str = "",
 ) -> dict[str, object] | None:
-    if heading := _HEADING.match(text):
-        return _heading_entry(heading, line)
-    prefix = _LIST_LINK.match(text)
-    if prefix is None:
-        return None
-    link = _INLINE_LINK.match(text, prefix.end())
-    if link is None or link["image"]:
+    if link["image"]:
         return None
     destination = link["destination"]
     target = _relative_destination(path, destination)
@@ -124,8 +128,7 @@ def _entry(
     ):
         return None
     # Keep authored label + immediate description, not a generated summary.
-    label = text[prefix.end() + 1 : text.index("](", prefix.end())].strip()
-    description = text[link.end() :].strip()
+    label = link[0][1 : link[0].index("](")].strip()
     fragment = urlsplit(destination.removeprefix("<").removesuffix(">")).fragment
     if (
         not label
@@ -140,6 +143,37 @@ def _entry(
         **({"description": description} if description else {}),
         **({"declared_fragment": fragment} if fragment else {}),
     }
+
+
+def _entries(
+    source: RepositorySource, path: str, line: int, text: str, paths: set[str]
+) -> Iterable[dict[str, object]]:
+    if heading := _HEADING.match(text):
+        if row := _heading_entry(heading, line):
+            yield row
+        return
+    prefix = _LIST_LINK.match(text)
+    if (
+        prefix is not None
+        and (link := _INLINE_LINK.match(text, prefix.end())) is not None
+    ):
+        if row := _link_entry(
+            source, path, line, paths, link, text[link.end() :].strip()
+        ):
+            yield row
+        return
+    # The canonical line observer excludes fenced/HTML/indented code and
+    # unmatched inline spans. Check each prose link's start against bounded
+    # inline-code state; authored code labels are still permitted.
+    ticks: int | None = None
+    cursor = 0
+    for link in _INLINE_LINK.finditer(text):
+        ticks = _inline_code_ticks(text[cursor : link.start()], ticks)
+        cursor = link.start()
+        if ticks is not None:
+            continue
+        if row := _link_entry(source, path, line, paths, link):
+            yield row
 
 
 def _read_document(
@@ -173,7 +207,7 @@ def _document_rows(
     return [
         {"document": path, **row}
         for line, text_line in lines
-        if (row := _entry(source, path, line, text_line, paths)) is not None
+        for row in _entries(source, path, line, text_line, paths)
     ]
 
 
@@ -190,6 +224,24 @@ def toc_topics(query: str | list[str]) -> list[str]:
             f"toc query must be one to three texts of at most {TOC_QUERY_MAX} characters each"
         )
     return topics
+
+
+def _unique_link_matches(
+    matches: list[tuple[int, int, int, int, dict[str, object]]],
+) -> tuple[list[tuple[int, int, int, int, dict[str, object]]], int]:
+    seen: set[tuple[object, object]] = set()
+    rows = []
+    duplicates = 0
+    for match in matches:
+        row = match[4]
+        if row["kind"] == "declared-local-link":
+            identity = (row["target"], row.get("declared_fragment"))
+            if identity in seen:
+                duplicates += 1
+                continue
+            seen.add(identity)
+        rows.append(match)
+    return rows, duplicates
 
 
 def _topic_entries(
@@ -216,7 +268,10 @@ def _topic_entries(
     # Exact literal coverage is a smaller positive projection when available.
     # Partial matches remain explicitly omitted, never evidence of absence.
     complete = [item for item in matches if terms and -item[0] == len(terms)]
-    selected = (complete or matches)[:limit]
+    eligible, duplicates = (
+        _unique_link_matches(complete or matches) if terms else (matches, 0)
+    )
+    selected = eligible[:limit]
     return {
         "query": query,
         **({"topic_terms": sorted(terms)} if terms != _words(query) else {}),
@@ -227,6 +282,7 @@ def _topic_entries(
         else ("bounded-partial" if terms else "heading-overview"),
         "entries": [item[4] for item in selected],
         "omitted_matching_entries": len(matches) - len(selected),
+        **({"duplicate_link_matches_omitted": duplicates} if duplicates else {}),
         "entry_limit": limit,
     }
 
@@ -487,7 +543,7 @@ def documentation_toc(
     for group in groups:
         expansion.topic(group)
     return {
-        "scope": "bounded authored ATX headings, list-item local links and optional file-wide or literal-fragment one-hop line context; not semantic ownership or rendered anchors",
+        "scope": "bounded authored ATX headings, list-item and prose inline local links and optional file-wide or literal-fragment one-hop line context; not semantic ownership or rendered anchors",
         "documents": documents,
         **(
             {"section_documents": list(expansion.target_reads.values())}
