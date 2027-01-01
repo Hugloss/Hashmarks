@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+from argparse import RawDescriptionHelpFormatter
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict, TypeVar, cast
 
@@ -1216,11 +1217,8 @@ def _add_structural_locality_cli(
         "structural-locality",
         help="project bounded structural locality facts for one exact path::qualname",
         description=_help.operation_description("structural_locality"),
-        epilog=(
-            "For callers before a move, inspect bounded static links. Dynamic callers can be missing.\n"
-            "  hashmarks structural-locality hashmarks/codemap/git_observation.py::git_overlay_paths\n"
-            "  hashmarks structural-locality hashmarks/codemap/git_observation.py::git_overlay_paths --ref-limit 32"
-        ),
+        formatter_class=RawDescriptionHelpFormatter,
+        epilog=_help.CLI_LOCALITY_EXAMPLES,
     )
     add_common_arguments(locality, inherited=True)
     _add_evidence_presentation_cli(locality)

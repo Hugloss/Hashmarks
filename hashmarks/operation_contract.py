@@ -94,6 +94,12 @@ CLI_TASK_MODE_HELP = (
     "Save the default packet with --presentation none for post-change."
 )
 CLI_SUPPLIED_OBSERVATIONS_HELP = "JSON file of " + SUPPLIED_OBSERVATIONS_HELP
+CLI_LOCALITY_EXAMPLES = (
+    "Preview callers across files. Dynamic calls can be missing.\n"
+    "  hashmarks structural-locality prices.py::total --result-mode dependents\n"
+    "Expand omitted caller rows within the same reference limit.\n"
+    "  hashmarks structural-locality prices.py::total --max-depth 0"
+)
 
 TASK_SHORTER_REQUEST = (
     "For readable bounded evidence use CLI --result-mode initial --presentation text "

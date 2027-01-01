@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from contract_assertions import assert_object, assert_records
+from contract_assertions import assert_array, assert_object, assert_records
 
 from hashmarks import CodeMap
 
@@ -159,3 +159,83 @@ def test_too_short_name_is_not_negative_evidence(tmp_path: Path) -> None:
         == "unsupported-name-nomination"
     )
     assert packet["negative_evidence_admissible"] is False
+
+
+def test_caller_preview_keeps_an_imported_caller_among_local_calls(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "core.py",
+        "def render(x): return x\n"
+        + "".join(f"def local{i}(): return render({i})\n" for i in range(5)),
+    )
+    _write(
+        tmp_path,
+        "view.py",
+        "from core import render as draw\ndef show(): return draw(1)\n",
+    )
+    target = "core.py::render"
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(target, result_mode="dependents")
+        full = cm.structure.locality(target, max_depth=0)
+        limited = cm.structure.locality(
+            target, result_mode="dependents", ref_limit_per_symbol=1
+        )
+    callers = assert_records(assert_records(full["nodes"])[0]["exact_callers"])
+    assert len(callers) == 6 and callers[-1]["source"] == "show"
+    group = assert_object(packet["exact_callers"])
+    assert group["shown"] == [*callers[:3], callers[-1]]
+    assert group["omitted"] == 2
+    assert group["omitted_from_other_files"] == 0
+    assert packet["negative_evidence_admissible"] is False
+    assert limited["indexed_call_candidate_bound_complete"] is False
+    assert "reference-limit" in assert_array(limited["caller_bound_reasons"])
+    assert limited["negative_evidence_admissible"] is False
+
+
+def test_caller_preview_separates_unresolved_rows_and_counts_hidden_rows(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "core.py", "def render(x): return x\n")
+    for path in ("a.py", "b.py"):
+        _write(
+            tmp_path,
+            path,
+            "from core import render\nrender = other\n"
+            + "".join(f"def use{i}(): return render({i})\n" for i in range(5)),
+        )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality("core.py::render", result_mode="dependents")
+    assert assert_object(packet["exact_callers"]) == {"shown": [], "omitted": 0}
+    candidates = assert_object(packet["unresolved_caller_candidates"])
+    shown = assert_records(candidates["shown"])
+    assert len(shown) == 4
+    assert {row["path"] for row in shown} == {"a.py", "b.py"}
+    assert candidates["omitted"] == candidates["omitted_from_other_files"] == 6
+    assert all("candidate_search" in row for row in shown)
+    assert packet["negative_evidence_admissible"] is False
+
+
+def test_caller_preview_counts_mixed_omissions_beyond_four_files(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "a.py",
+        "def render(x): return x\n"
+        + "".join(f"def local{i}(): return render({i})\n" for i in range(4)),
+    )
+    for path in ("b.py", "c.py", "d.py", "e.py"):
+        _write(tmp_path, path, "from a import render\ndef show(): return render(0)\n")
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality("a.py::render", result_mode="dependents")
+    callers = assert_object(packet["exact_callers"])
+    assert [row["path"] for row in assert_records(callers["shown"])] == [
+        "a.py",
+        "b.py",
+        "c.py",
+        "d.py",
+    ]
+    assert callers["omitted"] == 4
+    assert callers["omitted_from_other_files"] == 1
