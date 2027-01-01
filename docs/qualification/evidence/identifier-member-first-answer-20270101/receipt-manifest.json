@@ -1,0 +1,106 @@
+{
+  "hm-find-member-cli.json": {
+    "bytes": 48389,
+    "sha256": "13177e7c20608f86549b389f62abc9fd4915d57c5d97b2d0e65364122be75f94",
+    "original_sha256": "13177e7c20608f86549b389f62abc9fd4915d57c5d97b2d0e65364122be75f94",
+    "parts": [
+      "hm-find-member-cli.json.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-mcp.json": {
+    "bytes": 91106,
+    "sha256": "e02b689c5274e2ce1ac07ac624c0ad3ce9e0d198565699dfffbee7530bbb9f7a",
+    "original_sha256": "e02b689c5274e2ce1ac07ac624c0ad3ce9e0d198565699dfffbee7530bbb9f7a",
+    "parts": [
+      "hm-find-member-mcp.json.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-final-cli.json": {
+    "bytes": 47898,
+    "sha256": "be83b2a89ac0ec1a0750c92a3df915f96c6755589dd2b1495b47ba3c81384d60",
+    "original_sha256": "be83b2a89ac0ec1a0750c92a3df915f96c6755589dd2b1495b47ba3c81384d60",
+    "parts": [
+      "hm-find-member-final-cli.json.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-final-mcp.json": {
+    "bytes": 90132,
+    "sha256": "60e5d1e6533de3b5744e5bead9044b3547f435ffd2fdcbd90e4b5d6f70af9e16",
+    "original_sha256": "60e5d1e6533de3b5744e5bead9044b3547f435ffd2fdcbd90e4b5d6f70af9e16",
+    "parts": [
+      "hm-find-member-final-mcp.json.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-agent-low.jsonl": {
+    "bytes": 9509,
+    "sha256": "9e4208b2b6b1c20b3074b01caf64b4bb5f4ce4b3976299a68b969cbda7060d53",
+    "original_sha256": "9e4208b2b6b1c20b3074b01caf64b4bb5f4ce4b3976299a68b969cbda7060d53",
+    "parts": [
+      "hm-find-member-agent-low.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-agent-high.jsonl": {
+    "bytes": 9509,
+    "sha256": "9449f3ff1fe2ed62bc8b9eb77c76cb759447ed5027a798ef68f3c26183091a8c",
+    "original_sha256": "9449f3ff1fe2ed62bc8b9eb77c76cb759447ed5027a798ef68f3c26183091a8c",
+    "parts": [
+      "hm-find-member-agent-high.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-shell-first.txt": {
+    "bytes": 1800,
+    "sha256": "48667f13e8e15e8b9519812968bd5273fa80761e9a8463a557420c491f873a6f",
+    "original_sha256": "48667f13e8e15e8b9519812968bd5273fa80761e9a8463a557420c491f873a6f",
+    "parts": [
+      "hm-find-member-shell-first.txt.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-shell-second.txt": {
+    "bytes": 1002,
+    "sha256": "cda9c5445fab1bccb4940289feea7fe89e1e66142fe2f10ec6efaf4a4b309edc",
+    "original_sha256": "cda9c5445fab1bccb4940289feea7fe89e1e66142fe2f10ec6efaf4a4b309edc",
+    "parts": [
+      "hm-find-member-shell-second.txt.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-catalog-old.json": {
+    "bytes": 28807,
+    "sha256": "104362d22b3e37705926214f7096eb1437d288cf894632a5c4357100315f5489",
+    "original_sha256": "104362d22b3e37705926214f7096eb1437d288cf894632a5c4357100315f5489",
+    "parts": [
+      "hm-find-member-catalog-old.json.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-catalog-new.json": {
+    "bytes": 29100,
+    "sha256": "212adbbfacb27b37791634d219081d1aab05ab827a99cdcca53d6b1164a5b1ff",
+    "original_sha256": "212adbbfacb27b37791634d219081d1aab05ab827a99cdcca53d6b1164a5b1ff",
+    "parts": [
+      "hm-find-member-catalog-new.json.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-contract.log": {
+    "bytes": 2712,
+    "sha256": "fdf4c393f50b259e5cc03c8f39334ddbea3998b8947a67c7d6be4ddedcb3974d",
+    "original_sha256": "fdf4c393f50b259e5cc03c8f39334ddbea3998b8947a67c7d6be4ddedcb3974d",
+    "parts": [
+      "hm-find-member-contract.log.00.zlib.b64"
+    ]
+  },
+  "hm-find-member-final-tests.log": {
+    "bytes": 13547,
+    "sha256": "5708ca0cf80fd59b5998519505cfa3bbfe90afd992500e1059a17a70b875de91",
+    "original_sha256": "111284b5c90cc796942759c2eba745ca206c504a5badfbd401aeb593fa59f952",
+    "parts": [
+      "hm-find-member-final-tests.log.00.zlib.b64"
+    ]
+  },
+  "hm-toc-ident-task.json": {
+    "bytes": 2989,
+    "sha256": "83b2dca8640c7f6fe495b934c06f4461477577b13617aa38f928c37826024c1c",
+    "original_sha256": "83b2dca8640c7f6fe495b934c06f4461477577b13617aa38f928c37826024c1c",
+    "parts": [
+      "hm-toc-ident-task.json.00.zlib.b64"
+    ]
+  }
+}

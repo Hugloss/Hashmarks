@@ -1,0 +1,72 @@
+One exact identifier request for source + direct coding witnesses — 2027-01-01
+
+Baseline: local f3cc5355ab2a86c08d3b0b0dbd2c0ad266f41136,
+tree e612fa0f177c0dbc1b3026cbb6dc6f42137a5422 (merged as #829).
+Frozen public corpus 26cc62199827ce0f8e05ce75cd7037260a1bab50,
+tree 854faaf47c631620f8f614e07b24034cdf1f480a. Two cores per probe,
+Python 3.11.18, MCP SDK 2.2.0; warm indexed corpus, no real host billing.
+
+Motivation: knowing a symbol name but not its file previously required one
+Find then structural-locality member-brief, or a wider task query. Actual
+task-evidence "Inspect _find_claim_fields" nominated an unrelated alternate
+verification witness and omitted source content: that response is not a
+substitute for the narrow exact-member task. No changes to task ownership.
+
+Opt-in native CLI find NAME --result-mode member-brief; MCP
+find(query=NAME, result_mode="member-brief"). Reuse native Find and Structure
+owners; default Find and existing member-brief responses unchanged. Only a
+complete exact lookup with one source-visible indexed Python locator may
+enter the member branch. Before observing member, perform the same explicit
+full sync as ordinary structural locality, then recheck exact Find in the
+same generation-bound decision as the member. A newly indexed alternative
+withholds member; zero/ambiguous/incomplete/non-Python and outline-only
+lookups have no member. No full sync on a nonqualifying warm lookup.
+Find's watcher-based uniqueness remains unchanged; source member current
+explicit sync is not a global uniqueness or live-continuity proof. The
+locator signature and score are omitted only when the member carries its
+signature, and the omission is explicit. No owner/test selection/execution.
+
+Source cases: _find_claim_fields, operation_schema, locality_target_parts.
+Native CLI + native SDK MCP, three paired cases per transport, baseline
+Find plus exact member; candidate one request. In all six pairs the nested
+native member brief reproduced the baseline member object exactly, including
+source evidence identity and explicit-sync currentness; complete source
+bodies in 6/6. MCP structured/text JSON parity. Both compared paths retain
+positive source/test authority qualifications. Final text tokens (local
+tiktoken 0.14.0 o200k_base proxy), per-case:
+CLI old/new: 1963/1883, 1369/1311, 2154/2099.
+MCP old/new: 1887/1884, 1284/1307, 2074/2100.
+Median CLI 1963 -> 1883 (~4% fewer), wall 1834.52 -> 1351.59 ms.
+Median MCP 1887 -> 1884 (~same), wall 970.76 -> 966.43 ms.
+One request instead of two, not a universal token saving. The first rejected
+implementation skipped full sync and reported unknown member freshness;
+its seemingly larger speedup was not comparable. Those unpromoted native
+observations are retained. The final candidate requires the same freshness
+cut, as reflected by the identical nested native objects.
+
+Two independently guided real agents, low/high reasoning, asked about exact
+implementation and test of locality_target_parts. Both chose one native
+request, 4/4 rubric facts, 2099 estimated output tokens each, 1450.82/1555.79
+ms subprocess wall, zero additional source reads, tests or edits. The
+rubric asks for code path, implementation validation, actual test assertion
+and concrete parametrized input. Both grounded the exact test and its
+decorator on the frozen repo. Explicit guidance advertised the new mode;
+these are not neutral adoption or preference results. Narrow ordinary shell
+rg then exact line reads for the same task cost 398+229=627 estimated output
+tokens; native is not universally cheaper. Preserve this negative control.
+The actual native listing remains 15 tools: canonical SDK catalog +
+instructions 28807 -> 29100 bytes (5921 -> 5985 local estimated tokens).
+The extra discovery cost is explicit. No registered ChatGPT MCP or Claude
+Code host qualification is claimed.
+
+Receipts: manifest SHA256 binds originals and path-normalized public payloads.
+Concatenate base64 parts in order, decode and zlib-decompress to reproduce
+the normalized digest. Intermediate failed tests are retained, not omitted.
+
+CI 53135421962 initial native shard 1 failed exactly two operation-owner
+inventory tests (job 164541316979). The new multi-mode Find operation
+must be registered in the mode-specific owner inventory after it leaves
+the fixed-mode table. Added canonical default find_engine:packet and
+member-brief find_member_context:_projection mappings. The owner inventory
+suite then passed 4/4 locally; no test exclusion or product authority change.
+See the exact public run/job for the complete original failure receipt.

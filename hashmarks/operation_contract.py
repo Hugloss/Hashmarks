@@ -166,10 +166,13 @@ OPERATION_CONTRACTS = (
     ),
     OperationContract(
         "find",
-        (("default", "hashmarks.find.v2"),),
+        (
+            ("default", "hashmarks.find.v2"),
+            ("member-brief", "hashmarks.find-member-brief.v1"),
+        ),
         description=(
-            "Use when you already know an exact path or symbol name, or a Python long option (--flag). "
-            "For behavior questions where the implementation is unknown, prefer ownership evidence."
+            "Use when you already know an exact path or symbol name, or Python long option (--flag). "
+            "member-brief adds code/test leads. For behavior where implementation is unknown, use ownership."
         ),
     ),
     OperationContract(

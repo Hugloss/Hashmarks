@@ -958,6 +958,12 @@ def build_server(
         query: Annotated[str, _SdkHelp(_help.FIND_QUERY_HELP)],
         limit: _ResultLimit = FIND_DEFAULT_OPTIONS.limit,
         presentation: _Presentation = "none",
+        result_mode: Annotated[
+            Literal["default", "member-brief"],
+            _SdkHelp(
+                "member-brief adds one exact observed Python declaration and direct coding evidence"
+            ),
+        ] = "default",
     ) -> CallToolResult:
         result = _call_surface(
             find_contract,
@@ -966,6 +972,8 @@ def build_server(
             query,
             limit=limit,
             presentation=presentation,
+            result_mode=result_mode,
+            response_mode=result_mode,
         )
         return _compact_json_tool_result(result)
 

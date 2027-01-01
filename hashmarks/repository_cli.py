@@ -463,10 +463,18 @@ def _outline(args: Namespace) -> int:
 def _find_code(args: Namespace) -> int:
     value = _call_codemap(
         args,
-        lambda codemap: codemap.search.packet(args.query, limit=args.limit),
+        lambda codemap: (
+            codemap.context.find_member_brief(args.query, limit=args.limit)
+            if args.result_mode == "member-brief"
+            else codemap.search.packet(args.query, limit=args.limit)
+        ),
     )
     _print_operation(
-        "find", value, compact=value.get("query_intent") == "option-literal"
+        "find",
+        value,
+        mode=args.result_mode,
+        compact=args.result_mode == "member-brief"
+        or value.get("query_intent") == "option-literal",
     )
     return 0
 
@@ -1054,6 +1062,12 @@ def _add_navigation_cli(
         type=int,
         default=FIND_DEFAULT_OPTIONS.limit,
         help=_help.TASK_LIMIT_HELP,
+    )
+    find_code.add_argument(
+        "--result-mode",
+        choices=("default", "member-brief"),
+        default="default",
+        help="member-brief adds one exact observed Python declaration and direct coding evidence",
     )
     find_code.set_defaults(func=_find_code, automatic_update_check=True)
 

@@ -1134,6 +1134,20 @@ Tool selection is intentionally phase-specific rather than interchangeable: use 
 
 `find` uses the core-owned `hashmarks.find.v2` packet for every transport. CLI and MCP consume the same packet rather than minting transport-specific schemas. It does not let an empty or single bounded result silently become absence or uniqueness authority; the core packet carries bound reasons together with CodeMap generation/freshness and observed exact-match cardinality. Exact path claims are scoped to the admitted visible repository path index; exact identifier claims are scoped to the indexed visible symbol surface. Only a current, unbounded exact-query cut over a qualified full discovery baseline can make `negative_evidence` or `uniqueness_evidence` admissible. A member-only index or a sync that skipped a discovered input reports `find-discovery-scope-incomplete` without dropping positive locators or silently forcing a full index. A successful full sync can re-establish discovery coverage. Earlier unversioned discovery proofs remain unqualified until then. Natural-language/conceptual retrieval remains bounded retrieval only and cannot prove absence.
 
+When an exact Python identifier is known but its path is not, opt into
+`find(result_mode="member-brief")` (CLI `find NAME --result-mode member-brief`).
+It retains the existing exact lookup's qualification, then includes one
+native structural member brief only for a complete one-locator lookup over
+a source-visible indexed Python declaration. It rechecks Find after the
+same explicit full sync used by structural locality; a newly indexed
+alternative prevents member selection. Ambiguous, incomplete, missing and
+unsupported lookups retain all bounded locators, with no member selected.
+The original Find packet and default are unchanged. Where the member carries
+its signature, the duplicate locator signature and ranking score are
+omitted explicitly. The exact member's sync proof is not global uniqueness
+or live filesystem continuity, and no ownership or execution authority is
+added. The brief remains non-portable and test relationships advisory.
+
 Find retains native declarations with the same display name on separate
 lines, for example overloaded methods supplied by an admitted SCIP producer.
 The result count describes indexed locators, not an independently proven

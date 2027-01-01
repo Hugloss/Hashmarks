@@ -949,6 +949,7 @@ class RepositoryStructure(ReadScopeOwner):
         ref_limit_per_symbol: int = DEFAULT_REF_LIMIT,
         refresh: bool = True,
         result_mode: str = "default",
+        _prepared_sync: SyncResult | None = None,
         supplied_observations: Sequence[Mapping[str, object]] | None = None,
     ) -> dict[str, object]:
         """Return one generation-scoped structural-locality observation."""
@@ -972,7 +973,7 @@ class RepositoryStructure(ReadScopeOwner):
         self._validate_locality_bounds(
             max_depth, call_limit_per_symbol, ref_limit_per_symbol
         )
-        sync = self.index.sync() if refresh else None
+        sync = self.index.sync() if refresh else _prepared_sync
         with self.reads.session() as scope, self.imports._observe_call_inputs():
             scope._source_member_reads.discard_members()
             if result_mode == "dependents":
