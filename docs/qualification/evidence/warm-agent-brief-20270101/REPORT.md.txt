@@ -1,0 +1,137 @@
+# Warm first-question evidence: native MCP brief
+
+## Decision and scope
+
+Promote the explicit, opt-in brief view of the existing task_evidence and
+post_change operations, not a new wrapper, ranking or cache policy. The native
+producer, retained identity, generation checks, default modes and portable v5
+remain authoritative. A concise packet is not complete evidence and does not
+authorize editing or command execution.
+
+Base: Hugloss/Hashmarks 6792d391b6b2be5a8e440afc8c7fae8bcfaf49fc,
+tree febb095ca95812653e0cb08a32f076bba73b760a. Python 3.11.18,
+MCP SDK 2.2.0, two CPUs (taskset -c 0,1). Native installed editable SDK
+stdio; synthetic fixtures and pinned genuine public Hashmarks source.
+Cold setup, indexing and first same-target warm-up are excluded, not hidden
+inside a claimed latency gain. Exact-repeat measurements alternate mode order;
+delta passes are sequential grouped sessions and can be affected by load/order.
+The source corpus was 1,613 indexed files, zero skipped/parse errors; initial
+indexing took about 37 seconds and is not included in query cost.
+
+The local token counts are tiktoken o200k_base and cl100k_base encodings of
+each SDK channel independently, not billed tokens, model context or combined
+host input. A text-only host may receive only the smaller old agent text.
+No ChatGPT or Claude Code registered host, provider token usage, actual
+voluntary adoption, or model reasoning performance is demonstrated by this
+qualification.
+
+## Iterations and controls
+
+1. Explicit versioned brief removes the opaque native result. Both channels
+   carry identical readable JSON; agent view and legacy defaults remain.
+2. Initial brief avoids producing/decoding a compressed initial wire packet
+   which is not sent. Reuses initial semantic projection and the exact full
+   packet the existing producer retained.
+3. Include already-admitted complete source bytes under a bounded group; omit
+   rather than clip. Preserve source-budget and display/freshness qualifiers.
+4. Include advisory verification argv and native selection authority, without
+   claiming command execution or test sufficiency.
+5. For resolved ownership, expose bounded positive alternate verification
+   witnesses not already visible; keep unestablished relationships and
+   omissions. During development the first large-repo probe caught an
+   allowlist omission (agent brief details shape drift); corrected by deriving
+   allowed keys from the shared validation dispatch. No failure hidden.
+6. Reconcile real public-repository warm observations, including negative
+   latency measurements and unresolved natural-language ownership.
+7. Project only retained rows before deepcopy of initial task evidence:
+   exact prior projection and wire hashes reproduced with unchanged input on
+   the real public task. 100 repetitions per revision, medians 1.102 to
+   0.914 ms (about 17% local microbench improvement, only 0.188 ms absolute).
+   This is not a general whole-query performance claim.
+8. Increase only the source detail bound from 768 to 2,048 bytes, based on the
+   actual git_overlay_paths admitted complete range. The old group returned
+   356-byte metadata and omission; new group 1,396 bytes has exact same
+   unmodified source_evidence as full v5. Verification groups remain 768.
+   Long/incomplete ranges remain omitted. This is deliberately more context
+   when a body would otherwise require another read.
+9. Fresh native sessions/warm unrelated control, distinguish first target from
+   exact repeats. A first run aborted at round 6 on cross-session equality;
+   its transient output was not retained by that driver. The corrected driver
+   saves each pair and distinguishes session-specific identity differences
+   from the independently checked source/plan/alternate witness facts.
+10. Discovery: opt-in brief advertised in the existing native contract;
+    selected tool description remains under 220 characters. No forced
+    routing, host preference claim or default mode promotion.
+
+## Exact-repeat warm results
+
+Median o200k_base token estimates; text / structured are separate channels.
+
+| Case and sample | Old text | Brief text | Old structured | Brief structured | Old / brief ms |
+|---|---:|---:|---:|---:|---:|
+| Ambiguous fixture, 12 pairs, iteration 4 | 614 | 763 | 3610 | 763 | 40.60 / 33.54 |
+| Delta fixture, 7 each, iteration 4 | 540 | 569 | 984 | 569 | 37.60 / 35.60 |
+| Resolved source + advisory plan, 12 pairs | 356 | 610 | 2971 | 610 | 29.64 / 25.36 |
+| Resolved source + plan + alternate witness, 12 pairs | 350 | 748 | 3043 | 748 | 38.83 / 35.35 |
+| Public exact owner, 4 pairs, 768-byte source cap | 360 | 759 | 4601 | 759 | 3176.61 / 3259.99 |
+| Public natural question, 4 pairs, 768-byte source cap | 876 | 1040 | 4960 | 1040 | 5360.33 / 5258.13 |
+| Public exact owner, 4 pairs, final 2048 source cap | 375 | 1020 | 4611 | 1020 | 3240.06 / 3043.57 |
+| Public natural question, 4 pairs, final 2048 source cap | 879 | 1043 | 4946 | 1043 | 5401.83 / 5586.15 |
+
+A separate earlier delta measurement was slower (32.86 to 42.34 ms);
+the exact-owner 768-cap comparison and final natural query are negative
+latency results. Thus the evidence supports reduced structured payload and
+conditional fewer calls, not universal lower single-call time. Text-only
+first packets get bigger; if the next details are not needed, that is a
+cost regression. Warm source and multi-test fixtures include a genuine
+full-followup SDK call, not estimated missing work. The old text first
+350 plus full 3261 = 3611 vs brief 748, a conditional reduction of 79.3%.
+Old structured first 3043 plus full 3261 = 6304 vs 748, conditional 88.1%.
+An agent may instead read source/test files or use a different cheaper
+navigation tool, so this is not evidence that every agent saves that cost.
+
+## First target query in an already warm server
+
+Eight fresh native sessions per mode, each warmed by a different exact
+symbol request (which indexed the same four-file synthetic corpus), alternating
+arm order. The target had never been asked in those sessions. The old arm
+made one actual follow-up full query, the brief arm did not. All eight final
+pairs matched exact readable views and reference identity. Each brief had
+exact source bytes and native advisory plan matching the old full response,
+and the independently known positive alternate test witness. This is a
+controlled dual-channel SDK workflow, not an observed model decision.
+
+| Actual workflow | Queries | Median ms | Text tokens | Structured tokens |
+|---|---:|---:|---:|---:|
+| Old agent first only | 1 | 36.32 | 362 | 3080 |
+| Old agent + full follow-up | 2 | 66.88 | 3624 | 6342 |
+| Brief first | 1 | 34.02 | 760 | 760 |
+
+Per-round aggregate medians above; not a sum of unrelated medians.
+With the stipulated need for those three facts, one fewer request, 49.1%
+less SDK request time, 79.0% fewer text tokens or 88.0% fewer structured
+tokens. For agents needing only the first old text, this is a cost increase
+(362 to 760). The first aborted attempt failed cross-session exact equality
+after six completed pairs; the actual difference was not captured and its
+cause remains unknown. The final rerun had no mismatch. Do not equate this
+with production determinism across arbitrary cold sessions.
+
+## Reproduction and retained evidence
+
+The exact captured JSON bytes for synthetic, real-repo, source, full-native,
+projection controls and intermediate negative trials are in receipts.json,
+as SHA-256 plus byte count and zlib/base64; account.py.txt checks every hash
+and emits medians for both encodings. The public source archive identity is
+pinned above. Scripts are repository-only qualification artifacts, not
+installed runtime. Use the existing locked project environment with optional
+MCP dependencies and a local tiktoken installation; no provider/model API
+required. Each probe declares its arguments. The repository doesn't need a
+new runtime tokenizer dependency. All captured packets are from public code
+or authored synthetic fixtures; no private paths are included.
+
+The native tests explicitly verify legacy output parity, retained references
+through two edits, stale/foreign or unretained reference rejection, initial
+encoding bypass, alternate positive witnesses, complete medium source and
+long-source omission; retained references are not substitutes for full portable
+baselines. The final gate remains actual registered ChatGPT/Claude Code
+delivery and matched uncoached model trials, separately tracked.

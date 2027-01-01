@@ -35,6 +35,7 @@ from .mcp_contract import (
     McpToolContract,
     _projection_instructions,
     _projection_selection,
+    agent_brief_response,
     agent_view_response,
     mcp_query_surface_description,
     tool_contract,
@@ -223,9 +224,19 @@ def _agent_tool_result(
     receipt: TaskEvidenceRetention | None,
     *,
     mode: str | None = None,
+    view: str = "agent",
 ) -> CallToolResult:
     if receipt is None:
         raise RuntimeError("agent view observation identity unavailable")
+    if view == "brief":
+        brief = agent_brief_response(
+            contract,
+            result,
+            identity=receipt.identity,
+            retained_identity=receipt.retained_identity,
+            result_mode=mode,
+        )
+        return _compact_json_tool_result(brief)
     envelope = agent_view_response(
         contract,
         result,
@@ -369,7 +380,7 @@ def _register_task_evidence_tool(
 
         def observe(*, result_mode: str) -> Mapping[str, object]:
             nonlocal receipt
-            if view != "agent":
+            if view not in {"agent", "brief"}:
                 return surface.task_evidence(
                     task,
                     limit=limit,
@@ -388,18 +399,21 @@ def _register_task_evidence_tool(
             )
             return result
 
+        # A brief initial projection is derived from the same retained full
+        # observation; no compressed initial wire packet is required.
+        native_mode = "default" if view == "brief" else result_mode
         result = _call_surface(
             task_evidence_contract,
             tool_error,
             observe,
-            result_mode=result_mode,
-            response_mode=result_mode,
+            result_mode=native_mode,
+            response_mode=native_mode,
             presentation=presentation,
             view=view,
         )
-        if view == "agent":
+        if view in {"agent", "brief"}:
             return _agent_tool_result(
-                task_evidence_contract, result, receipt, mode=result_mode
+                task_evidence_contract, result, receipt, mode=result_mode, view=view
             )
         return _task_evidence_tool_result(result, result_mode, presentation, view)
 
@@ -473,8 +487,8 @@ def _register_post_change_tool(
         )
         if view == "normal":
             return _compact_json_tool_result(result)
-        if view == "agent":
-            return _agent_tool_result(post_change_contract, result, receipt)
+        if view in {"agent", "brief"}:
+            return _agent_tool_result(post_change_contract, result, receipt, view=view)
         display = post_change_view(result)
         display["source_evidence_identity"] = identity
         return _compact_json_tool_result(result, display=display)

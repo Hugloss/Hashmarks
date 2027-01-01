@@ -276,6 +276,16 @@ def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
     else:
         data = read_task_evidence(packet)
         identity = data["evidence_packet_identity"]
+    return _task_first_look_data(data, identity)
+
+
+def task_first_look_initial_projection(packet: Mapping[str, Any]) -> dict[str, object]:
+    """Project the already-produced semantic initial view without an encode/decode."""
+    data = read_initial_projection(packet)
+    return _task_first_look_data(data, data["source_evidence_identity"])
+
+
+def _task_first_look_data(data: Mapping[str, Any], identity: str) -> dict[str, object]:
     bounds = data["retrieval"]["bounds"]
     return deepcopy(
         {
@@ -296,6 +306,191 @@ def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
             "negative_evidence_admissible": False,
         }
     )
+
+
+_BRIEF_DETAIL_BYTES = 768
+_BRIEF_SOURCE_BYTES = 2048
+
+
+def _brief_bounded_detail(
+    value: Mapping[str, Any], byte_limit: int = _BRIEF_DETAIL_BYTES
+) -> dict[str, object]:
+    """Never clip an argv or admitted source body into a different fact."""
+    if len(encode_record(value).encode("utf-8")) <= byte_limit:
+        return deepcopy(dict(value))
+    return {"details_omitted": True, "byte_limit": byte_limit}
+
+
+def validate_brief_details(value: object) -> None:
+    """Check the bounded descriptive groups, not the omitted native packet."""
+    validators = {
+        "verification_plan": _validate_brief_plan,
+        "source_observation": _validate_brief_source,
+        "verification_candidates": _validate_brief_candidates,
+    }
+    if not isinstance(value, dict) or not value.keys() <= validators.keys():
+        raise RuntimeError("agent brief details shape drift")
+    for key, detail in value.items():
+        byte_limit = (
+            _BRIEF_SOURCE_BYTES if key == "source_observation" else _BRIEF_DETAIL_BYTES
+        )
+        if (
+            not isinstance(detail, dict)
+            or len(encode_record(detail).encode("utf-8")) > byte_limit
+        ):
+            raise RuntimeError("agent brief details bound drift")
+        if detail.get("details_omitted") is True:
+            if detail != {"details_omitted": True, "byte_limit": byte_limit}:
+                raise RuntimeError("agent brief omitted detail drift")
+            continue
+        validators[key](detail)
+
+
+def _validate_brief_source(detail: Mapping[str, object]) -> None:
+    if type(detail.get("display_qualified")) is not bool or not isinstance(
+        detail.get("source_evidence"), dict
+    ):
+        raise RuntimeError("agent brief source qualification drift")
+
+
+def _validate_brief_candidates(detail: Mapping[str, object]) -> None:
+    omitted = detail.get("omitted_candidate_rows")
+    if (
+        detail.get("negative_evidence_admissible") is not False
+        or detail.get("coverage") != "bounded-positive-alternate-reference-witnesses"
+        or not isinstance(detail.get("shown"), list)
+        or type(omitted) is not int
+        or omitted < 0
+    ):
+        raise RuntimeError("agent brief candidate qualification drift")
+
+
+def _validate_brief_plan(detail: Mapping[str, object]) -> None:
+    plan = detail.get("plan")
+    if (
+        not isinstance(plan, dict)
+        or type(plan.get("available")) is not bool
+        or type(detail.get("selection_authority")) is not bool
+        or not isinstance(detail.get("authority"), str)
+    ):
+        raise RuntimeError("agent brief verification qualification drift")
+    if (
+        plan.get("execution_authority", "external") != "external"
+        or plan.get("command_intent_authority", "advisory-only") != "advisory-only"
+    ):
+        raise RuntimeError("agent brief verification authority drift")
+
+
+def _brief_ownership_source(
+    ownership: Mapping[str, Any],
+    freshness: Mapping[str, Any],
+) -> dict[str, object] | None:
+    source = ownership.get("source_evidence")
+    if not isinstance(source, Mapping):
+        return None
+    owner = _locator(ownership["owner"])
+    budget = ownership["source_budget"]
+    metadata = {k: v for k, v in source.items() if k != "content"}
+    result = {
+        "owner": owner,
+        "display_qualified": _task_owner_display_qualified(
+            ownership, owner and owner["path"], freshness
+        ),
+        "source_budget": budget,
+        "source_evidence": metadata,
+    }
+    # Expose only an already admitted complete range under the small display
+    # cap. Unknown continuity stays unknown; this is not edit authorization.
+    if (
+        isinstance(source.get("content"), str)
+        and isinstance(budget, Mapping)
+        and budget.get("complete") is True
+        and len(encode_record({**result, "source_evidence": source}).encode("utf-8"))
+        <= _BRIEF_SOURCE_BYTES
+    ):
+        result["source_evidence"] = dict(source)
+    elif "content" in source:
+        result["content_omitted"] = True
+    return _brief_bounded_detail(result, _BRIEF_SOURCE_BYTES)
+
+
+def _brief_verification_plan(verification: Mapping[str, Any]) -> dict[str, object]:
+    return _brief_bounded_detail(
+        {
+            "authority": verification["authority"],
+            "selection_authority": (
+                verification["relevance"]["selected"].get(
+                    "verification_selection_authority", False
+                )
+                if isinstance(verification["relevance"]["selected"], Mapping)
+                else False
+            ),
+            "plan": verification["plan"],
+        }
+    )
+
+
+def _brief_alternate_verifiers(
+    verification: Mapping[str, Any],
+) -> dict[str, object] | None:
+    relevance = verification["relevance"]
+    selected = relevance["selected"]
+    alternatives = [
+        row
+        for row in relevance["candidates"]
+        if selected is None
+        or (row["path"], row.get("test_symbol"))
+        != (selected["path"], selected.get("test_symbol"))
+    ]
+    witnesses = _candidate_reference_view({"candidates": alternatives})
+    shown = witnesses.get("candidate_reference_witnesses")
+    if not isinstance(shown, list) or not shown:
+        return None
+    # Retain the producer's positive witness order and exact omission count.
+    for count in range(len(shown), 0, -1):
+        group = {
+            "coverage": "bounded-positive-alternate-reference-witnesses",
+            "negative_evidence_admissible": False,
+            "shown": shown[:count],
+            "omitted_candidate_rows": len(alternatives) - count,
+        }
+        if len(encode_record(group).encode("utf-8")) <= _BRIEF_DETAIL_BYTES:
+            return deepcopy(group)
+    return {"details_omitted": True, "byte_limit": _BRIEF_DETAIL_BYTES}
+
+
+def task_brief_details(packet: Mapping[str, Any]) -> dict[str, object]:
+    """Reuse already-produced source and advisory verification plan facts."""
+    task = read_task_evidence(packet)
+    result: dict[str, object] = {
+        "verification_plan": _brief_verification_plan(task["verification"]),
+    }
+    source = _brief_ownership_source(task["ownership"], task["freshness"])
+    if source is not None:
+        result["source_observation"] = source
+    if task["ownership"]["owner"] is not None:
+        alternatives = _brief_alternate_verifiers(task["verification"])
+        if alternatives is not None:
+            result["verification_candidates"] = alternatives
+    return result
+
+
+def post_change_brief_details(packet: Mapping[str, Any]) -> dict[str, object]:
+    delta = read_post_change_delta(packet)
+    replacement = delta.get("replacement")
+    if not isinstance(replacement, Mapping):
+        return {}
+    result: dict[str, object] = {}
+    if isinstance(verification := replacement.get("verification"), Mapping):
+        result["verification_plan"] = _brief_verification_plan(verification)
+        alternatives = _brief_alternate_verifiers(verification)
+        if alternatives is not None:
+            result["verification_candidates"] = alternatives
+    if isinstance(ownership := replacement.get("ownership"), Mapping):
+        source = _brief_ownership_source(ownership, {"state": delta["freshness"]})
+        if source is not None:
+            result["source_observation"] = source
+    return result
 
 
 def _replacement_view(

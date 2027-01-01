@@ -46,12 +46,14 @@ MCP_TEST_NAVIGATION_LIMIT_HELP = (
     "use result_mode=default for the full observed path lists"
 )
 MCP_AGENT_VIEW_SCHEMA = "hashmarks.mcp-agent-view.v1"
-MCP_TASK_VIEWS = ("normal", "first_look", "source", "agent")
-MCP_POST_CHANGE_VIEWS = ("normal", "changes", "agent")
+MCP_AGENT_BRIEF_SCHEMA = "hashmarks.mcp-agent-brief.v1"
+MCP_TASK_VIEWS = ("normal", "first_look", "source", "agent", "brief")
+MCP_POST_CHANGE_VIEWS = ("normal", "changes", "agent", "brief")
 MCP_AGENT_VIEW_HELP = (
     f"agent wraps the unchanged native result in {MCP_AGENT_VIEW_SCHEMA}; bounded qualified locators "
     "and exact next_reference (or null) are readable in structuredContent; pass next_reference "
-    "unchanged as previous_evidence on the same server"
+    "unchanged as previous_evidence on the same server; brief returns only the same "
+    "qualified view, bounded source/plan/test witnesses and reference in both channels, not a portable native packet"
 )
 MCP_ERROR_SCHEMA = "hashmarks.mcp-error.v1"
 MCP_ERROR_REASONS = (
@@ -79,6 +81,7 @@ MCP_SERVER_INSTRUCTIONS = (
     f"The presentation option can {PRESENTATION_HELP}. "
     "view=first_look shortens text only to qualified locators. "
     f"For task_evidence and post_change, view={MCP_AGENT_VIEW_HELP}. "
+    "Choose view=brief for a coding decision when no portable native packet is needed. "
     "Use view=source (forces result_mode=default) "
     "for admitted source and structural_locality view=calls (forces default) for direct calls. Request "
     "result_mode=default only when the complete v5 packet is needed. task_evidence can "
@@ -172,10 +175,10 @@ class McpToolContract:
         validate_presentation(presentation)
         mode = self.default_response_mode if result_mode is None else result_mode
         native = operation_schema(self.operation, mode)
-        if view == "agent":
+        if view in {"agent", "brief"}:
             if view not in self.views:
                 raise ValueError(f"agent view unavailable for {self.operation}")
-            return MCP_AGENT_VIEW_SCHEMA
+            return MCP_AGENT_VIEW_SCHEMA if view == "agent" else MCP_AGENT_BRIEF_SCHEMA
         return native if presentation == "none" else self.presentation_response_schema
 
     def validate_response(
@@ -191,8 +194,11 @@ class McpToolContract:
             if presentation is None
             else validate_presentation(presentation)
         )
-        if view == "agent":
-            return _validate_agent_view(self, value, result_mode)
+        validator = {"agent": _validate_agent_view, "brief": _validate_agent_brief}.get(
+            view
+        )
+        if validator is not None:
+            return validator(self, value, result_mode)
         mode = self.default_response_mode if result_mode is None else result_mode
         if selected == "none":
             result = validate_operation_response(self.operation, value, mode=mode)
@@ -269,6 +275,119 @@ def agent_view_response(
         "next_reference": _agent_reference(identity, retained_identity),
     }
     return contract.validate_response(result, result_mode=mode, view="agent")
+
+
+def agent_brief_response(
+    contract: McpToolContract,
+    native: dict[str, object],
+    *,
+    identity: str,
+    retained_identity: str | None,
+    result_mode: str | None = None,
+) -> dict[str, object]:
+    """Project the validated native result once; retain its identity, not its bytes."""
+    mode = contract.default_response_mode if result_mode is None else result_mode
+    # The task producer already constructs and retains its full v5 packet.
+    # Initial brief uses the same semantic initial projection, without preparing
+    # or decoding an opaque wire envelope that will not be transmitted.
+    native_mode = "default" if contract.operation == "task_evidence" else mode
+    native = contract.validate_response(
+        native, result_mode=native_mode, presentation="none"
+    )
+    if contract.operation == "task_evidence" and mode == "initial":
+        from .codemap.task_evidence_initial import initial_task_evidence
+        from .evidence_inspection import task_first_look_initial_projection
+
+        projection = task_first_look_initial_projection(initial_task_evidence(native))
+    else:
+        projection = _agent_projection(contract.operation, native)
+    from .evidence_inspection import post_change_brief_details, task_brief_details
+
+    details = (
+        task_brief_details(native)
+        if contract.operation == "task_evidence"
+        else post_change_brief_details(native)
+    )
+    result = {
+        "schema": MCP_AGENT_BRIEF_SCHEMA,
+        "operation": contract.operation,
+        "result_mode": mode,
+        "source_schema": operation_schema(contract.operation, mode),
+        "view": projection,
+        "details": details,
+        "source_evidence_identity": identity,
+        "next_reference": _agent_reference(identity, retained_identity),
+    }
+    return contract.validate_response(result, result_mode=mode, view="brief")
+
+
+def _validate_agent_brief(
+    contract: McpToolContract, value: object, result_mode: str | None
+) -> dict[str, object]:
+    # The native packet is intentionally not transported. Validate this
+    # projection's shape/identity, never claim independent native verification.
+    mode = contract.default_response_mode if result_mode is None else result_mode
+    if "brief" not in contract.views or not isinstance(value, dict):
+        raise RuntimeError("agent brief schema or operation drift")
+    if (
+        set(value)
+        != {
+            "schema",
+            "operation",
+            "result_mode",
+            "source_schema",
+            "view",
+            "details",
+            "source_evidence_identity",
+            "next_reference",
+        }
+        or value["schema"] != MCP_AGENT_BRIEF_SCHEMA
+        or value["operation"] != contract.operation
+        or value["result_mode"] != mode
+        or value["source_schema"] != operation_schema(contract.operation, mode)
+    ):
+        raise RuntimeError("agent brief schema or operation drift")
+    from .evidence_inspection import validate_brief_details
+
+    validate_brief_details(value["details"])
+    projection = value["view"]
+    required = (
+        {"ownership", "freshness", "verification_relevance", "retrieval"}
+        if contract.operation == "task_evidence"
+        else {
+            "generation_before",
+            "generation_after",
+            "freshness",
+            "invalidated",
+            "reused",
+        }
+    )
+    coverage = (
+        "locators-only"
+        if contract.operation == "task_evidence"
+        else "changed-role-locators-only"
+    )
+    if (
+        not isinstance(projection, dict)
+        or not required <= projection.keys()
+        or projection.get("coverage") != coverage
+        or projection.get("negative_evidence_admissible") is not False
+    ):
+        raise RuntimeError("agent brief projection shape drift")
+    identity = value["source_evidence_identity"]
+    if (
+        not isinstance(identity, str)
+        or re.fullmatch(r"sha256:[0-9a-f]{64}", identity) is None
+    ):
+        raise RuntimeError("agent brief source identity invalid")
+    if (
+        contract.operation == "task_evidence"
+        and projection.get("source_evidence_identity") != identity
+    ):
+        raise RuntimeError("agent brief source identity drift")
+    if value["next_reference"] not in (None, {"source_evidence_identity": identity}):
+        raise RuntimeError("agent brief next reference drift")
+    return value
 
 
 def _validate_agent_view(
@@ -354,7 +473,7 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "task_evidence",
         operation_description("task_evidence")
-        + " Default initial. view=agent locators/ref. result_mode=default full v5.",
+        + " Default initial. view=brief source/test/ref; result_mode=default full v5.",
         "task_evidence",
         "initial",
     ),
@@ -382,7 +501,7 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "post_change",
         operation_description("post_change")
-        + " Same server: retained initial/ref or full v5. view=agent locators/ref.",
+        + " Same server: retained initial/ref or full v5. view=brief omits native.",
         "post_change",
     ),
     McpToolContract(
@@ -894,6 +1013,7 @@ def _qualified_tool(
                     "choices": list(expected.views),
                     "default": "normal",
                     "agent_response_schema": MCP_AGENT_VIEW_SCHEMA,
+                    "brief_response_schema": MCP_AGENT_BRIEF_SCHEMA,
                 }
             }
             if expected.views

@@ -219,3 +219,201 @@ def test_agent_view_ambiguity_omissions_and_fail_closed_envelope(
         asyncio.run(run())
     finally:
         close_sdk_server(server)
+
+
+def test_brief_mirrors_readable_evidence_and_retains_two_edits(tmp_path: Path) -> None:
+    from mcp.server.mcpserver.exceptions import ToolError
+    from mcp.types import CallToolResult, TextContent
+
+    from hashmarks.mcp_contract import MCP_AGENT_BRIEF_SCHEMA
+
+    root = _fixture(tmp_path / "repo")
+    server = build_server(root, state_dir=tmp_path / "state")
+
+    async def brief(tool: str, args: dict[str, object]) -> dict[str, object]:
+        reply = await server.call_tool(tool, {**args, "view": "brief"})
+        assert isinstance(reply, CallToolResult) and not reply.is_error
+        body = assert_object(reply.structured_content)
+        block = reply.content[0]
+        assert isinstance(block, TextContent)
+        assert json.loads(block.text) == body
+        assert body["schema"] == MCP_AGENT_BRIEF_SCHEMA
+        assert "result" not in body
+        assert validate_tool_response(tool, body, view="brief") == body
+        return body
+
+    async def run() -> None:
+        full = await _call(server, "task_evidence", {"task": _TASK, "view": "agent"})
+        first = await brief("task_evidence", {"task": _TASK})
+        for key in ("view", "source_evidence_identity", "next_reference"):
+            assert first[key] == full[key]
+        for key, value in (
+            ("schema", "bad"),
+            ("source_schema", "bad"),
+            ("view", {}),
+            ("next_reference", {"source_evidence_identity": "bad"}),
+        ):
+            with pytest.raises((RuntimeError, ValueError)):
+                validate_tool_response(
+                    "task_evidence", {**first, key: value}, view="brief"
+                )
+        _owner(root, "Beta")
+        delta = await brief(
+            "post_change",
+            {
+                "task": _TASK,
+                "changed_paths": [_PATH],
+                "previous_evidence": first["next_reference"],
+            },
+        )
+        assert delta["next_reference"] is not None
+        with pytest.raises(ToolError, match="codemap-generation-mismatch"):
+            await brief(
+                "post_change",
+                {
+                    "task": _TASK,
+                    "changed_paths": [_PATH],
+                    "previous_evidence": first["next_reference"],
+                },
+            )
+        _owner(root, "Gamma")
+        current = await brief(
+            "post_change",
+            {
+                "task": _TASK,
+                "changed_paths": [_PATH],
+                "previous_evidence": delta["next_reference"],
+            },
+        )
+        assert current["next_reference"] is not None
+        assert (
+            assert_object(current["view"])["generation_before"]
+            == assert_object(delta["view"])["generation_after"]
+        )
+
+    try:
+        asyncio.run(run())
+    finally:
+        close_sdk_server(server)
+
+
+async def _assert_brief_complete_source(server: MCPServer, task: str) -> None:
+    full = await _call(
+        server, "task_evidence", {"task": task, "result_mode": "default"}
+    )
+    brief = await _call(server, "task_evidence", {"task": task, "view": "brief"})
+    source = assert_object(assert_object(brief["details"])["source_observation"])
+    assert (
+        source["source_evidence"] == assert_object(full["ownership"])["source_evidence"]
+    )
+    assert "content" in assert_object(source["source_evidence"])
+
+
+def test_brief_contains_bounded_admitted_source_and_advisory_plan(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repo"
+    (root / "src").mkdir(parents=True)
+    (root / "tests").mkdir()
+    path = root / "src/feature.py"
+    path.write_text("def normalize_value(text):\n    return text.strip()\n")
+    (root / "tests/test_feature.py").write_text(
+        "from src.feature import normalize_value\n"
+        "def test_normalize():\n    assert normalize_value(' a ') == 'a'\n"
+    )
+    (root / "tests/test_other.py").write_text(
+        "from src.feature import normalize_value as clean\n"
+        "def test_alias():\n    assert clean(' b ') == 'b'\n"
+    )
+    server = build_server(root, state_dir=tmp_path / "state")
+    task = "Inspect src/feature.py::normalize_value"
+
+    async def run() -> None:
+        full = await _call(
+            server, "task_evidence", {"task": task, "result_mode": "default"}
+        )
+        brief = await _call(server, "task_evidence", {"task": task, "view": "brief"})
+        details = assert_object(brief["details"])
+        source = assert_object(details["source_observation"])
+        assert (
+            source["source_evidence"]
+            == assert_object(full["ownership"])["source_evidence"]
+        )
+        assert source["display_qualified"] is False
+        plan = assert_object(details["verification_plan"])
+        assert plan["plan"] == assert_object(full["verification"])["plan"]
+        assert assert_object(plan["plan"])["execution_authority"] == "external"
+        assert (
+            assert_object(plan["plan"])["command_intent_authority"] == "advisory-only"
+        )
+        alternatives = assert_object(details["verification_candidates"])
+        assert alternatives["negative_evidence_admissible"] is False
+        from contract_assertions import assert_records
+
+        witnesses = assert_records(alternatives["shown"])
+        assert witnesses[0]["path"] == "tests/test_other.py"
+        assert witnesses[0]["test_symbol"] == "test_alias"
+        assert witnesses[0]["verification_selection_authority"] is False
+        assert alternatives["omitted_candidate_rows"] == 0
+        path.write_text(
+            "def normalize_value(text):\n"
+            + "    text = text.strip()\n" * 36
+            + "    return text\n"
+        )
+        await _assert_brief_complete_source(server, task)
+        path.write_text(
+            "def normalize_value(text):\n"
+            + "    text = text.strip()\n" * 140
+            + "    return text\n"
+        )
+        long = await _call(server, "task_evidence", {"task": task, "view": "brief"})
+        detail = assert_object(
+            assert_object(long["details"]).get("source_observation", {})
+        )
+        # The producer may decline an over-budget range; never emit a clipped
+        # body or imply that unavailable source is complete.
+        assert "content" not in assert_object(detail.get("source_evidence", {}))
+
+    try:
+        asyncio.run(run())
+    finally:
+        close_sdk_server(server)
+
+
+def test_brief_initial_does_not_encode_unused_native_wire_packet(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = _fixture(tmp_path / "repo")
+    server = build_server(root, state_dir=tmp_path / "state")
+
+    def unexpected(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("brief must not encode unused initial wire evidence")
+
+    async def run() -> None:
+        full = await _call(server, "task_evidence", {"task": _TASK, "view": "agent"})
+        monkeypatch.setattr(mcp_surface, "initial_response", unexpected)
+        brief = await _call(server, "task_evidence", {"task": _TASK, "view": "brief"})
+        assert brief["view"] == full["view"]
+        assert brief["next_reference"] == full["next_reference"]
+        monkeypatch.setattr(mcp_surface, "_MAX_PREVIOUS_EVIDENCE_BYTES", 512)
+        _owner(root, "Beta")
+        delta = await _call(
+            server,
+            "post_change",
+            {
+                "task": _TASK,
+                "changed_paths": [_PATH],
+                "previous_evidence": brief["next_reference"],
+                "view": "brief",
+            },
+        )
+        assert delta["next_reference"] is None
+        current = await _call(server, "task_evidence", {"task": _TASK, "view": "brief"})
+        assert current["source_evidence_identity"] == delta["source_evidence_identity"]
+        assert current["next_reference"] is None
+
+    try:
+        asyncio.run(run())
+    finally:
+        close_sdk_server(server)

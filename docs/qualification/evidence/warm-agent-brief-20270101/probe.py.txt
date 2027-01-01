@@ -1,0 +1,71 @@
+"""Measure actual warm native SDK responses, not provider tokens or cold setup."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+producer, output = (Path(arg).resolve() for arg in sys.argv[1:])
+fixture = json.loads((producer / "docs/qualification/evidence/decision-evidence-first-look-20261231/fixture.json").read_text())
+task = "Inspect update_metadata behavior"
+env = {**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"}
+records = []
+def populate(root):
+    root.mkdir()
+    for path, body in fixture.items():
+        dest = root / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(body)
+
+async def observe(root, state, *, delta_mode=None):
+    params = StdioServerParameters(command=str(producer / ".venv/bin/hashmarks"),
+        args=["--workspace", str(root), "--state-dir", str(state), "mcp",
+              "--tool", "task_evidence", "--tool", "post_change"], env=env, cwd=str(root))
+    async with stdio_client(params, errlog=sys.stderr) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            async def call(tool, args):
+                t = time.perf_counter_ns()
+                r = await session.call_tool(tool,args)
+                ns = time.perf_counter_ns()-t
+                assert not r.is_error,r
+                return r,ns
+            await call("task_evidence", {"task":task,"view":"agent"})
+            if delta_mode is None:
+                for i in range(12):
+                    pair = {}
+                    for mode in ("agent","brief") if i%2==0 else ("brief","agent"):
+                        r,ns = await call("task_evidence", {"task":task,"view":mode})
+                        pair[mode] = r.structured_content
+                        records.append({"phase":"warm-task","round":i,"mode":mode,"ns":ns,
+                            "text":r.content[0].text,"structured":r.structured_content})
+                        if mode=="brief":assert json.loads(r.content[0].text)==r.structured_content
+                    for k in ("view","next_reference","source_evidence_identity"):
+                        assert pair["agent"][k]==pair["brief"][k]
+            else:
+                previous = (await call("task_evidence",{"task":task,"view":delta_mode}))[0].structured_content
+                path = "tests/test_frontend.py"
+                reroute = fixture[path].replace("src.live","src.legacy").replace("is True","is False")
+                for i in range(8):
+                    (root/path).write_text(reroute if i%2==0 else fixture[path])
+                    r,ns = await call("post_change",{"task":task,"view":delta_mode,"changed_paths":[path],
+                        "previous_evidence":previous["next_reference"]})
+                    previous = r.structured_content
+                    assert previous["next_reference"] is not None
+                    if i>0:
+                        records.append({"phase":"warm-delta","round":i,"mode":delta_mode,"ns":ns,
+                            "text":r.content[0].text,"structured":r.structured_content})
+                assert (root/path).read_text()==fixture[path]
+
+with tempfile.TemporaryDirectory() as work:
+    root = Path(work)/"fixture"
+    populate(root)
+    asyncio.run(observe(root, Path(work)/"state"))
+    # Reconstruction and the first comparison are outside the measured region.
+    for mode in ("agent","brief"):
+        asyncio.run(observe(root, Path(work)/(mode+"-state"),delta_mode=mode))
+output.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
