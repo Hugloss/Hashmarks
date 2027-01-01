@@ -28,6 +28,7 @@ class _AliasArgument:
     keyword: str
     after_comma: bool
     split: bool
+    column: int = field(compare=False)
 
     @property
     def shape(self) -> tuple[bool, ...]:
@@ -60,8 +61,9 @@ class _AliasSample:
     recent: tuple[str, ...] = ()
     heads: list[tuple[str, ...]] = field(default_factory=list)
 
-    def _record(self, name: str, line: int, start: int) -> None:
-        selected = self.lines[name]
+    def _record(self, token: tokenize.TokenInfo, start: int) -> None:
+        line, column = token.start
+        selected = self.lines[token.string]
         if line in selected:
             return
         selected[line] = _AliasArgument(
@@ -69,6 +71,7 @@ class _AliasSample:
             self.recent[-2] if self.keyword_value else "",
             self.recent[0 if self.keyword_value else -1] == ",",
             start + 1 == line,
+            column,
         )
         if len(selected) > MAX_SCOPED_ANCHORS:
             _thin_alias_lines(selected)
@@ -79,7 +82,7 @@ class _AliasSample:
         start = self.delimiter_line or self.keyword_value
         line = token.start[0]
         if start and kind == "identifier" and token.string in self.lines:
-            self._record(token.string, line, start)
+            self._record(token, start)
         # Keep the name or dotted spelling before the opener across nested
         # expressions, keyword arguments, comments and physical line breaks.
         if token.type == tokenize.OP:
@@ -285,9 +288,7 @@ class ScopedSourceLiteralsMixin:
                 ranges=ranges,
                 token_kinds=token_kinds,
                 preferred_lines=state.preferred_lines.get(path, frozenset()),
-                sampled_lines={line: value.split for line, value in sample.items()}
-                if sample
-                else None,
+                sampled_lines=sample,
             )
             if sample and not state.preferred_lines.get(path):
                 _prioritize_alias_lines(hits, sample)
