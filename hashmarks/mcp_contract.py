@@ -294,27 +294,22 @@ def agent_brief_response(
     native = contract.validate_response(
         native, result_mode=native_mode, presentation="none"
     )
-    if contract.operation == "task_evidence" and mode == "initial":
-        from .codemap.task_evidence_initial import initial_task_evidence
-        from .evidence_inspection import task_first_look_initial_projection
+    from .evidence_inspection import post_change_brief_details, task_brief_projection
 
-        projection = task_first_look_initial_projection(initial_task_evidence(native))
-    else:
-        projection = _agent_projection(contract.operation, native)
-    from .evidence_inspection import post_change_brief_details, task_brief_details
-
-    details = (
-        task_brief_details(native)
+    facts = (
+        task_brief_projection(native, result_mode=mode)
         if contract.operation == "task_evidence"
-        else post_change_brief_details(native)
+        else {
+            "source_schema": operation_schema(contract.operation, mode),
+            "view": _agent_projection(contract.operation, native),
+            "details": post_change_brief_details(native),
+        }
     )
     result = {
         "schema": MCP_AGENT_BRIEF_SCHEMA,
         "operation": contract.operation,
         "result_mode": mode,
-        "source_schema": operation_schema(contract.operation, mode),
-        "view": projection,
-        "details": details,
+        **facts,
         "source_evidence_identity": identity,
         "next_reference": _agent_reference(identity, retained_identity),
     }

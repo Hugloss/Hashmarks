@@ -21,13 +21,33 @@ or full `--result-mode default`. On one installed synthetic two-core witness,
 plain output was 2,223 bytes/14 physical lines versus 6,174 bytes/one line for
 the unchanged JSON text envelope. This is measured CLI output, not host/model
 token savings; see the [native CLI qualification receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/cli-plain-794/candidate.json).
+When you need bounded source, test witnesses and a portable pre-edit baseline
+from one observation, use the native brief instead:
+
+```bash
+hashmarks task-evidence 'Inspect src/prices.py::total' --brief --save-full /tmp/prior.json
+```
+
+The compact JSON on stdout is `hashmarks.cli-task-evidence-brief.v1`, with
+the same qualified first-look facts and bounded detail groups as MCP
+`view="brief"`. If ownership remains unresolved, it also shows up to three
+positive retrieval locators in the producer's order with exact omissions.
+It is not a full packet. The optional `--save-full PATH` exports the exact
+full v5 packet from that **same** observation to a new caller-owned file
+(no overwrite). Use a new path outside the indexed workspace to avoid
+introducing a repository change. Pass that file to `post-change
+--previous-evidence`, not the brief itself. Use `--brief` without export for a
+read-only decision. The old `--plain`, initial JSON and full defaults are
+unchanged. If only a known path or symbol is needed, a direct read or
+`find` is still usually cheaper.
+
 To retain native JSON alongside the text, use:
 
 ```bash
 hashmarks task-evidence 'where is order total calculated?' --result-mode initial --presentation text --limit 8 --per-role 3 --budget 1200
 ```
 
-MCP `task_evidence` accepts the same question as `task`; the equivalent bounds
+MCP `task_evidence` accepts the same question as `task`; use `view="brief"` for equivalent readable facts and a server-retained reference when available. The equivalent bounds
 are `limit=8`, `per_role=3` and `token_budget=1200`. It defaults to `initial`,
 while the CLI defaults to the full v5 packet. Read CLI initial output in
 `presentation.text`; the native encoded packet is retained in `result`.

@@ -33,7 +33,7 @@ for the measurement required before a structural change.
 repository commands. `hashmarks/codemap/` implements indexing and queries.
 
 - Read a known path directly. To locate an exact symbol, try `hashmarks find git_overlay_paths`.
-- For an unknown owner, try `hashmarks task-evidence "why is Git status missing?" --result-mode initial --presentation text` or MCP `task_evidence` with that question and `view="agent"` when structured-only delivery is needed. Use its `next_reference` unchanged with `post_change(view="agent")` on the same server when retained.
+- For an unknown owner or relevant test question, try `hashmarks task-evidence "why is Git status missing?" --brief` or MCP `task_evidence` with that question and `view="brief"`. A CLI `--save-full PATH` exports the same observation's portable baseline; in MCP pass its retained `next_reference` unchanged to `post_change(view="brief")` on the same server. Read targeted source when evidence remains incomplete or ambiguous.
 - Use `make init` for setup. Check the affected behavior with focused tests or
   `make dev-check-batch DEV_BATCH=N`.
 - At handoff run `make agent-preflight` once when lint tooling is available;

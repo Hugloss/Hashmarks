@@ -5,6 +5,7 @@ from __future__ import annotations
 import codecs
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import cast
@@ -12,6 +13,9 @@ from typing import cast
 from hashmarks._command_output import log_command_output
 
 from .codemap.source_languages import SOURCE_LANGUAGES
+from .codemap.task_evidence_contract import read_task_evidence
+from .errors import RepositoryCliError
+from .evidence_inspection import task_brief_projection
 from .evidence_presentation_response import presentation_response
 from .evidence_presentation_text import encode_record
 
@@ -71,6 +75,53 @@ def _python_source_output(operation: str, packet: dict[str, object]) -> bool:
             isinstance(match, dict) and _python_member(match.get("path"))
             for match in matches
         )
+    )
+
+
+CLI_TASK_BRIEF_SCHEMA = "hashmarks.cli-task-evidence-brief.v1"
+
+
+def _validate_brief_save_path(path: str | None, *, brief: bool) -> None:
+    if path is None:
+        return
+    if not brief:
+        raise RepositoryCliError("--save-full requires --brief")
+    if os.path.lexists(path):
+        raise RepositoryCliError("--save-full target already exists")
+    if not Path(path).parent.is_dir():
+        raise RepositoryCliError("--save-full target directory does not exist")
+
+
+def _save_full_task_packet(path: str, packet: object) -> None:
+    """Write an explicitly requested caller-owned output, never overwrite."""
+    serialized = json.dumps(
+        packet, ensure_ascii=True, separators=(",", ":"), sort_keys=True
+    )
+    try:
+        # Match simple output redirection, except that an existing target is
+        # rejected and the new artifact is private by default on POSIX.
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as file:
+            file.write(serialized + "\n")
+    except OSError as exc:
+        raise RepositoryCliError(f"cannot save full task evidence: {exc}") from exc
+
+
+def _print_brief_task_evidence(value: object, *, save_full: str | None) -> None:
+    """Emit the shared readable facts while optionally exporting exact full v5."""
+    native = read_task_evidence(value)
+    facts = task_brief_projection(native)
+    if save_full is not None:
+        _save_full_task_packet(save_full, native)
+    _print(
+        {
+            "schema": CLI_TASK_BRIEF_SCHEMA,
+            **facts,
+            "source_evidence_identity": native["evidence_packet_identity"],
+            "portable_baseline": False,
+            "full_v5_saved": save_full is not None,
+        },
+        compact=True,
     )
 
 

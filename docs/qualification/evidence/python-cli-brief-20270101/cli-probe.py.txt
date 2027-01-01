@@ -1,0 +1,57 @@
+"""Measure installed CLI calls whose stipulated facts include a portable baseline."""
+import json,os,subprocess,sys,tempfile,time
+from pathlib import Path
+producer,out=(Path(x).resolve() for x in sys.argv[1:3])
+records=[]
+task="Inspect src/feature.py::normalize_value"
+def write_fixture(root):
+    (root/"src").mkdir(parents=True)
+    (root/"tests").mkdir()
+    (root/"src/feature.py").write_text("def normalize_value(text: str) -> str:\n    return text.strip().lower()\n")
+    (root/"tests/test_feature.py").write_text("from src.feature import normalize_value\ndef test_normalize():\n    assert normalize_value(' A ') == 'a'\n")
+    (root/"tests/test_other.py").write_text("from src.feature import normalize_value as clean\ndef test_alias():\n    assert clean(' B ') == 'b'\n")
+    (root/"src/unrelated.py").write_text("def other_value(value: int) -> int:\n    return value+1\n")
+def cli(root,state,args):
+    start=time.perf_counter_ns()
+    run=subprocess.run([str(producer/".venv/bin/hashmarks"),"--workspace",str(root),"--state-dir",str(state),*args],cwd=root,env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"},capture_output=True,check=True)
+    return run.stdout.decode(),time.perf_counter_ns()-start
+def record(label,round,body,ns,full=None):
+    row={"label":label,"round":round,"ns":ns,"text":body}
+    if full is not None:row["saved_full"]=full
+    records.append(row)
+    out.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+with tempfile.TemporaryDirectory() as work:
+    root,state=Path(work)/"fixture",Path(work)/"state"
+    write_fixture(root)
+    cli(root,state,["map","sync"])
+    cli(root,state,["find","other_value"])
+    for i in range(8):
+        observed={}
+        for arm in ("old","brief") if i%2==0 else ("brief","old"):
+            baseline=Path(work)/f"baseline-{i}-{arm}.json"
+            if arm=="old":
+                text,ns=cli(root,state,["task-evidence",task,"--plain"])
+                record("old-plain",i,text,ns)
+                text,ns=cli(root,state,["task-evidence",task,"--result-mode","default","--presentation","none"])
+                baseline.write_text(text)
+                record("old-full",i,text,ns)
+                observed[arm]=json.loads(text)
+            else:
+                text,ns=cli(root,state,["task-evidence",task,"--brief","--save-full",str(baseline)])
+                full=json.loads(baseline.read_text())
+                record("brief-save",i,text,ns,full)
+                packet=json.loads(text)
+                assert packet["source_evidence_identity"]==full["evidence_packet_identity"]
+                assert packet["full_v5_saved"] is True and packet["portable_baseline"] is False
+                details=packet["details"]
+                assert details["source_observation"]["source_evidence"]==full["ownership"]["source_evidence"]
+                assert details["verification_plan"]["plan"]==full["verification"]["plan"]
+                assert any(row["path"]=="tests/test_other.py" and row["test_symbol"]=="test_alias" for row in details["verification_candidates"]["shown"])
+                observed[arm]=full
+        assert observed["old"]==observed["brief"]
+        print(i,flush=True)
+    saved=Path(work)/"baseline-7-brief.json"
+    (root/"src/feature.py").write_text("def normalize_value(text: str) -> str:\n    return text.strip().upper()\n")
+    text,ns=cli(root,state,["post-change",task,"--changed","src/feature.py","--previous-evidence",str(saved)])
+    assert json.loads(text)["change"]=="changed"
+    record("brief-saved-post-change",8,text,ns)

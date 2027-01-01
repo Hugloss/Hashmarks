@@ -27,8 +27,10 @@ from .operation_contract import (
 )
 from .repository_cli_output import (
     _print,
+    _print_brief_task_evidence,
     _print_plain_task_evidence,
     _python_source_output,
+    _validate_brief_save_path,
 )
 from .repository_retry import (
     is_transient_repository_race,
@@ -647,12 +649,25 @@ def _context_code(args: Namespace) -> int:
     return 0
 
 
-def _task_evidence_code(args: Namespace) -> int:
+def _task_evidence_request_mode(args: Namespace) -> str:
     if args.plain and args.result_mode == "default":
         raise RepositoryCliError(
             "--plain requires initial evidence; omit --result-mode or use initial"
         )
-    mode = args.result_mode or ("initial" if args.plain else "default")
+    if args.brief and args.result_mode == "default":
+        raise RepositoryCliError(
+            "--brief is a display-only initial view; omit --result-mode or use initial"
+        )
+    _validate_brief_save_path(args.save_full, brief=args.brief)
+    return (
+        "default"
+        if args.brief
+        else args.result_mode or ("initial" if args.plain else "default")
+    )
+
+
+def _task_evidence_code(args: Namespace) -> int:
+    mode = _task_evidence_request_mode(args)
     supplied = _supplied_relationship_observations(args)
     value = _call_codemap(
         args,
@@ -665,7 +680,9 @@ def _task_evidence_code(args: Namespace) -> int:
             result_mode=mode,
         ),
     )
-    if args.plain:
+    if args.brief:
+        _print_brief_task_evidence(value, save_full=args.save_full)
+    elif args.plain:
         _print_plain_task_evidence(value)
     else:
         _print_operation(
@@ -1317,6 +1334,7 @@ def _add_task_evidence_cli(
         description=_help.operation_description("task_evidence"),
         epilog=(
             "examples:\n"
+            "  hashmarks task-evidence 'fix the Git status failure in map sync' --brief --save-full prior.json\n"
             "  hashmarks task-evidence 'fix the Git status failure in map sync' --plain\n"
             "  hashmarks task-evidence 'fix the Git status failure in map sync' --result-mode initial --presentation text\n"
             "  hashmarks task-evidence 'rename the index store' --result-mode default --presentation none > prior.json\n"
@@ -1337,6 +1355,16 @@ def _add_task_evidence_cli(
         "--plain",
         action="store_true",
         help="read bounded initial evidence directly as text; navigation only, not a saved full v5 packet",
+    )
+    display.add_argument(
+        "--brief",
+        action="store_true",
+        help="read bounded locators, admitted source and test witnesses as compact JSON; not a portable baseline",
+    )
+    task_evidence.add_argument(
+        "--save-full",
+        metavar="PATH",
+        help="with --brief, export the exact full v5 packet from the same observation to a new file",
     )
     task_evidence.add_argument("task", help=_help.TASK_QUERY_HELP)
     task_evidence.add_argument(

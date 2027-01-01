@@ -1,0 +1,25 @@
+import asyncio,json,os,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,repo,state,out=(Path(x).resolve() for x in sys.argv[1:5])
+tasks=sys.argv[5:] or ["Where does task-evidence --plain render readable native CLI evidence, and which tests protect its output?"]
+params=StdioServerParameters(command=str(producer/".venv/bin/hashmarks"),args=["--workspace",str(repo),"--state-dir",str(state),"mcp","--tool","task_evidence"],cwd=str(repo),env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"})
+records=[]
+async def run():
+    async with stdio_client(params,errlog=sys.stderr) as (read,write):
+        async with ClientSession(read,write,read_timeout_seconds=120) as client:
+            await client.initialize()
+            warm=await client.call_tool("task_evidence",{"task":"Inspect hashmarks/codemap/git_observation.py::git_overlay_paths","view":"brief","limit":8,"per_role":3,"token_budget":1200})
+            assert not warm.is_error
+            for task in tasks:
+                for view,mode in [("brief","initial"),("normal","default")]:
+                    start=time.perf_counter_ns()
+                    r=await client.call_tool("task_evidence",{"task":task,"view":view,"result_mode":mode,"limit":8,"per_role":3,"token_budget":1200})
+                    ns=time.perf_counter_ns()-start
+                    assert not r.is_error,r
+                    row={"task":task,"view":view,"mode":mode,"ns":ns,"text":r.content[0].text,"structured":r.structured_content}
+                    records.append(row)
+                    out.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+                    print(task,view,round(ns/1e6),list(r.structured_content),flush=True)
+asyncio.run(run())
