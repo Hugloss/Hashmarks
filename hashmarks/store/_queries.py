@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.sqlite_boundary import sqlite_transaction
 
+from ._reference_suffix import suffix_reference_rows
 from ._symbol_occurrences import (
     owner_candidates,
     plain_probe,
@@ -666,13 +667,14 @@ class WorkspaceMapQueryMixin:
         }
 
     def refs_matching_target_suffix(
-        self, target_short: str, target_suffix: str, *, limit: int = 1024
+        self,
+        target_short: str,
+        target_suffix: str,
+        *,
+        limit: int = 1024,
+        scope: str = "suffix",
     ) -> list[dict]:
-        """Return bounded same-name refs whose qualified target ends at a known owner.
-
-        This is a candidate read only.  Callers must still resolve import identity
-        against the repository before treating a row as direct evidence.
-        """
+        """Bounded spelling candidates; callers still qualify import identity."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
         if limit < 1:
@@ -684,14 +686,7 @@ class WorkspaceMapQueryMixin:
         limit = min(int(limit), MAX_REFERENCE_QUERY_ROWS)
         self._count_read("refs_matching_target_suffix")
         with self._lock:
-            rows = self._db.execute(
-                """SELECT e.*,f.evidence_visibility
-                FROM edge e JOIN file_map f ON f.path=e.path
-                WHERE e.target_short=? AND (e.target=? OR e.target LIKE ?)
-                ORDER BY e.path,e.line LIMIT ?""",
-                (short, suffix, "%" + suffix, limit),
-            ).fetchall()
-        return [dict(row) for row in rows]
+            return suffix_reference_rows(self._db, short, suffix, limit, scope=scope)
 
     def refs_many_for_paths(
         self,

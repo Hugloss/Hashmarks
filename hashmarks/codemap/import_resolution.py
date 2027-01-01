@@ -47,6 +47,7 @@ from .python_exports import (
     static_all_exports,
 )
 from .python_receiver import ReceiverGroup, local_receiver, note_scope
+from .reverse_call_search import CallReferenceSearch
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -212,71 +213,6 @@ class _OwnerWalk:
         ]
         if not any(progress):
             self.unresolved = True
-
-
-@dataclass
-class _CallReferenceSearch:
-    """Bounded request-local reverse nomination over the existing edge index."""
-
-    resolver: RepositoryImports
-    target: tuple[str, str]
-    remaining: int
-    frontier: deque[tuple[str, int]]
-    visited: set[str] = field(default_factory=set)
-    rows: list[dict[str, object]] = field(default_factory=list)
-    reasons: set[str] = field(default_factory=set)
-
-    def _aliases(self, path: str, name: str, local: bool, depth: int) -> None:
-        aliases, reasons = self.resolver._python_reverse_import_aliases(
-            path, name, self.target, include_local=local
-        )
-        self.reasons.update(reasons)
-        for alias in aliases:
-            if alias in self.visited:
-                continue
-            if depth >= 8:
-                self.reasons.add("alias-depth-limit")
-            else:
-                self.frontier.append((alias, depth + 1))
-
-    def _read(self, name: str, depth: int) -> None:
-        # The shared reference reader supports one lookahead row even at 1,024.
-        # Charge the observed prefix before filtering kinds or visibility.
-        refs = self.resolver.reads.refs_many(
-            [name], limit_per_target=self.remaining + 1
-        )[name]
-        if len(refs) > self.remaining:
-            self.reasons.add("reference-limit")
-        selected = refs[: self.remaining]
-        self.remaining -= len(selected)
-        imports: dict[str, bool] = {}
-        members: set[str] = set()
-        for row in selected:
-            path = str(row["path"])
-            if str(row.get("evidence_visibility")) != "source":
-                self.reasons.add("source-unavailable")
-                continue
-            if row.get("kind") == "call":
-                self.rows.append(row)
-                members.add(path)
-            elif row.get("kind") == "import" and self.target[0].endswith(".py"):
-                imports[path] = imports.get(path, False) or bool(row.get("source"))
-        # Only the selected, visible prefix contributes to this lookup.
-        self.resolver.store.preload_reconciliation_rows(members | imports.keys())
-        for path, local in imports.items():
-            self._aliases(path, name, local, depth)
-
-    def run(self) -> tuple[list[dict[str, object]], list[str]]:
-        while self.frontier:
-            name, depth = self.frontier.popleft()
-            if name in self.visited:
-                continue
-            if not self.remaining:
-                self.reasons.add("reference-limit")
-                break
-            self.visited.add(name)
-            self._read(name, depth)
-        return self.rows, sorted(self.reasons)
 
 
 _MAX_CACHED_CALL_INPUTS = 512
@@ -563,7 +499,7 @@ class RepositoryImports:
     def _python_call_reference_candidates(
         self, row: Mapping[str, object], limit: int
     ) -> tuple[list[dict[str, object]], list[str]]:
-        search = _CallReferenceSearch(
+        search = CallReferenceSearch(
             self,
             (str(row["path"]), str(row["qualname"])),
             limit,
