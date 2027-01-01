@@ -1,0 +1,191 @@
+"""Run from the checkout with PYTHONPATH=. and the project's MCP extra installed."""
+
+import asyncio
+import contextlib
+import io
+import json
+import tempfile
+from pathlib import Path
+
+from hashmarks import CodeMap
+from hashmarks.cli import main
+from hashmarks.mcp_sdk_server import close_sdk_server
+from hashmarks.mcp_server import build_server
+
+MODES = ("dependents", "dependents-context", "member", "member-brief", "default")
+POLICY = {f"control{i}.py": mode for i, mode in enumerate(("outline", "deny"))}
+MARKER = "SYNTHETIC_OMISSION_CHECK"
+
+
+async def check(root, state, server, case, symbol, limit=256):
+    target = "core.py::" + symbol
+    sizes = []
+    for mode in MODES:
+        args = dict(target=target, max_depth=0, result_mode=mode, ref_limit=limit)
+        try:
+            with CodeMap(root, state_dir=state) as cm:
+                packet = cm.structure.locality(
+                    target, max_depth=0, result_mode=mode, ref_limit_per_symbol=limit
+                )
+        except KeyError:
+            assert case == "missing"
+            packet = None
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            try:
+                code = main(
+                    [
+                        "--workspace",
+                        str(root),
+                        "--state-dir",
+                        str(state),
+                        "structural-locality",
+                        target,
+                        "--max-depth",
+                        "0",
+                        "--result-mode",
+                        mode,
+                        "--ref-limit",
+                        str(limit),
+                    ]
+                )
+            except (KeyError, SystemExit) as exc:
+                assert case == "missing"
+                code = type(exc).__name__
+        try:
+            reply = await server.call_tool("structural_locality", args)
+        except Exception as exc:
+            assert case == "missing" and packet is None and code != 0
+            print(
+                case,
+                mode,
+                "library=KeyError",
+                "CLI=",
+                code,
+                "MCP=",
+                type(exc).__name__,
+                "generic=",
+                str(exc) == "Error executing tool structural_locality",
+            )
+            continue
+        assert packet is not None and code == 0 and not reply.is_error
+        text = reply.content[0].text
+        cli = stdout.getvalue()
+        assert packet == json.loads(cli) == json.loads(text) == reply.structured_content
+        assert not any(token in cli + text + stderr.getvalue() for token in (*POLICY, MARKER))
+        size = len(text.encode())
+        assert len(cli.encode()) == size + 1
+        assert len(json.dumps(packet, separators=(",", ":")).encode()) == size
+        sizes.append(size)
+        if mode == "default":
+            if case == "grouped":
+                assert len(packet["nodes"][0]["exact_callers"]) == 6
+            continue
+        assert packet["negative_evidence_admissible"] is False
+        group = packet.get("possible_references", {})
+        exact = packet["exact_callers"]
+        if case in {"empty", "unsupported"}:
+            assert not exact["shown"] and not exact["omitted"]
+        if case != "oversized":
+            assert "source_coverage_reasons" not in group
+        if case == "unsupported":
+            assert group["scope"] == "unsupported-name-nomination"
+        if case == "filtered" and mode.startswith("dependents"):
+            cap = 8 if mode == "dependents-context" else 4
+            assert group["candidate_path_count"] == 12
+            assert group["indexed_call_candidate_path_count"] == cap
+            assert group["additional_indexed_call_candidate_paths"] == 10 - cap
+        if case == "clipped" or (case == "filtered" and mode.startswith("member")):
+            assert group["indexed_call_candidate_tail_unknown"] is True
+        if case == "grouped":
+            assert len(packet["unresolved_caller_candidates"]["shown"]) == (
+                1 if mode.startswith("dependents") else 0
+            )
+            assert len(exact["shown"]) == 4 and exact["omitted_from_other_files"] == 2
+            row = exact["shown"][0]
+            assert row["observed_call_line_count"] == 10
+            assert len(row["observed_call_lines"]) == 8 and row["omitted_call_lines"] == 2
+        if case == "oversized":
+            assert group["source_coverage"] == "unknown"
+            assert group["source_coverage_reasons"] == ["source-size-bound"]
+            assert group["source_occurrences_not_examined"] == 0
+            print(
+                "oversized", mode, group.get("source_coverage_reasons"), group["source_freshness"]
+            )
+        if mode == "dependents":
+            print(
+                case,
+                "generation",
+                packet["freshness"]["state"],
+                "source",
+                group.get("source_freshness"),
+                "reasons",
+                packet.get("caller_bound_reasons"),
+                "candidate paths",
+                group.get("indexed_call_candidate_path_count"),
+                "additional",
+                group.get("additional_indexed_call_candidate_paths"),
+                "unknown tail",
+                group.get("indexed_call_candidate_tail_unknown"),
+            )
+    if sizes:
+        print("|", case, "|", " | ".join(map(str, sizes)), "|")
+
+
+async def run():
+    for isolated in (False, True):
+        with tempfile.TemporaryDirectory() as folder:
+            root, state = Path(folder) / "repo", Path(folder) / "state"
+            root.mkdir()
+
+            def write(name, source):
+                (root / name).write_bytes(source.encode())
+
+            write(
+                "core.py",
+                "def render(x):return x\ndef x(v): return v\n"
+                "class Engine:\n    def render(self,x): return x\n",
+            )
+            server = build_server(root, state_dir=state)
+            try:
+                if isolated:
+                    write("large.md", "render\n" + "x" * 140000)
+                    await check(root, state, server, "oversized", "render")
+                    continue
+                await check(root, state, server, "empty", "render")
+                await check(root, state, server, "missing", "missing")
+                await check(root, state, server, "unsupported", "x")
+                write(
+                    "a.py",
+                    "from core import render\ndef test(x):\n" + "    render(x),render(x)\n" * 10,
+                )
+                for i in range(5):
+                    write(f"z_{i}.py", "from core import render\ndef apply(x):return render(x)\n")
+                write(
+                    "zz_rebound.py",
+                    "from core import render\nrender=other\ndef check(x):return render(x)\n",
+                )
+                await check(root, state, server, "grouped", "render")
+                for i in range(16):
+                    write(f"a_note{i:02d}.md", "render\n")
+                for name in POLICY:
+                    write(name, f'def apply(engine):return engine.render("{MARKER}")\n')
+                write(
+                    ".hashmarks-context.toml",
+                    "".join(
+                        f'[[rule]]\npattern="{name}"\nvisibility="{vis}"\n'
+                        for name, vis in POLICY.items()
+                    ),
+                )
+                for i in range(10):
+                    write(
+                        f"zz_entry{i}.py", "def public(engine,value):return engine.render(value)\n"
+                    )
+                await check(root, state, server, "filtered", "Engine.render")
+                await check(root, state, server, "clipped", "Engine.render", 3)
+            finally:
+                close_sdk_server(server)
+
+
+if __name__ == "__main__":
+    asyncio.run(run())

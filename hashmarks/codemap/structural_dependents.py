@@ -307,10 +307,6 @@ def _member_call_sites(
     node: LocalityNode, refs: Sequence[Mapping[str, object]]
 ) -> tuple[list[str], set[tuple[object, object]]]:
     """Positive same-spelling index nominations, not qualified receiver bindings."""
-    if node["kind"] != "method" or any(
-        row["path"] != node["path"] for row in node["exact_callers"]
-    ):
-        return [], set()
     dotted = "." + node["name"]
     candidates = [
         row
@@ -320,11 +316,81 @@ def _member_call_sites(
         and row["path"] != node["path"]
         and str(row["target"]).endswith(dotted)
     ]
-    paths = list(dict.fromkeys(str(row["path"]) for row in candidates))[
-        :_CALL_SITE_PATH_LIMIT
-    ]
-    sites = {(row["path"], row["line"]) for row in candidates if row["path"] in paths}
-    return paths, sites
+    paths = list(dict.fromkeys(str(row["path"]) for row in candidates))
+    return paths, {(row["path"], row["line"]) for row in candidates}
+
+
+def _method_nomination(
+    node: LocalityNode,
+    refs: Sequence[Mapping[str, object]],
+    limit: int,
+    *,
+    expand: bool,
+) -> tuple[list[str], set[tuple[object, object]], dict[str, object]]:
+    """Count distinct paths only within the observed reference prefix."""
+    if node["kind"] != "method" or any(
+        row["path"] != node["path"] for row in node["exact_callers"]
+    ):
+        return [], set(), {}
+    paths, sites = _member_call_sites(node, refs[:limit])
+    cap = _CALL_SITE_PATH_LIMIT * (2 if expand else 1)
+    selected = paths[:cap]
+    coverage: dict[str, object] = {}
+    if selected:
+        coverage["indexed_call_candidate_path_count"] = len(selected)
+    if len(paths) > cap:
+        coverage["additional_indexed_call_candidate_paths"] = len(paths) - cap
+        if not expand:
+            coverage["expanded_result_mode"] = "dependents-context"
+    if len(refs) > limit:
+        coverage["indexed_call_candidate_tail_unknown"] = True
+    return selected, {site for site in sites if site[0] in selected}, coverage
+
+
+def _lexical_paths(
+    structure: RepositoryStructure, name: str
+) -> tuple[list[str], bool, bool]:
+    """Return lexical paths, scope clipping and fallback nomination status."""
+    candidates = structure.store.lexical_candidates(
+        [name], limit=_CANDIDATE_LIMIT + 1, source_only=True
+    )
+    paths = list(
+        dict.fromkeys(str(row["path"]) for row in candidates[:_CANDIDATE_LIMIT])
+    )
+    diverse_nomination = len(candidates) > _CANDIDATE_LIMIT and len(paths) < _PATH_LIMIT
+    if diverse_nomination:
+        file_paths = [
+            str(row["path"])
+            for row in structure.store.lexical_file_candidates(
+                [name], limit=_PATH_LIMIT + 1, source_only=True
+            )
+        ]
+        diverse_nomination = file_paths != paths
+        paths = file_paths
+    bounded = len(candidates) > _CANDIDATE_LIMIT or len(paths) > _PATH_LIMIT
+    return paths, bounded, diverse_nomination
+
+
+def _source_coverage_reasons(observed: Mapping[str, object]) -> dict[str, object]:
+    """Explain incomplete reads without forwarding paths or arbitrary diagnostics."""
+    if observed["source_coverage"] == "complete":
+        return {}
+    public = {
+        "source-size-bound",
+        "scope-byte-budget-exhausted",
+        "invalid-utf8",
+        "null-byte-text",
+        "member-not-present",
+        "member-read-unstable-or-unavailable",
+        "repository-evidence-denied",
+    }
+    members = cast("Sequence[Mapping[str, object]]", observed["member_observations"])
+    reasons = {
+        reason if (reason := str(row.get("reason"))) in public else "source-unavailable"
+        for row in members
+        if row["availability"] != "observed"
+    }
+    return {"source_coverage_reasons": sorted(reasons) or ["coverage-unknown"]}
 
 
 def _preferred_candidate_lines(
@@ -357,23 +423,7 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
             if require_call_sites
             else {"scope": "unsupported-name-nomination", "shown": [], "omitted": 0}
         )
-    candidates = structure.store.lexical_candidates(
-        [name], limit=_CANDIDATE_LIMIT + 1, source_only=True
-    )
-    paths = list(
-        dict.fromkeys(str(row["path"]) for row in candidates[:_CANDIDATE_LIMIT])
-    )
-    diverse_nomination = len(candidates) > _CANDIDATE_LIMIT and len(paths) < _PATH_LIMIT
-    if diverse_nomination:
-        file_paths = [
-            str(row["path"])
-            for row in structure.store.lexical_file_candidates(
-                [name], limit=_PATH_LIMIT + 1, source_only=True
-            )
-        ]
-        diverse_nomination = file_paths != paths
-        paths = file_paths
-    bounded = len(candidates) > _CANDIDATE_LIMIT or len(paths) > _PATH_LIMIT
+    paths, bounded, diverse_nomination = _lexical_paths(structure, name)
     if not paths:
         return (
             {}
@@ -385,8 +435,10 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         if node["path"].endswith(".py")
         else []
     )
-    call_paths, sites = (
-        _member_call_sites(node, refs[:ref_limit]) if bounded else ([], set())
+    call_paths, sites, method_coverage = (
+        _method_nomination(node, refs, ref_limit, expand=context_mode == "call-line")
+        if bounded
+        else ([], set(), {})
     )
     if require_call_sites and not sites:
         return {}
@@ -434,13 +486,8 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
             if diverse_nomination
             else {}
         ),
-        **(
-            {
-                "indexed_call_candidate_path_count": len(call_paths),
-            }
-            if call_paths
-            else {}
-        ),
+        **method_coverage,
+        **_source_coverage_reasons(observed),
         "source_observation_identity": observed["observation_identity"],
         "source_coverage": observed["source_coverage"],
         **({"alias_gaps": sorted(alias_gaps)} if alias_gaps else {}),

@@ -23,6 +23,9 @@ result_mode="dependents")`. Both its text and structured content carry the
 same `hashmarks.structural-dependents.v1` object. The legacy default result and
 `view=calls` remain unchanged; `view=calls` forces the legacy default.
 
+See [Reading caller coverage](CALLER_COVERAGE.md) for what to check when
+the preview is empty, the source scan is incomplete or a bound is reached.
+
 The incoming mode is deliberately bounded: the existing caller reference
 limit, at most 256 indexed lexical candidate lines and 12 source-visible
 candidate paths, seven direct Python import spellings, 64 observed literal
@@ -40,9 +43,21 @@ literal occurrences, including identifier, string and other lexical witnesses;
 even a qualified import spelling does not prove binding at each use. A
 callback or dynamic attribute spelling is not promoted to a call. A same-name
 decoy or an overlapping call line can still be a textual mention. For a
-Python method without observed exact other-file callers and a clipped lexical scope, up to four
-source-visible paths with same-spelling indexed call candidates may enter
-the same 12-path literal scope. Indexed candidate lines prioritize positive
+Python method with a clipped lexical search and no observed exact caller
+in another file, the default preview nominates up to four external paths
+with same-spelling indexed calls. If more were seen, the
+`additional_indexed_call_candidate_paths` count covers only distinct paths
+beyond that nomination within the inspected reference prefix.
+`indexed_call_candidate_tail_unknown` flags a clipped prefix.
+
+When `expanded_result_mode` is present, repeat the same target and limits
+with `dependents-context`. It keeps the first four nominations and can
+check four more within the same 12-path source budget. This can leave
+fewer slots for unrelated lexical matches. Compare path and line to avoid
+counting the original candidates twice. Only observed source matches
+provide locations. A name match alone cannot establish receiver identity.
+
+Indexed candidate lines prioritize positive
 name matches within the existing occurrence budget; the source observer
 still counts all matches in admitted members. Up to three observed candidate paths take
 preview priority before independent lexical kinds. If another observed candidate

@@ -1,0 +1,58 @@
+External method candidate continuation (#844)
+1 January 2027, parent 1afcecf62ea11e561963e93c83856a0001f023bd.
+Candidate is the implementation in the change containing this probe.
+Python 3.12.16 on two shared CPU cores. Synthetic source, no model runs.
+
+When the lexical scope is crowded, the initial dependents view keeps four
+distinct candidate paths. It names dependents-context only when the observed
+prefix has additional paths. That explicit request can check eight paths,
+inside the existing 12-path, 64-occurrence and byte budgets. Compare path
+and line across views. Each answered location is a positive source match.
+None of the planted receivers was promoted to an exact binding.
+
+External files        1    4    5    8   16   64   256
+Parent, either mode   1    4    4    4    4    4     4
+Candidate, initial    1    4    4    4    4    4     4
+Candidate, context    1    4    5    8    8    8     8
+Further in prefix     0    0    0    0    8   56   248   (after context)
+
+In each case the probe checked the CLI, library and both SDK channels,
+retaining all originally nominated locations exactly once in the expanded
+answer. A seeded shuffle varied file creation order. The first and warm
+library locations agreed. A separate regression uses repeated same-line
+invocations, reverse creation order, removal, hidden files and a clipped
+reference prefix. No count can exclude other paths outside that prefix.
+The parent did not expose a further-path count or unknown-tail indicator.
+Parent zeros in those two derived columns mean the fields were absent.
+
+Tradeoffs
+
+The 1- and 4-file responses kept the same sizes. The initial 5-file
+answer grew from 2,580 to 2,668 bytes, and context from 3,511 to 3,598.
+At 256 files the initial answer grew by 90 bytes and context by 394.
+One explicit context request suffices for the fifth candidate, or one
+follow-up after the initial answer. This is a bounded expansion. More
+than eight candidates still require additional investigation. It can
+displace unrelated lexical paths. With 100 early mentions in each of
+eight candidate files, the expanded view returned all eight line-101
+locations but left 748 occurrences unexamined versus 348 on the parent.
+
+The raw records preserve sizes [compact library JSON, stripped CLI stdout,
+SDK text] in UTF-8 bytes and times [cold index sync, first call of this
+mode, repeated call] in milliseconds. One index sync per fixture is shared
+by both modes. Initial precedes context. One sample per fixture on a busy
+machine includes a 729.68 ms repeat. No latency or total-cost win is inferred.
+
+Reproduce with test and MCP dependencies in the active environment. Keep
+the probe outside the selected checkout or use an absolute path to it.
+
+    probe="$PWD/docs/qualification/evidence/method-candidate-continuation-20270101/probe.py.txt"
+    export HASHMARKS_NO_UPDATE_CHECK=1
+    PYTHONPATH="$parent" taskset -c 0,1 python "$probe" --parent
+    PYTHONPATH="$PWD" taskset -c 0,1 python "$probe"
+    python -m pytest -q tests/test_structural_method_candidates.py tests/test_structural_dependents.py
+
+Here parent is the absolute checkout path for the commit above. The probe
+uses existing CLI and server entrypoints in process. Timing excludes host
+startup. Fixtures, source work, correctness failures and byte costs are
+distinct from voluntary agent use in #851.

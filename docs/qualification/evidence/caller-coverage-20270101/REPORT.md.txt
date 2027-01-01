@@ -1,0 +1,63 @@
+# Caller coverage controls for #847
+
+1 January 2027, Python 3.12.16 on two shared CPU cores. The checkout included
+the method continuation from #844 and the coverage reason change. Base
+`1afcecf62ea11e561963e93c83856a0001f023bd`, tested
+`structural_dependents.py` Git blob `680e54ef9786153c0c072cdca114df6a0bbd7702`.
+The probe uses only temporary synthetic repositories.
+
+From this checkout with the MCP extra installed, run the companion file
+with its actual path in place of `probe.py.txt`.
+
+```bash
+PYTHONPATH=. HASHMARKS_NO_UPDATE_CHECK=1 python probe.py.txt
+```
+
+All 30 successful requests matched across CodeMap, parsed CLI stdout,
+SDK text parsed as JSON and SDK structured content. The table gives UTF-8
+bytes of compact library JSON and SDK text. CLI stdout included one extra
+newline. These measurements exclude protocol framing and host rendering.
+
+| Fixture | dependents | dependents-context | member | member-brief | default |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| empty | 1866 | 2105 | 3207 | 3086 | 4510 |
+| unsupported | 1262 | 1270 | 2245 | 2129 | 4480 |
+| grouped | 2740 | 4071 | 2699 | 2578 | 5323 |
+| filtered | 2902 | 4066 | 3266 | 3138 | 4900 |
+| clipped | 2098 | 2745 | 3244 | 3116 | 4597 |
+| oversized | 1811 | 2050 | 3152 | 3031 | 4510 |
+
+All modes used depth zero and a reference limit of 256 except the clipped
+case at 3. Member modes cap references at 32 and calls at 16. The four
+compact modes kept `negative_evidence_admissible=false`. The default view
+expands caller rows but does not expand the per-caller line list.
+
+- **Empty and unsupported.** Neither showed an exact caller. The empty
+  case still found declaration text. The one-character name reported
+  `unsupported-name-nomination`. A synchronized index could be current
+  while source freshness remained unknown.
+- **Grouped.** Twenty calls on ten lines in one function produced one
+  exact row, eight displayed lines and two omitted lines. Five other
+  functions brought the total to six rows. Four were shown and two were
+  omitted from other files. The dependents modes also showed one
+  unresolved rebinding. It fell outside the member search.
+- **Filtered and clipped.** These extend the grouped fixture. Of ten
+  source-visible method paths, the two dependents modes nominated four
+  and eight, reporting six and two further paths respectively. Both used
+  12 selected paths. The member views flagged an unknown tail at their
+  smaller limit. At three references all four compact views did so.
+  No restricted file name or marker appeared in the checked output.
+- **Oversized.** A separate 140,007-byte Markdown member exceeded the
+  128 KiB per-member limit. All four compact views reported
+  `source_coverage_reasons=["source-size-bound"]` with unknown coverage
+  and stale source freshness. The index was current. Zero unexamined
+  observed occurrences did not establish zero missed matches. The
+  reason field costs 48 bytes here and was absent in the other controls.
+- **Missing target.** Five additional requests failed before producing
+  caller packets. CodeMap raised `KeyError`, CLI main raised `SystemExit`
+  and MCP returned a generic `UnexpectedToolError`. No source coverage
+  reason can be inferred from that error. These failures have no row
+  in the size table.
+
+These controls measure returned evidence. They do not measure live host
+behavior, agent decisions, latency or completeness across a repository.
