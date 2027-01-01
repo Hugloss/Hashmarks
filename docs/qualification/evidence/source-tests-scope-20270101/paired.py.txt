@@ -1,0 +1,64 @@
+"""Interleave synchronized library requests on two trees. Only one worker runs per request."""
+import json
+import os
+import runpy
+import subprocess
+import sys
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+here = Path(__file__).resolve().parent
+cases = ("no-exact", "mixed", "small", "option")
+
+
+def worker():
+    probe = runpy.run_path(str(here/"probe.py.txt"))
+    for case in cases:
+        with TemporaryDirectory() as folder:
+            root = Path(folder)/"repo"
+            target = probe["fixture"](root, case)
+            with probe["CodeMap"](root, state_dir=Path(folder)/"state") as cm:
+                for i in range(21):
+                    assert input() == case
+                    wall = time.perf_counter_ns()
+                    cpu = time.process_time_ns()
+                    packet = cm.structure.locality(target, result_mode="source-tests")
+                    cpu = time.process_time_ns() - cpu
+                    wall = time.perf_counter_ns() - wall
+                    visible = probe["digest"]({k:v for k,v in packet.items() if k != "source_evidence_identity"})
+                    print(json.dumps([wall,cpu,visible]), flush=True)
+
+
+def exercise():
+    expected = {r["case"]:r["visible"] for r in map(json.loads,(here/"baseline.jsonl").read_text().splitlines())}
+    processes = []
+    try:
+        for directory in sys.argv[1:]:
+            processes.append(subprocess.Popen(
+                [sys.executable, __file__], env={**os.environ,"PYTHONPATH":str(Path(directory).resolve())},
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+        for case in cases:
+            for i in range(21):
+                row = {"case":case,"round":i}
+                for j in ((1,0) if i%2 else (0,1)):
+                    child = processes[j]
+                    print(case, file=child.stdin, flush=True)
+                    wall, cpu, visible = json.loads(child.stdout.readline())
+                    assert visible == expected[case]
+                    row[("baseline","candidate")[j]] = [wall,cpu]
+                print(json.dumps(row, separators=(",",":")), flush=True)
+        for child in processes:
+            assert child.wait() == 0
+    finally:
+        for child in processes:
+            if child.poll() is None:
+                child.terminate()
+                child.wait()
+
+
+if len(sys.argv) == 1:
+    worker()
+else:
+    assert len(sys.argv) == 3
+    exercise()

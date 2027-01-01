@@ -150,10 +150,13 @@ lexical name references. For a Python method with only same-file exact callers, 
 clipped lexical search can retain external candidate locations without
 extra source excerpts. This also applies when the indexed reference
 lookup fits within its own limit.
-The source-tests view skips this additional candidate observation; its
-source evidence identity can therefore differ from member-brief, while
-the target source revision and source/test facts remain unchanged. Definition
-option spellings may expose positive test-path mentions when exact test callers are not observed. One already
+The `source-tests` view skips possible-reference scans both when there
+are no exact callers and when only local exact callers appear. It still
+collects test definitions, import paths and option witnesses. Its source
+evidence identity can differ from `member-brief` when their observations
+differ, even with the same target revision and visible source and tests.
+Definition option spellings may expose positive test-path mentions when
+exact test callers are not observed. One already
 displayed exact caller or option-spelling witness can include its admitted
 containing declaration in a test path (384 estimated source tokens, 3 KiB returned
 content, 256 KiB member bound). A complete body shows actual assertions,

@@ -1,0 +1,57 @@
+"""Validate all pairs, including the control modes and unchanged visible evidence."""
+import json
+from pathlib import Path
+from statistics import median
+
+d = Path(__file__).resolve().parent
+arms = ("baseline", "candidate")
+cases = ("no-exact", "mixed", "small", "option")
+interfaces = ("library", "cli", "sdk")
+
+
+def read(arm):
+    rows = [json.loads(line) for line in (d/(arm+".jsonl")).read_text().splitlines()]
+    pairs = {(r["case"], r["interface"], r["round"]): r for r in rows}
+    assert len(rows) == len(pairs) == 72
+    return pairs
+
+
+baseline, candidate = map(read, arms)
+for case in cases:
+    for interface in interfaces:
+        cold, warm = [[], []], [[], []]
+        for i in range(6):
+            key = (case, interface, i)
+            a, b = baseline[key], candidate[key]
+            changed = case in ("no-exact", "option")
+            assert a["visible"] == b["visible"]
+            assert (a["focus"]["digest"] != b["focus"]["digest"]) == changed
+            assert a["focus"]["bytes"] == b["focus"]["bytes"]
+            assert [r["digest"] for r in a["controls"]] == [r["digest"] for r in b["controls"]]
+            assert a["controls"][1]["same_receipt"] == (case != "mixed")
+            assert b["controls"][1]["same_receipt"] == (case == "small")
+            for j, r in enumerate((a,b)):
+                f = r["focus"]
+                assert len(f["reads"]) == {"no-exact":(13,1),"mixed":(1,1),"small":(1,1),"option":(3,2)}[case][j]
+                assert len(f["scans"]) == {"no-exact":(1,0),"mixed":(0,0),"small":(0,0),"option":(2,1)}[case][j]
+                if case == "option":
+                    assert ["--target"] in f["scans"]
+                if case in ("no-exact", "mixed"):
+                    assert all(len(control["locations"]) == 4 for control in r["controls"])
+                assert len(r["warm_ns"]) == 3
+                if 1 <= i <= 4:
+                    cold[j].append(r["cold_ns"])
+                    warm[j].extend(r["warm_ns"])
+        print(case, interface, "cold/warm ms", *(round(median(v)/1e6, 3) for v in cold + warm),
+              "output", a["focus"]["bytes"], "source", *(sum(n for _, n in r["focus"]["reads"]) for r in (a,b)))
+
+paired = [json.loads(line) for line in (d/"paired.jsonl").read_text().splitlines()]
+assert len(paired) == 84
+for case in cases:
+    all_rows = [r for r in paired if r["case"] == case]
+    assert [r["round"] for r in all_rows] == list(range(21))
+    rows = all_rows[1:]
+    for index,label in enumerate(("wall", "cpu")):
+        values = [median(r[arm][index] for r in rows)/1e6 for arm in arms]
+        wins = sum(r["candidate"][index] < r["baseline"][index] for r in rows)
+        print(case,label,"warm ms",*(round(x,3) for x in values),"candidate lower",wins,"of",len(rows))

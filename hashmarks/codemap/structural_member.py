@@ -356,7 +356,6 @@ def _member_possible_references(
     node: LocalityNode,
     ref_bound: int,
     *,
-    include_mixed_candidates: bool,
     reexports: Sequence[tuple[str, str]],
 ) -> dict[str, object] | None:
     if not node["exact_callers"]:
@@ -369,8 +368,7 @@ def _member_possible_references(
             reexports=reexports,
         )
     if (
-        include_mixed_candidates
-        and node["kind"] == "method"
+        node["kind"] == "method"
         and node["path"].endswith(".py")
         and all(row["path"] == node["path"] for row in node["exact_callers"])
     ):
@@ -391,7 +389,7 @@ def structural_member(  # noqa: PLR0913 - native locality bounds and explicit di
     ref_limit: int,
     candidate_limit: int,
     sync: SyncResult | None,
-    include_mixed_candidates: bool = False,
+    include_possible_references: bool,
 ) -> dict[str, object]:
     """Capture one exact declaration without recursive callee traversal."""
     structure.reads.ready()
@@ -403,19 +401,21 @@ def structural_member(  # noqa: PLR0913 - native locality bounds and explicit di
         target_row,
         navigation_depth=0,
         ref_limit=ref_bound,
-        reuse=LocalityReadReuse(reexports=reexports),
+        reuse=LocalityReadReuse(
+            reexports=reexports if include_possible_references else None
+        ),
     )
     definition = _member_definition(structure, node)
     direct = observe_direct_calls(
         structure, target_row, limit=call_bound, candidate_limit=candidate_limit
     )
     tests = _member_tests(structure, node, definition)
-    mentions = _member_possible_references(
-        structure,
-        node,
-        ref_bound,
-        include_mixed_candidates=include_mixed_candidates,
-        reexports=reexports,
+    # Bind the receipt to the evidence actually gathered. Source-tests
+    # retains option and test witnesses above but never displays mentions.
+    mentions = (
+        _member_possible_references(structure, node, ref_bound, reexports=reexports)
+        if include_possible_references
+        else None
     )
     exact_callers = caller_preview(
         node["exact_callers"], node["path"], limit=_MEMBER_RELATION_DISPLAY

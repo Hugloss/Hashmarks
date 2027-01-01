@@ -1,0 +1,20 @@
+no-exact library cold/warm ms 33.762 56.548 17.109 24.703 output 1357 source 377 48
+no-exact cli cold/warm ms 116.992 131.394 51.881 50.537 output 1358 source 377 48
+no-exact sdk cold/warm ms 50.386 52.657 18.697 15.457 output 1357 source 377 48
+mixed library cold/warm ms 29.188 37.988 16.381 14.21 output 1357 source 93 93
+mixed cli cold/warm ms 69.138 62.937 46.173 53.045 output 1358 source 93 93
+mixed sdk cold/warm ms 68.022 59.772 17.631 15.724 output 1357 source 93 93
+small library cold/warm ms 21.233 46.845 11.902 14.318 output 1357 source 93 93
+small cli cold/warm ms 59.994 55.915 50.795 66.984 output 1358 source 93 93
+small sdk cold/warm ms 16.157 27.607 12.432 13.08 output 1357 source 93 93
+option library cold/warm ms 20.257 33.87 16.77 20.509 output 2173 source 124 79
+option cli cold/warm ms 57.994 73.291 47.074 54.829 output 2174 source 124 79
+option sdk cold/warm ms 25.358 26.979 14.779 20.126 output 2173 source 124 79
+no-exact wall warm ms 45.801 27.707 candidate lower 16 of 20
+no-exact cpu warm ms 22.217 16.455 candidate lower 14 of 20
+mixed wall warm ms 16.608 16.782 candidate lower 10 of 20
+mixed cpu warm ms 12.095 11.937 candidate lower 10 of 20
+small wall warm ms 10.183 11.934 candidate lower 6 of 20
+small cpu warm ms 6.823 7.592 candidate lower 6 of 20
+option wall warm ms 18.011 15.454 candidate lower 17 of 20
+option cpu warm ms 13.6 9.191 candidate lower 17 of 20

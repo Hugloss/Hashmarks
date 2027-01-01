@@ -200,14 +200,17 @@ def test_member_large_source_is_not_partially_rendered(tmp_path: Path) -> None:
     assert "content" not in definition
 
 
-def test_member_outline_policy_never_discloses_source(tmp_path: Path) -> None:
+@pytest.mark.parametrize("mode", ["member", "source-tests"])
+def test_member_outline_policy_never_discloses_source(
+    tmp_path: Path, mode: str
+) -> None:
     root = tmp_path / "repo"
     _fixture(root)
     (root / ".hashmarks-context.toml").write_text(
         '[[rule]]\npattern = "src/core.py"\nvisibility = "outline"\n'
     )
     with CodeMap(root, state_dir=tmp_path / "state") as code:
-        packet = code.structure.locality(_TARGET, result_mode="member")
+        packet = code.structure.locality(_TARGET, result_mode=mode)
     definition = assert_object(packet["definition"])
     assert definition["state"] == "unavailable"
     assert definition["reason"] == "source-visibility"
@@ -305,6 +308,20 @@ def test_member_definition_option_test_mentions_remain_advisory(tmp_path: Path) 
             if call.args == ("tests/test_cli.py",) and call.kwargs.get("include_bytes")
         ]
         assert len(test_reads) == 1
+        with patch.object(
+            code.source, "scoped_literals", wraps=code.source.scoped_literals
+        ) as scans:
+            focused = code.structure.locality(_TARGET, result_mode="source-tests")
+        assert scans.call_count == 1
+        assert "--target" in scans.call_args.args[1]
+    related = assert_object(focused["related_tests"])
+    options = assert_object(related["definition_option_test_mentions"])
+    (option,) = assert_records(options["shown_test_mentions"])
+    assert (option["literal"], option["path"]) == ("--target", "tests/test_cli.py")
+    definition = assert_object(related["test_definition"])
+    assert definition["basis"] == "definition-option-spelling"
+    assert "assert argv" in str(definition["content"])
+    assert focused["source_evidence_identity"] != member["evidence_identity"]
     tests = assert_object(member["related_tests"])
     assert assert_object(tests["exact_test_callers"])["shown"] == []
     group = assert_object(tests["definition_option_test_mentions"])
@@ -343,8 +360,10 @@ def test_member_reuses_one_admitted_root_capture(tmp_path: Path) -> None:
         _assert_member(member)
 
 
+@pytest.mark.parametrize("mode", ["member", "source-tests"])
 def test_member_reuse_rejects_drift_between_capture_and_definition(
     tmp_path: Path,
+    mode: str,
 ) -> None:
     import os
 
@@ -355,7 +374,7 @@ def test_member_reuse_rejects_drift_between_capture_and_definition(
     path = root / "src/core.py"
     with CodeMap(root, state_dir=tmp_path / "state") as code:
         original = code.source.read
-        first = code.structure.locality(_TARGET, result_mode="member")
+        first = code.structure.locality(_TARGET, result_mode=mode)
         before = path.stat()
 
         def change_before_read(
@@ -370,8 +389,8 @@ def test_member_reuse_rejects_drift_between_capture_and_definition(
 
         with patch.object(code.source, "read", side_effect=change_before_read):
             with pytest.raises(DecisionRefreshRequired):
-                code.structure.locality(_TARGET, result_mode="member")
-        current = code.structure.locality(_TARGET, result_mode="member")
+                code.structure.locality(_TARGET, result_mode=mode)
+        current = code.structure.locality(_TARGET, result_mode=mode)
         assert current["target_source_identity"] != first["target_source_identity"]
         assert "return clean('new')" in str(
             assert_object(current["definition"])["content"]
@@ -418,8 +437,10 @@ def test_member_large_test_definition_omits_body_without_hiding_locator(
     assert "assert total(" in str(anchor["text"])
 
 
+@pytest.mark.parametrize("mode", ["member", "source-tests"])
 def test_member_reused_test_body_rejects_restored_mtime_mutation(
     tmp_path: Path,
+    mode: str,
 ) -> None:
     import os
 
@@ -434,7 +455,7 @@ def test_member_reused_test_body_rejects_restored_mtime_mutation(
     path = root / "tests/test_cli.py"
     path.write_text('def test_command():\n    argv = ["--target"]\n    assert argv\n')
     with CodeMap(root, state_dir=tmp_path / "state") as code:
-        before = code.structure.locality(_TARGET, result_mode="member")
+        before = code.structure.locality(_TARGET, result_mode=mode)
         original = code.source.read
         stat = path.stat()
 
@@ -449,8 +470,8 @@ def test_member_reused_test_body_rejects_restored_mtime_mutation(
 
         with patch.object(code.source, "read", side_effect=change_test):
             with pytest.raises(DecisionRefreshRequired):
-                code.structure.locality(_TARGET, result_mode="member")
-        after = code.structure.locality(_TARGET, result_mode="member")
+                code.structure.locality(_TARGET, result_mode=mode)
+        after = code.structure.locality(_TARGET, result_mode=mode)
     prior = assert_object(assert_object(before["related_tests"])["test_definition"])
     current = assert_object(assert_object(after["related_tests"])["test_definition"])
     assert prior["member_revision"] != current["member_revision"]
@@ -650,10 +671,12 @@ def test_member_decorator_source_bound_is_explicit(tmp_path: Path) -> None:
     assert context["negative_evidence_admissible"] is False
 
 
-def _external_method_locations(packet: dict[str, object]) -> set[tuple[object, object]]:
+def _external_method_locations(
+    packet: dict[str, object], limit: int = 2
+) -> set[tuple[object, object]]:
     group = assert_object(packet["possible_references"])
     shown = assert_records(group["shown"])
-    assert len(shown) <= 2
+    assert len(shown) <= limit
     return {
         (row["path"], row["line"])
         for row in shown
@@ -664,10 +687,7 @@ def _external_method_locations(packet: dict[str, object]) -> set[tuple[object, o
     }
 
 
-@pytest.mark.parametrize("mode", ["member", "member-brief"])
-def test_complete_reference_lookup_keeps_mixed_external_method_locations(
-    tmp_path: Path, mode: str
-) -> None:
+def _dense_method_fixture(tmp_path: Path) -> tuple[Path, str, str, set[str]]:
     core = tmp_path / "core.py"
     definition = "class Engine:\n    def render(self, x): return x\n"
     wrapper = "    def show(self, x): return self.render(x)\n"
@@ -681,6 +701,48 @@ def test_complete_reference_lookup_keeps_mixed_external_method_locations(
         (tmp_path / path).write_text(
             "def public(engine, value): return engine.render(value)\n"
         )
+    return core, definition, wrapper, paths
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_source_tests_avoids_unrelated_method_mentions(
+    tmp_path: Path, mixed: bool
+) -> None:
+    core, definition, wrapper, paths = _dense_method_fixture(tmp_path)
+    core.write_text(definition + (wrapper if mixed else ""))
+    target = "core.py::Engine.render"
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with (
+            patch.object(
+                cm.source, "scoped_literals", wraps=cm.source.scoped_literals
+            ) as scans,
+            patch.object(cm.source, "member", wraps=cm.source.member) as reads,
+        ):
+            focus = cm.structure.locality(target, result_mode="source-tests")
+        scans.assert_not_called()
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["core.py"]
+        brief = cm.structure.locality(target, result_mode="member-brief")
+        dependents = cm.structure.locality(target, result_mode="dependents")
+    assert _external_method_locations(brief) == {(p, 1) for p in paths}
+    assert _external_method_locations(dependents, limit=4) == {(p, 1) for p in paths}
+    assert "possible_references" not in focus
+    assert focus["source_evidence_identity"] != brief["source_evidence_identity"]
+    assert focus["target_source_identity"] == brief["target_source_identity"]
+    assert (
+        assert_object(focus["definition"])["member_revision"]
+        == assert_object(brief["definition"])["member_revision"]
+    )
+    assert focus["negative_evidence_admissible"] is False
+
+
+@pytest.mark.parametrize("mode", ["member", "member-brief"])
+def test_complete_reference_lookup_keeps_mixed_external_method_locations(
+    tmp_path: Path, mode: str
+) -> None:
+    core, definition, wrapper, paths = _dense_method_fixture(tmp_path)
     with CodeMap(tmp_path) as cm:
         target = "core.py::Engine.render"
         for extra in ("", wrapper, ""):

@@ -1,0 +1,82 @@
+# Focused source and test observations (#859, #702)
+
+1 January 2027, Python 3.12.16 on two CPU cores. The baseline is the
+#879 tree b52dae2d155531df961041aa80c61548cb7b75f2. Only synthetic
+repositories were measured. No agent evaluation was used.
+
+The focused view previously collected possible references when no exact
+caller was found, then discarded them. It now skips that work before
+creating its evidence identity. Test selection, exact test callers and
+definition option witnesses still use their original owners.
+
+## Measured work
+
+The four-path fixture from #843 includes 16 notes and a dynamic use.
+The mixed case adds Engine.show, the small control has just that local
+wrapper and the option case has a --target test witness. Each interface
+agreed on all 72 paired case/interface/round checks across both revisions.
+
+| Fixture | Literal scans | Member byte requests | Bytes returned by member | Focus JSON bytes |
+| --- | ---: | ---: | ---: | ---: |
+| No exact caller | 1 → 0 | 13 → 1 | 377 → 48 | 1,357 |
+| Mixed | 0 → 0 | 1 → 1 | 93 → 93 | 1,357 |
+| Small | 0 → 0 | 1 → 1 | 93 → 93 | 1,357 |
+| Option | 2 → 1 | 3 → 2 | 124 → 79 | 2,173 |
+
+These are requests for bytes through RepositorySource.member. They
+exclude index work, metadata and OS reads. CLI stdout adds a newline
+to the library and SDK JSON sizes. SDK text matched structured content.
+
+All focused fields except source_evidence_identity stayed equal. That
+identity changed for no-exact and option and was unchanged for mixed
+and small. Small shared a receipt with member-brief in both revisions.
+The three caller views retained their full packet digests, including all
+four external method locations in both dense cases. Option kept its test
+definition. Restored-mtime edits to source and test bodies were rejected
+during capture and picked up on refresh. Outline content remained withheld.
+The new no-exact scan assertion failed on the parent. Mixed already passed.
+
+## Timing limits and negative results
+
+The first 12 rows of summary.txt give median wall time in ms, in order
+of baseline cold, candidate cold, baseline warm, candidate warm. Cold
+means a first request with empty state. Warm uses three subsequent
+requests. The four measured rounds alternate arm order. Each uses fresh
+temporary workspaces per interface. This is in-process CodeMap, CLI main
+and native SDK call_tool, excluding interpreter and server startup. A
+separate instrumented request records work. Rounds zero and five are
+preserved setup and witness-validation runs outside the timing series.
+
+The no-exact cold medians increased on every interface. The warm library
+median also increased from 17.109 to 24.703 ms. Warm CLI fell from 51.881
+to 50.537 ms and SDK from 18.697 to 15.457 ms. Even the unchanged small
+control slowed on all three warm comparisons.
+
+Because these measurements were noisy, a separate check alternated two
+library processes one request at a time. Each process used the same
+two-core allocation. After a recorded first request, 20 pairs per case
+measured wall and process CPU nanoseconds. Median no-exact CPU fell from
+22.217 to 16.455 ms, with 14 of 20 pairs lower. Small increased from
+6.823 to 7.592 ms with just 6 of 20 lower. The measured result is fewer
+discarded reads. A general latency improvement remains unproven.
+
+## Reproduce
+
+From the checkout with locked test and MCP extras, use the baseline and
+candidate import roots. BASE can be a clean archive of the hashmarks
+package at the named Git tree, with the same interpreter for both arms.
+
+    d=docs/qualification/evidence/source-tests-scope-20270101
+    export HASHMARKS_NO_UPDATE_CHECK=1
+    python "$d/verify.py.txt" | diff -u "$d/summary.txt" -
+    python -m pytest -q tests/test_structural_member.py tests/test_structural_source_tests.py
+    PYTHONPATH="$BASE" python "$d/probe.py.txt" 1
+    PYTHONPATH="$PWD" python "$d/probe.py.txt" 1
+    python "$d/paired.py.txt" "$BASE" "$PWD"
+
+For a new series run probe for both trees in rounds 0 through 5. Use
+baseline first in 0, 1 and 3, candidate first in 2, 4 and 5. Retain the
+per-arm JSON lines in round order. Recheck using verify in a copy of
+this directory. Machine-specific times will differ. The packet digests
+use sorted compact JSON. The visible digest excludes only the source
+evidence receipt. Paired values are [wall_ns, cpu_ns].
