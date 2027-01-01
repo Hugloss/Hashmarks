@@ -125,8 +125,11 @@ explicit CLI option spellings in the admitted definition can nominate
 positive test-path mentions. One selected witness can include its complete
 bounded containing declaration in a test path, including actual assertion text, so
 the agent may not need another source request. If the declaration is
-oversized or unavailable the omission is explicit. Neither is runtime
-binding or test sufficiency. No new ownership, execution or absence authority.
+oversized or unavailable the omission is explicit. Direct Python
+decorator expressions outside the indexed body, including pytest
+parameterization, can also be shown from the same admitted bytes.
+Their runtime binding and execution remain unestablished. Neither is
+runtime binding or test sufficiency. No new ownership, execution or absence authority.
 
 This is a non-portable direct member observation, not the native full
 task-evidence v5 baseline. For task ownership, portable comparison

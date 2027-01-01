@@ -65,7 +65,15 @@ containing declaration in a test path (384 estimated source tokens, 3 KiB return
 content, 256 KiB member bound). A complete body shows actual assertions,
 not executed coverage; oversized or unavailable declarations retain their
 locator and an explicit omission. Option source bytes are reused only
-inside the current decision and requalified before reuse. These do not
+inside the current decision and requalified before reuse. Direct Python
+decorator expressions outside an indexed body are separately qualified
+by exact declaration coordinates and the same admitted source bytes.
+This can expose pytest parameter lists and decorated function/class
+syntax; it never infers runtime binding. At most four expressions,
+768 UTF-8 bytes per expression and 1,536 source bytes per group, from
+members up to 256 KiB. Oversized expressions and omitted decorator rows
+are explicit. An absent optional group does not prove decorator absence.
+The body itself remains the indexed declaration span. These do not
 establish runtime binding or test sufficiency. It does not replace full
 locality or a portable task-evidence v5 packet. Source and display bounds are
 explicit in `hashmarks.structural-member.v1`.

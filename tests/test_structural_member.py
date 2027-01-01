@@ -547,3 +547,85 @@ def test_member_brief_native_cli_and_mcp_share_projection(
         asyncio.run(run())
     finally:
         close_sdk_server(server)
+
+
+def test_member_body_and_test_decorator_syntax_share_admitted_bytes(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repo"
+    _fixture(root)
+    test_path = root / "tests/test_core.py"
+    test_path.write_bytes(
+        b"import pytest\r\nfrom src.core import calculate as total\r\n"
+        b'@pytest.mark.parametrize("value", ["a", " b "])\r\n'
+        b"def test_total(value):\r\n    assert total(value) == value.strip()\r\n"
+    )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        code.index.sync()
+        original = code.source.member
+        with patch.object(code.source, "member", wraps=original) as reads:
+            member = code.structure.locality(_TARGET, result_mode="member-brief")
+        test_reads = [
+            call
+            for call in reads.call_args_list
+            if call.args == ("tests/test_core.py",) and call.kwargs.get("include_bytes")
+        ]
+        assert len(test_reads) == 1
+    test = assert_object(assert_object(member["related_tests"])["test_definition"])
+    assert test["content_complete"] is True
+    assert test["content_scope"] == "indexed-declaration-span"
+    assert "@pytest" not in str(test["content"])
+    context = assert_object(test["decorator_context"])
+    assert context["runtime_binding"] == "unestablished"
+    assert context["negative_evidence_admissible"] is False
+    rows = assert_records(context["shown"])
+    assert (
+        rows[0]["expression_source"] == 'pytest.mark.parametrize("value", ["a", " b "])'
+    )
+    assert rows[0]["start_line"] == rows[0]["end_line"] == 3
+    assert rows[0]["start_utf8_byte_column"] == 1
+
+
+def test_member_decorated_definition_keeps_exact_source_and_runtime_unknown(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repo"
+    _fixture(root)
+    (root / "src/core.py").write_text(
+        "def decorate(label):\n"
+        "    return lambda fn: fn\n\n"
+        '@decorate("åäö")\n'
+        "def calculate(value):\n    return value.strip()\n"
+    )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        member = code.structure.locality(_TARGET, result_mode="member")
+        brief = code.structure.locality(_TARGET, result_mode="member-brief")
+    definition = assert_object(member["definition"])
+    context = assert_object(definition["decorator_context"])
+    assert assert_object(brief["definition"])["decorator_context"] == context
+    assert definition["content"] == "def calculate(value):\n    return value.strip()"
+    row = assert_records(context["shown"])[0]
+    assert row["expression_source"] == 'decorate("åäö")'
+    assert row["end_utf8_byte_column"] == len('@decorate("åäö")'.encode("utf-8"))
+    assert context["runtime_binding"] == "unestablished"
+    assert member["execution_authority"] is False
+
+
+def test_member_decorator_source_bound_is_explicit(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    _fixture(root)
+    (root / "src/core.py").write_text(
+        "def decorate(label):\n    return lambda fn: fn\n"
+        + '@decorate("'
+        + "x" * 1000
+        + '")\n'
+        + "def calculate(value):\n    return value.strip()\n"
+    )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        brief = code.structure.locality(_TARGET, result_mode="member-brief")
+    context = assert_object(assert_object(brief["definition"])["decorator_context"])
+    row = assert_records(context["shown"])[0]
+    assert row["expression_omitted"] == "source-byte-bound"
+    assert "expression_source" not in row
+    assert context["observed_decorator_count"] == 1
+    assert context["negative_evidence_admissible"] is False

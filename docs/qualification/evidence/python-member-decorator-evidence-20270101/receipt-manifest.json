@@ -1,0 +1,66 @@
+{
+  "hm-p11-cli.json": {
+    "bytes": 59145,
+    "sha256": "0cef3a157541ebbc511161c33d6caa654b97b68f6abb1f29d9e49590f26d60e5",
+    "original_sha256": "0cef3a157541ebbc511161c33d6caa654b97b68f6abb1f29d9e49590f26d60e5",
+    "parts": [
+      "hm-p11-cli.00.zlib.b64"
+    ]
+  },
+  "hm-p11-mcp.json": {
+    "bytes": 108359,
+    "sha256": "c922eda1a47a693226e25416c77e5b2ca42179bdf492053ea1e96af284d76cbf",
+    "original_sha256": "c922eda1a47a693226e25416c77e5b2ca42179bdf492053ea1e96af284d76cbf",
+    "parts": [
+      "hm-p11-mcp.00.zlib.b64"
+    ]
+  },
+  "hm-p11-read-old.json": {
+    "bytes": 51172,
+    "sha256": "b0e32e5eb36fb4728f420bb28f2a4f864057f744b12c3ae95ca46c43fd20ff0b",
+    "original_sha256": "b0e32e5eb36fb4728f420bb28f2a4f864057f744b12c3ae95ca46c43fd20ff0b",
+    "parts": [
+      "hm-p11-read-old.00.zlib.b64"
+    ]
+  },
+  "hm-p11-read-new.json": {
+    "bytes": 53648,
+    "sha256": "340400bb4b10f75c8a6421f52ff3e99592c3638411c62a2c9b01eae015d45b8d",
+    "original_sha256": "340400bb4b10f75c8a6421f52ff3e99592c3638411c62a2c9b01eae015d45b8d",
+    "parts": [
+      "hm-p11-read-new.00.zlib.b64"
+    ]
+  },
+  "hm-p11-agent-high-after.jsonl": {
+    "bytes": 8558,
+    "sha256": "d9b1331f08aaa22a01253b5927f43fe9467a5eb6f150fc29f6e06cb7273ac76f",
+    "original_sha256": "d9b1331f08aaa22a01253b5927f43fe9467a5eb6f150fc29f6e06cb7273ac76f",
+    "parts": [
+      "hm-p11-agent-high-after.00.zlib.b64"
+    ]
+  },
+  "hm-p11-agent-high-before.jsonl": {
+    "bytes": 17934,
+    "sha256": "8f6ad731115fe353ba25507b6fc72997778a679abbc9f53333ca0d2b1197967a",
+    "original_sha256": "8f6ad731115fe353ba25507b6fc72997778a679abbc9f53333ca0d2b1197967a",
+    "parts": [
+      "hm-p11-agent-high-before.00.zlib.b64"
+    ]
+  },
+  "hm-p11-agent-low-after.jsonl": {
+    "bytes": 22354,
+    "sha256": "26966df57a2befdd474642e5b357122bf209cdf84c140ed468f63dbde1bf91b6",
+    "original_sha256": "26966df57a2befdd474642e5b357122bf209cdf84c140ed468f63dbde1bf91b6",
+    "parts": [
+      "hm-p11-agent-low-after.00.zlib.b64"
+    ]
+  },
+  "hm-p11-agent-low-before.jsonl": {
+    "bytes": 21379,
+    "sha256": "fa7b55b13f2617c81dab762529f59eae9c88f30c8ca89c000bdac47dfeae8f97",
+    "original_sha256": "fa7b55b13f2617c81dab762529f59eae9c88f30c8ca89c000bdac47dfeae8f97",
+    "parts": [
+      "hm-p11-agent-low-before.00.zlib.b64"
+    ]
+  }
+}

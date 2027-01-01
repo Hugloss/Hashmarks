@@ -26,6 +26,10 @@ from .structural_locality_model import (
     locality_freshness,
     locality_identity,
 )
+from .structural_member_decorators import (
+    attach_member_decorators,
+    member_decorator_context,
+)
 
 if TYPE_CHECKING:
     from .model import SyncResult
@@ -93,6 +97,12 @@ def _member_definition(
         },
         "content_complete": False,
     }
+    attach_member_decorators(
+        definition,
+        member_decorator_context(
+            structure, node["path"], node["qualname"], node["lines"]
+        ),
+    )
     content = packet.get("content")
     if not isinstance(content, str) or packet["too_large"] is True:
         definition["content_omitted"] = "source-token-bound"
@@ -254,7 +264,18 @@ def _member_test_definition(
         return {**result, "content_omitted": "exact-declaration-unavailable"}
     if basis == "definition-option-spelling" and raw.count(b"\r") != raw.count(b"\r\n"):
         return {**result, "content_omitted": "incompatible-witness-line-basis"}
-    return _test_definition_content(result, packet, member["member_revision"])
+    observed = _test_definition_content(result, packet, member["member_revision"])
+    if observed.get("content_complete") is True or observed.get("content_omitted") in (
+        "source-token-bound",
+        "source-byte-bound",
+    ):
+        attach_member_decorators(
+            observed,
+            member_decorator_context(
+                structure, path, name, cast("list[int]", packet["lines"]), raw=raw
+            ),
+        )
+    return observed
 
 
 def _test_definition_content(

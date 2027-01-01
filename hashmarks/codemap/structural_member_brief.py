@@ -145,6 +145,8 @@ def structural_member_brief(packet: object) -> dict[str, object]:
             "signature",
             "signature_preview",
             "signature_truncated",
+            "content_scope",
+            "decorator_context",
         ),
         "direct_calls": {
             **direct,
