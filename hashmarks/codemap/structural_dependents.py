@@ -25,6 +25,7 @@ _TOTAL_BYTES = 524_288
 _OCCURRENCE_LIMIT = 64
 _DISPLAY_LIMIT = 4
 _ALIAS_LIMIT = 7
+_CALL_SITE_PATH_LIMIT = 3
 
 
 def _sample(rows: Sequence[object], limit: int = _DISPLAY_LIMIT) -> dict[str, object]:
@@ -47,6 +48,7 @@ def _mention_rows(
     occurrences: Sequence[Mapping[str, object]],
     node: LocalityNode,
     aliases: Mapping[str, set[str]],
+    candidate_sites: set[tuple[object, object]],
 ) -> list[dict[str, object]]:
     confirmed = {
         (row["path"], line)
@@ -69,6 +71,8 @@ def _mention_rows(
             if site in confirmed
             else "shares-target-declaration-line"
             if site == declaration
+            else "shares-indexed-call-candidate-line"
+            if site in candidate_sites and row["occurrence_kind"] == "identifier"
             else "other-name-mention"
         )
         rows.append(
@@ -95,15 +99,30 @@ def _mention_rows(
     first: dict[object, int] = {}
     kinds: dict[object, int] = {}
     paths: dict[object, int] = {}
+    call_paths: dict[object, int] = {}
     for index, row in enumerate(rows):
         kinds.setdefault(row["kind"], index)
+        if row.get("location_relation") == "shares-indexed-call-candidate-line":
+            call_paths.setdefault(row["path"], index)
         if row["path"] != node["path"]:
             paths.setdefault(row["path"], index)
         first.setdefault((row["kind"], row.get("import_spelling")), index)
+    independent_kinds = (
+        [index for kind, index in kinds.items() if kind != "identifier"]
+        if call_paths
+        else []
+    )
     return [
         rows[index]
         for index in dict.fromkeys(
-            [*kinds.values(), *first.values(), *paths.values(), *range(len(rows))]
+            [
+                *call_paths.values(),
+                *independent_kinds,
+                *kinds.values(),
+                *first.values(),
+                *paths.values(),
+                *range(len(rows)),
+            ]
         )
     ]
 
@@ -113,12 +132,12 @@ def _direct_alias_spellings(
     node: LocalityNode,
     paths: Sequence[str],
     ref_limit: int,
+    refs: Sequence[Mapping[str, object]],
 ) -> tuple[dict[str, set[str]], list[str]]:
     """Reuse the existing import-identity owner; no inference about each use."""
     name = node["name"]
     if not node["path"].endswith(".py"):
         return {}, []
-    refs = structure.reads.refs_many([name], limit_per_target=ref_limit + 1)[name]
     reasons = {"alias-reference-limit"} if len(refs) > ref_limit else set()
     imports: dict[str, bool] = {}
     for ref in refs[:ref_limit]:
@@ -139,6 +158,28 @@ def _direct_alias_spellings(
                 continue
             aliases.setdefault(alias, set()).add(path)
     return aliases, sorted(reasons)
+
+
+def _member_call_sites(
+    node: LocalityNode, refs: Sequence[Mapping[str, object]]
+) -> tuple[list[str], set[tuple[object, object]]]:
+    """Positive same-spelling index nominations, not qualified receiver bindings."""
+    if node["kind"] != "method" or node["exact_callers"]:
+        return [], set()
+    dotted = "." + node["name"]
+    candidates = [
+        row
+        for row in refs
+        if row["kind"] == "call"
+        and row["evidence_visibility"] == "source"
+        and row["path"] != node["path"]
+        and str(row["target"]).endswith(dotted)
+    ]
+    paths = list(dict.fromkeys(str(row["path"]) for row in candidates))[
+        :_CALL_SITE_PATH_LIMIT
+    ]
+    sites = {(row["path"], row["line"]) for row in candidates if row["path"] in paths}
+    return paths, sites
 
 
 def bounded_possible_references(
@@ -172,10 +213,21 @@ def bounded_possible_references(
         ]
         diverse_nomination = file_paths != paths
         paths = file_paths
-    selected = paths[:_PATH_LIMIT]
-    if not selected:
+    bounded = len(candidates) > _CANDIDATE_LIMIT or len(paths) > _PATH_LIMIT
+    if not paths:
         return {"scope": "no-indexed-source-candidates", "shown": [], "omitted": 0}
-    aliases, alias_gaps = _direct_alias_spellings(structure, node, selected, ref_limit)
+    refs = (
+        structure.reads.refs_many([name], limit_per_target=ref_limit + 1)[name]
+        if node["path"].endswith(".py")
+        else []
+    )
+    call_paths, sites = (
+        _member_call_sites(node, refs[:ref_limit]) if bounded else ([], set())
+    )
+    selected = list(dict.fromkeys([*call_paths, *paths]))[:_PATH_LIMIT]
+    aliases, alias_gaps = _direct_alias_spellings(
+        structure, node, selected, ref_limit, refs
+    )
     observed = structure.source.scoped_literals(
         selected,
         [name, *aliases],
@@ -187,17 +239,23 @@ def bounded_possible_references(
         balance_paths=True,
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
-    rows = _mention_rows(occurrences, node, aliases)
+    rows = _mention_rows(occurrences, node, aliases, sites)
     return {
         "scope": "source-visible-indexed-name-candidates",
-        "candidate_bound_reached": len(candidates) > _CANDIDATE_LIMIT
-        or len(paths) > _PATH_LIMIT,
+        "candidate_bound_reached": bounded,
         "candidate_path_count": len(selected),
         **(
             {
                 "candidate_path_nomination": "source-visible-file-matches-after-line-bound"
             }
             if diverse_nomination
+            else {}
+        ),
+        **(
+            {
+                "indexed_call_candidate_path_count": len(call_paths),
+            }
+            if call_paths
             else {}
         ),
         "source_observation_identity": observed["observation_identity"],

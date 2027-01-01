@@ -337,3 +337,98 @@ def test_file_nomination_overflow_is_source_only_and_bounded(tmp_path: Path) -> 
         not str(row["path"]).startswith("b_hidden")
         for row in assert_records(mentions["shown"])
     )
+
+
+def test_unqualified_member_call_paths_outrank_crowded_name_mentions(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "core.py", "class Engine:\n    def render(self, x): return x\n")
+    for idx in range(16):
+        _write(tmp_path, f"a_note{idx:02d}.md", "render\n")
+    _write(
+        tmp_path, "z_api.py", "def public(engine, value): return engine.render(value)\n"
+    )
+    _write(
+        tmp_path,
+        "z_cli.py",
+        "def command(engine, value): return engine.render(value)\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(
+            "core.py::Engine.render", result_mode="dependents"
+        )
+    callers = assert_object(packet["exact_callers"])
+    assert callers["shown"] == []
+    mentions = assert_object(packet["possible_references"])
+    assert mentions["candidate_bound_reached"] is True
+    path_count = mentions["candidate_path_count"]
+    assert isinstance(path_count, int) and path_count <= 12
+    shown = assert_records(mentions["shown"])
+    assert {
+        row["path"]
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    } == {"z_api.py", "z_cli.py"}
+    assert packet["negative_evidence_admissible"] is False
+
+
+def test_unqualified_member_nomination_preserves_visibility_and_independent_literals(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "core.py", "class Engine:\n    def render(self, x): return x\n")
+    for idx in range(16):
+        _write(tmp_path, f"a_note{idx:02d}.md", "'render'\n")
+    _write(
+        tmp_path,
+        "b_denied.py",
+        "def forbidden(engine, value): return engine.render(value)\n",
+    )
+    _write(
+        tmp_path,
+        "c_outline.py",
+        "def forbidden(engine, value): return engine.render(value)\n",
+    )
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="b_denied.py"\nvisibility="deny"\n[[rule]]\npattern="c_outline.py"\nvisibility="outline"\n',
+    )
+    _write(
+        tmp_path, "z_api.py", "def public(engine, value): return engine.render(value)\n"
+    )
+    _write(
+        tmp_path,
+        "z_cli.py",
+        "def command(engine, value): return engine.render(value)\n",
+    )
+    _write(
+        tmp_path,
+        "z_decoy.py",
+        "class Different:\n    def render(self,x): return x+1\ndef use(other, x): return other.render(x)\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(
+            "core.py::Engine.render", result_mode="dependents"
+        )
+        (tmp_path / "z_api.py").write_text(
+            "def public(engine, value): return 'render'\n", encoding="utf-8"
+        )
+        after = cm.structure.locality(
+            "core.py::Engine.render", result_mode="dependents"
+        )
+    shown = assert_records(assert_object(packet["possible_references"])["shown"])
+    assert all(row["path"] not in {"b_denied.py", "c_outline.py"} for row in shown)
+    assert any(
+        row["path"] == "z_decoy.py"
+        and row.get("location_relation") == "shares-indexed-call-candidate-line"
+        for row in shown
+    )
+    assert any(row["kind"] == "unknown" for row in shown)
+    assert assert_records(assert_object(packet["exact_callers"])["shown"]) == []
+    after_shown = assert_records(assert_object(after["possible_references"])["shown"])
+    assert not any(
+        row["path"] == "z_api.py"
+        and row.get("location_relation") == "shares-indexed-call-candidate-line"
+        for row in after_shown
+    )
+    assert after["negative_evidence_admissible"] is False

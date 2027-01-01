@@ -1,0 +1,87 @@
+Call-shaped possible reference nomination for bounded method lookups
+2027-01-01. Exact base local dab967f0c828b2d88be56de2ed6a9cf2ee15e8e5,
+tree 590df0e39850f62d9c53a505cd89dea73960196b, merged #838 as
+44bd0846111fb734084c1ed24f9fe42d98827550.
+
+A real gap remains after #834–#838. On public reviewed #751 tree
+662009ca7b5fe98d25b05fe7af08d8af7b8720fa, dependents for
+hashmarks/codemap/structural_locality.py::RepositoryStructure.locality
+shows zero qualified exact callers; the reference bound is incomplete.
+The 12 path-bounded lexical nomination shows benchmarks/documentation,
+omitting actual same-spelling method-call locators in production:
+hashmarks/repository_cli.py:647 and hashmarks/mcp_surface.py:1032.
+Independent real rg evidence shows:
+repository_cli.py:647: lambda codemap: codemap.structure.locality(
+mcp_surface.py:1032: return self._map.structure.locality(
+Those receiver expressions are not statically qualified target
+bindings. Do not equate any source line overlap to a resolved
+method call. The external #751 review did not identify search tooling;
+this is a separately reproduced Hashmarks limitation.
+
+When the lexical candidate bound is clipped for a Python method
+without exact callers, leverage the SAME existing bounded short-name
+reference prefix already used for alias spelling nomination:
+- Up to 3 distinct external source-visible paths with a dotted
+  call edge ending in the exact requested name. They take slots in
+  the existing 12 nominated paths; no increase in source/reference
+  budgets or new index/query, parser, cache, source reader or
+  binding authority.
+- Observe source as usual, and label identifier occurrences on a
+  nominated indexed call-candidate line as
+  shares-indexed-call-candidate-line. This is a line overlap, not
+  upgraded binding, syntax or runtime evidence. Other occurrence
+  kinds retain independent presentation priority after the call
+  path witnesses. Retain the original clipped lexical/reference
+  status and explicit no negative evidence.
+- Complete/small scopes and targets with qualified exact callers
+  use existing ordering. Source visibility and source freshness
+  qualification remain unchanged. Actual stale-source repair
+  control removes the old line relation on reindex; outline/denied
+  paths are not nominated. Unrelated receiver decoy may be shown
+  as a possible reference but never qualified as an exact caller.
+
+Three alternating paired native rounds, 2 CPU cores, CLI and MCP
+SDK (36 actual first responses, 18/transport). MCP decoded textual
+and structured results equal; small fixture packet byte-identical.
+Synthetic crowded 16 docs: old omits both z_api.py and z_cli.py,
+new shows both same-spelling candidate lines within the 12-path
+bound; zero exact caller promotion. Real public target: old
+only benchmark/docs, new surfaces both application locators and
+one benchmark candidate plus independent string. Source coverage
+explicitly bounded, freshness unknown. Not a claim of all callers.
+
+Local o200k_base text token proxy, NOT provider/host usage:
+case                  CLI old/new       MCP old/new
+crowded               539 / 565         537 / 563
+real                  664 / 719         662 / 717
+small                 526 / 526         524 / 524
+Observed medians (ms), concurrent qualification work (not a speed
+claim): CLI crowded 554.27/533.09, real 1481.23/1513.42, small
+632.06/550.52; MCP crowded 15.68/14.32, real 754.38/774.84, small
+11.77/10.21. Extra useful source evidence on new nominated paths
+can cost more; no universal speed or response-size reduction.
+
+Actual independent guided low/high ChatGPT-family workers:
+same real target, same first Hashmarks native CLI question and
+same source-scored task (identify two production entrypoint locators
+as unqualified candidate evidence; exclude docs, benchmarks/tests;
+do not infer exact binding or absence). All four correct. Both
+old arms use two wrapped observations (initial 664 tokens plus rg
+39 tokens, total 703), both new arms use one wrapped observation
+(719 tokens). Thus 2 -> 1 observations (50% fewer) with +16 response
+tokens (2.3% more), a measured negative token-only result.
+Old query outputs and extra command/output preserved, as are both
+new responses. No actual provider token accounting, unguided choice,
+registered host adoption or runtime binding proof. The user values
+fewer questions as well as fewer tokens; the extra 16 estimated
+response tokens are an explicit tradeoff for surfacing real useful
+locators in one call.
+
+Tests: original crowded method regression fails on base (zero marked
+candidate paths, two missing); two new regressions including visibility,
+unrelated receiver decoy, independent literals and source edit.
+688 integrated local tests passed; all 15 focused dependents tests
+pass. Full lint/format/hygiene/debt zero. Local ty/Pyright checked;
+full CI required. Receipts reversible, SHA-256 manifest, public
+historical source identity and synthetic fixtures preserved. No
+forced issue closure, release or authority promotion.

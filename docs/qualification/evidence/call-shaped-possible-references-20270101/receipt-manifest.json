@@ -1,0 +1,62 @@
+[
+  {
+    "raw_name": "hm-call-shaped-cli.json",
+    "encoded_name": "hm-call-shaped-cli.json.zlib.b64",
+    "bytes": 44972,
+    "sha256": "566570168aa403ff5a13cf67be40c9b8b1c40508e868bf8938e1f2ddd463b7d3"
+  },
+  {
+    "raw_name": "hm-call-shaped-mcp.json",
+    "encoded_name": "hm-call-shaped-mcp.json.zlib.b64",
+    "bytes": 85321,
+    "sha256": "7a713da8d707a4d822317336a079da12cb5572a38e1176bd04fd4c0872cc021a"
+  },
+  {
+    "raw_name": "hm-call-shaped-real-rg.txt",
+    "encoded_name": "hm-call-shaped-real-rg.txt.zlib.b64",
+    "bytes": 167,
+    "sha256": "f1e7e93b546d1ffb8cf14855500e5db4143a20332d53e63ca410ece258fcda87"
+  },
+  {
+    "raw_name": "hm-call-shaped-real-new.json",
+    "encoded_name": "hm-call-shaped-real-new.json.zlib.b64",
+    "bytes": 2905,
+    "sha256": "b41af4b398522e2d7d6ec5577016ff2983964c4d06f0e1b7faa10828c7e60041"
+  },
+  {
+    "raw_name": "hm-call-shaped-agent-low-old.jsonl",
+    "encoded_name": "hm-call-shaped-agent-low-old.jsonl.zlib.b64",
+    "bytes": 3318,
+    "sha256": "4f7c2113dae77ed33c2c03d0396b197c0989887248070ced07c659629af7f9c1"
+  },
+  {
+    "raw_name": "hm-call-shaped-agent-low-new.jsonl",
+    "encoded_name": "hm-call-shaped-agent-low-new.jsonl.zlib.b64",
+    "bytes": 3307,
+    "sha256": "0f8dd7324caaeed07940e788df80fc85995c138978e1df84e7cc5c49d2511305"
+  },
+  {
+    "raw_name": "hm-call-shaped-agent-high-old.jsonl",
+    "encoded_name": "hm-call-shaped-agent-high-old.jsonl.zlib.b64",
+    "bytes": 3318,
+    "sha256": "321eec481a1e29a405be7e211838bd67124d03cf436fdbe402c5688a9f288cd4"
+  },
+  {
+    "raw_name": "hm-call-shaped-agent-high-new.jsonl",
+    "encoded_name": "hm-call-shaped-agent-high-new.jsonl.zlib.b64",
+    "bytes": 3307,
+    "sha256": "a520147e0c232337fde74796604e16582fd23d39c2392c752468b8552c24b3c0"
+  },
+  {
+    "raw_name": "hm-possible-real-locality.json",
+    "encoded_name": "hm-possible-real-locality.json.zlib.b64",
+    "bytes": 2552,
+    "sha256": "a49f67ffd2d6182740162ff41c973c058114d73b1a780916595e73731311397e"
+  },
+  {
+    "raw_name": "fixtures.json",
+    "encoded_name": "fixtures.json.zlib.b64",
+    "bytes": 818,
+    "sha256": "98b05f0124f6edca890d5ca2355fa4423af0d4bd244b0751cc6b50a1b42db5da"
+  }
+]
