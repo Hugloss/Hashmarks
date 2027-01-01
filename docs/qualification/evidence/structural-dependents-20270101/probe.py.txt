@@ -1,0 +1,71 @@
+"""Run with the locked Python/MCP SDK, baseline and candidate source roots."""
+import asyncio
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+base, candidate, executable, fixture, output = map(Path, sys.argv[1:])
+target = "retail/ledger.py::amount"
+records = []
+for arm, producer in (("baseline", base), ("candidate", candidate)):
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work) / "fixture"
+        root.mkdir()
+        sources = json.loads(fixture.read_text())
+        for member, source in sources.items():
+            dest = root / member
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(source)
+        env = {**os.environ, "PYTHONPATH": str(producer.resolve()), "HASHMARKS_NO_UPDATE_CHECK": "1"}
+        prefix = ["--workspace", str(root), "--state-dir", str(root.parent / "sdk")]
+        params = StdioServerParameters(
+            command=str(executable),
+            args=[*prefix, "mcp", "--tool", "structural_locality", "--tool", "find"],
+            env=env, cwd=str(producer),
+        )
+
+        async def exercise():
+            async with stdio_client(params, errlog=sys.stderr) as (read, write):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    for stage in ("initial", "reroute", "restored"):
+                        if stage == "reroute":
+                            (root / "retail/api.py").write_text("from legacy.ledger import amount as charge\n")
+                        if stage == "restored":
+                            (root / "retail/api.py").write_text(sources["retail/api.py"])
+                        requests = [
+                            ("calls", {"target": target, "view": "calls"}),
+                            ("full", {"target": target}),
+                        ]
+                        if arm == "candidate":
+                            requests.append(("dependents", {"target": target, "result_mode": "dependents"}))
+                        for mode, query in requests:
+                            start = time.perf_counter()
+                            result = await session.call_tool("structural_locality", query)
+                            seconds = time.perf_counter() - start
+                            assert not result.is_error, result
+                            if mode == "dependents":
+                                assert json.loads(result.content[0].text) == result.structured_content
+                            records.append({"arm": arm, "stage": stage, "surface": "mcp", "mode": mode,
+                                            "seconds": seconds, "result": result.model_dump(mode="json", by_alias=True)})
+        asyncio.run(exercise())
+        assert (root / "retail/api.py").read_text() == sources["retail/api.py"]
+        prefix = ["--workspace", str(root), "--state-dir", str(root.parent / "cli")]
+        commands = [("full", ["structural-locality", target]),
+                    ("grep", ["grep", "amount"]), ("refs", ["refs", "amount"])]
+        if arm == "candidate":
+            commands.append(("dependents", ["structural-locality", target, "--result-mode", "dependents"]))
+        for mode, command in commands:
+            start = time.perf_counter()
+            result = subprocess.run([str(executable), *prefix, *command], cwd=producer,
+                                    env=env, check=True, capture_output=True)
+            records.append({"arm": arm, "stage": "initial", "surface": "cli", "mode": mode,
+                            "seconds": time.perf_counter() - start, "stdout": result.stdout.decode()})
+output.write_text(json.dumps(records, ensure_ascii=False, separators=(",", ":")) + "\n")
