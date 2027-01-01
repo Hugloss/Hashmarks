@@ -94,13 +94,16 @@ def _mention_rows(
     )
     first: dict[object, int] = {}
     kinds: dict[object, int] = {}
+    paths: dict[object, int] = {}
     for index, row in enumerate(rows):
         kinds.setdefault(row["kind"], index)
+        if row["path"] != node["path"]:
+            paths.setdefault(row["path"], index)
         first.setdefault((row["kind"], row.get("import_spelling")), index)
     return [
         rows[index]
         for index in dict.fromkeys(
-            [*kinds.values(), *first.values(), *range(len(rows))]
+            [*kinds.values(), *first.values(), *paths.values(), *range(len(rows))]
         )
     ]
 
@@ -159,6 +162,16 @@ def bounded_possible_references(
     paths = list(
         dict.fromkeys(str(row["path"]) for row in candidates[:_CANDIDATE_LIMIT])
     )
+    diverse_nomination = len(candidates) > _CANDIDATE_LIMIT and len(paths) < _PATH_LIMIT
+    if diverse_nomination:
+        file_paths = [
+            str(row["path"])
+            for row in structure.store.lexical_file_candidates(
+                [name], limit=_PATH_LIMIT + 1, source_only=True
+            )
+        ]
+        diverse_nomination = file_paths != paths
+        paths = file_paths
     selected = paths[:_PATH_LIMIT]
     if not selected:
         return {"scope": "no-indexed-source-candidates", "shown": [], "omitted": 0}
@@ -171,6 +184,7 @@ def bounded_possible_references(
         max_member_bytes=_MEMBER_BYTES,
         context_lines=1 if include_context else 0,
         reuse_member=reuse_member,
+        balance_paths=True,
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
     rows = _mention_rows(occurrences, node, aliases)
@@ -179,6 +193,13 @@ def bounded_possible_references(
         "candidate_bound_reached": len(candidates) > _CANDIDATE_LIMIT
         or len(paths) > _PATH_LIMIT,
         "candidate_path_count": len(selected),
+        **(
+            {
+                "candidate_path_nomination": "source-visible-file-matches-after-line-bound"
+            }
+            if diverse_nomination
+            else {}
+        ),
         "source_observation_identity": observed["observation_identity"],
         "source_coverage": observed["source_coverage"],
         **({"alias_gaps": alias_gaps} if alias_gaps else {}),

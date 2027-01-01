@@ -843,8 +843,7 @@ class WorkspaceMapQueryMixin:
             return []
         self._count_read("exact_symbol_candidates")
         placeholders = ",".join("?" for _ in unique)
-        # Probe each expression index directly. IN collapses a row matching
-        # both spellings before ordering and limiting the joined evidence.
+        # Probe expression indexes; IN collapses duplicate spellings before LIMIT.
         with self._lock:
             rows = self._db.execute(
                 f"""SELECT s.*, f.evidence_visibility FROM symbol s JOIN file_map f ON f.path=s.path
@@ -878,7 +877,12 @@ class WorkspaceMapQueryMixin:
         return total, {str(row["token"]): int(row["documents"]) for row in rows}
 
     def lexical_file_candidates(
-        self, tokens: list[str], limit: int = 100, *, paths: Iterable[str] | None = None
+        self,
+        tokens: list[str],
+        limit: int = 100,
+        *,
+        paths: Iterable[str] | None = None,
+        source_only: bool = False,
     ) -> list[dict]:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
@@ -888,6 +892,9 @@ class WorkspaceMapQueryMixin:
         self._count_read("lexical_file_candidates")
         placeholders = ",".join("?" for _ in unique)
         scope = "" if paths is None else " AND path IN (SELECT value FROM json_each(?))"
+        if source_only:
+            scope += " AND path IN (SELECT path FROM file_map WHERE"
+            scope += " evidence_visibility='source')"
         parameters = [*unique]
         if paths is not None:
             parameters.append(json.dumps(sorted(set(paths))))

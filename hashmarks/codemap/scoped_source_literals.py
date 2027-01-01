@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import islice, zip_longest
 from typing import TYPE_CHECKING, cast
 
 from hashmarks.freshness import freshness_state
@@ -30,11 +31,13 @@ class _LiteralSetState:
     context_lines: int
     python_option_call_context: bool = False
     reuse_member: bool = False
+    balance_paths: bool = False
     members: list[dict[str, object]] = field(default_factory=list)
     observed_bytes: int = 0
     complete: bool = True
     counts: dict[str, int] = field(init=False)
     hits: dict[str, list[dict[str, object]]] = field(init=False)
+    path_hits: list[list[dict[str, object]]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.counts = dict.fromkeys(self.literals, 0)
@@ -52,21 +55,35 @@ class _LiteralSetState:
         if not isinstance(counts, dict):
             self.complete = False
             return
+        if self.balance_paths:
+            self.path_hits.append(self._round_robin(list(hits.values())))
         for literal in self.literals:
             self.counts[literal] += cast("int", counts[literal])
             selected = self.hits[literal]
             selected.extend(hits[literal][: max(0, self.limit - len(selected))])
 
+    def _round_robin(
+        self, groups: Sequence[Sequence[dict[str, object]]]
+    ) -> list[dict[str, object]]:
+        return list(
+            islice(
+                (hit for row in zip_longest(*groups) for hit in row if hit is not None),
+                self.limit,
+            )
+        )
+
+    def path_balanced(self) -> bool:
+        return (
+            self.balance_paths
+            and len(self.path_hits) > 1
+            and sum(self.counts.values()) > self.limit
+        )
+
     def selected_hits(self) -> list[dict[str, object]]:
-        """Balance capped rows across literals, preserving each term's file order."""
-        selected: list[dict[str, object]] = []
-        for index in range(self.limit):
-            for literal in self.literals:
-                if index < len(self.hits[literal]):
-                    selected.append(self.hits[literal][index])
-                    if len(selected) == self.limit:
-                        return selected
-        return selected
+        """Balance capped rows across literals and optionally across observed paths."""
+        if self.path_balanced():
+            return self._round_robin(self.path_hits)
+        return self._round_robin(list(self.hits.values()))
 
 
 class ScopedSourceLiteralsMixin:
@@ -281,7 +298,11 @@ class ScopedSourceLiteralsMixin:
             "source_coverage": "complete" if coverage else "unknown",
             "observed_match_count": count,
             "occurrences": selected,
-            "selection_order": "round-robin-by-literal",
+            "selection_order": (
+                "round-robin-by-path-and-literal"
+                if state.path_balanced()
+                else "round-robin-by-literal"
+            ),
             **self._literal_set_qualification(
                 coverage, freshness, count, len(selected)
             ),
@@ -319,8 +340,11 @@ class ScopedSourceLiteralsMixin:
         context_lines: int = 0,
         python_option_call_context: bool = False,
         reuse_member: bool = False,
+        balance_paths: bool = False,
     ) -> dict[str, object]:
         """One stable source read per member, with qualified per-literal counts."""
+        if type(balance_paths) is not bool:
+            raise ValueError("balance_paths must be a boolean")
         if type(reuse_member) is not bool:
             raise ValueError("reuse_member must be a boolean")
         if type(python_option_call_context) is not bool:
@@ -340,6 +364,7 @@ class ScopedSourceLiteralsMixin:
             context_lines=context_lines,
             python_option_call_context=python_option_call_context,
             reuse_member=reuse_member,
+            balance_paths=balance_paths,
         )
         for path in state.paths:
             record, hits, consumed = self._scoped_literal_set_member(path, state)
