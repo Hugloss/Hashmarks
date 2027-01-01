@@ -325,6 +325,13 @@ def native_packets(
                 ),
             ),
             (
+                "structural_locality",
+                "member-brief",
+                codemap.structure.locality(
+                    "src/owner.py::widget", result_mode="member-brief"
+                ),
+            ),
+            (
                 "evidence_comparison",
                 "structural",
                 structural_locality_delta(locality, locality),

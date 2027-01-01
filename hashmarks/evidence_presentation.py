@@ -1353,6 +1353,9 @@ def _projectors() -> dict[str, Any]:
         operation_schema("structural_locality"): _locality,
         operation_schema("structural_locality", "dependents"): project_bounded_locality,
         operation_schema("structural_locality", "member"): project_bounded_locality,
+        operation_schema(
+            "structural_locality", "member-brief"
+        ): project_bounded_locality,
         operation_schema("navigation_profile"): _navigation_profile,
         operation_schema("navigation_profile", "diagnostics"): _navigation_profile,
         operation_schema("repository_findings"): _findings,
@@ -1422,6 +1425,13 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
             "exact_callers",
             "unresolved_caller_candidates",
             "possible_references",
+            "related_tests",
+        ),
+        operation_schema("structural_locality", "member-brief"): (
+            "definition",
+            "direct_calls",
+            "exact_callers",
+            "unresolved_caller_candidates",
             "related_tests",
         ),
         operation_schema("structural_locality", "member"): (

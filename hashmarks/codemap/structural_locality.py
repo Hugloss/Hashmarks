@@ -66,6 +66,7 @@ from .structural_locality_model import (
     plain_call_target,
 )
 from .structural_member import structural_member
+from .structural_member_brief import structural_member_brief
 from .structural_search import AstGrepSearchProvider
 
 if TYPE_CHECKING:
@@ -958,9 +959,15 @@ class RepositoryStructure(ReadScopeOwner):
         )
 
         captures = normalize_lsp_captures(supplied_observations)
-        if result_mode not in ("default", "relationships", "dependents", "member"):
+        if result_mode not in (
+            "default",
+            "relationships",
+            "dependents",
+            "member",
+            "member-brief",
+        ):
             raise ValueError("unsupported structural locality result_mode")
-        if result_mode in {"dependents", "member"} and captures:
+        if result_mode in {"dependents", "member", "member-brief"} and captures:
             raise ValueError(f"{result_mode} does not accept supplied observations")
         self._validate_locality_bounds(
             max_depth, call_limit_per_symbol, ref_limit_per_symbol
@@ -972,7 +979,7 @@ class RepositoryStructure(ReadScopeOwner):
                 result = structural_dependents(
                     self, target, ref_limit=ref_limit_per_symbol, sync=sync
                 )
-            elif result_mode == "member":
+            elif result_mode in {"member", "member-brief"}:
                 result = structural_member(
                     self,
                     target,
@@ -981,6 +988,8 @@ class RepositoryStructure(ReadScopeOwner):
                     candidate_limit=_LOCALITY_SYMBOL_CANDIDATE_LIMIT,
                     sync=sync,
                 )
+                if result_mode == "member-brief":
+                    result = structural_member_brief(result)
             elif result_mode == "relationships":
                 result = semantic_relationship_observation(
                     self, exact_relationship_target(self, target), captures

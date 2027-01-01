@@ -1238,7 +1238,7 @@ def _add_structural_locality_cli(
     )
     locality.add_argument(
         "--result-mode",
-        choices=("default", "relationships", "dependents", "member"),
+        choices=("default", "relationships", "dependents", "member", "member-brief"),
         default="default",
         help=_help.LOCALITY_MODE_HELP,
     )

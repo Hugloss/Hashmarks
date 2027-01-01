@@ -70,6 +70,19 @@ establish runtime binding or test sufficiency. It does not replace full
 locality or a portable task-evidence v5 packet. Source and display bounds are
 explicit in `hashmarks.structural-member.v1`.
 
+For smaller first-response coding evidence choose `--result-mode member-brief`
+(or the identical native MCP result mode). This is a projection of exactly
+one member observation: source and test bodies, exact callers, direct
+call outcomes, bounded positive registration/name and test-path locators
+are retained. The candidate preview distinguishes whether the target
+was in the native candidate list (including conservative nominations),
+shows up to two other returned IDs, counts omitted returned IDs, and
+preserves the original candidate-search qualification. Full test import
+chains, per-option occurrence receipt identities and redundant resolved
+call candidate-search detail are omitted explicitly. It is not a
+portable baseline and makes no execution, ownership, test sufficiency,
+uniqueness or negative claim. Use full `member` for omitted receipt detail.
+
 ## Navigation profiles
 
 Use one read to compare the code around several entry points. The CLI

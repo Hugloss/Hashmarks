@@ -1,0 +1,17 @@
+{
+  "hm-p6-cli-receipts.json": {
+    "bytes": 371935,
+    "sha256": "bcca3d4d5e6ccf8cdba3ef3c32867644ff222dff5c07170ccca035c69c980762",
+    "parts": [
+      "hm-p6-cli-receipts.00.zlib.b64"
+    ]
+  },
+  "hm-p6-mcp-receipts.json": {
+    "bytes": 711452,
+    "sha256": "ba3a133cc34a01956698b77fdd5b919c2cb1d188584a1aa0950c5d1e0565196e",
+    "parts": [
+      "hm-p6-mcp-receipts.00.zlib.b64",
+      "hm-p6-mcp-receipts.01.zlib.b64"
+    ]
+  }
+}

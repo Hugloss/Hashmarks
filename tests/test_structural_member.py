@@ -436,3 +436,114 @@ def test_member_reused_test_body_rejects_restored_mtime_mutation(
     current = assert_object(assert_object(after["related_tests"])["test_definition"])
     assert prior["member_revision"] != current["member_revision"]
     assert "assert True" in str(current["content"])
+
+
+def test_member_brief_retains_positive_locators_and_source_bodies(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.codemap.structural_member_brief import structural_member_brief
+
+    root = tmp_path / "repo"
+    _fixture(root)
+    for i in range(5):
+        (root / f"src/alternate{i}.py").write_text(
+            "def calculate(value):\n    return value\n"
+        )
+    (root / "src/unbound.py").write_text(
+        "value = calculate(1)\nfrom src.core import calculate\n"
+    )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        native = code.structure.locality(_TARGET, result_mode="member")
+        brief = code.structure.locality(_TARGET, result_mode="member-brief")
+    assert brief == structural_member_brief(native)
+    assert brief["source_evidence_identity"] == native["evidence_identity"]
+    assert brief["target_source_identity"] == native["target_source_identity"]
+    assert brief["portable_baseline"] is False
+    assert brief["negative_evidence_admissible"] is False
+    assert brief["ownership_authority"] is brief["execution_authority"] is False
+    assert (
+        assert_object(brief["definition"])["content"]
+        == assert_object(native["definition"])["content"]
+    )
+    assert brief["exact_callers"] == native["exact_callers"]
+    tests = assert_object(brief["related_tests"])
+    assert (
+        tests["test_definition"]
+        == assert_object(native["related_tests"])["test_definition"]
+    )
+    assert tests["test_selection_authority"] is False
+    native_group = assert_object(native["unresolved_caller_candidates"])
+    brief_group = assert_object(brief["unresolved_caller_candidates"])
+    assert native_group["omitted"] == brief_group["omitted"]
+    native_rows = assert_records(native_group["shown"])
+    brief_rows = assert_records(brief_group["shown"])
+    assert native_rows and len(native_rows) == len(brief_rows)
+    for old, new in zip(native_rows, brief_rows, strict=True):
+        candidates = old["candidate_symbol_ids"]
+        assert isinstance(candidates, list)
+        assert new["target_in_native_candidate_ids"] == (_TARGET in candidates)
+        alternatives = [item for item in candidates if item != _TARGET]
+        assert new["other_candidate_ids"] == alternatives[:2]
+        assert new["other_candidate_ids_omitted"] == max(0, len(alternatives) - 2)
+        assert new["candidate_search"] == old["candidate_search"]
+    assert any(row["other_candidate_ids_omitted"] for row in brief_rows)
+    assert len(json.dumps(brief)) < len(json.dumps(native))
+
+
+@pytest.mark.host_mcp_sdk
+def test_member_brief_native_cli_and_mcp_share_projection(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from mcp.types import CallToolResult, TextContent
+
+    from hashmarks.mcp_contract import validate_tool_response
+    from hashmarks.mcp_sdk_server import close_sdk_server
+    from hashmarks.mcp_server import build_server
+
+    root = tmp_path / "repo"
+    _fixture(root)
+    state = tmp_path / "state"
+    args = [
+        "--workspace",
+        str(root),
+        "--state-dir",
+        str(state),
+        "structural-locality",
+        _TARGET,
+        "--result-mode",
+        "member-brief",
+    ]
+    assert main(args) == 0
+    cli = json.loads(capsys.readouterr().out)
+    server = build_server(root, state_dir=state)
+
+    async def run() -> None:
+        reply = await server.call_tool(
+            "structural_locality", {"target": _TARGET, "result_mode": "member-brief"}
+        )
+        assert isinstance(reply, CallToolResult) and not reply.is_error
+        body = assert_object(reply.structured_content)
+        assert isinstance(reply.content[0], TextContent)
+        assert json.loads(reply.content[0].text) == body
+        assert (
+            validate_tool_response(
+                "structural_locality", body, result_mode="member-brief"
+            )
+            == body
+        )
+        # CLI explicitly syncs; the MCP SDK can carry an independent observer
+        # freshness basis. All admitted source and positive locator facts match.
+        for key in (
+            "definition",
+            "direct_calls",
+            "exact_callers",
+            "unresolved_caller_candidates",
+            "related_tests",
+            "target_source_identity",
+        ):
+            assert body[key] == cli[key]
+
+    try:
+        asyncio.run(run())
+    finally:
+        close_sdk_server(server)
