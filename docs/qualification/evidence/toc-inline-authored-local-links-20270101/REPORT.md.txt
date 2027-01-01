@@ -1,0 +1,74 @@
+Documentation TOC: authored inline prose link and distinct fragment locators
+2027-01-01. Exact local base PR #861 0f26eaa8a39b94621c1efd355a3615dc91086ac5,
+tree 6a119f28e874eb9eb13ba94acdc9f41312a44fd3. Public workload
+main 1afcecf62ea11e561963e93c83856a0001f023bd.
+Distinct documentation surface; active caller branches untouched.
+
+#861 real grouped questions found two exact authored document paths
+and a partial MCP document locator. The actual baseline follow-up
+found README.md:16 and :652 literal authored prose links to
+docs/integration/MCP.md#chatgpt-through-secure-mcp-tunnel. Existing
+TOC recognized only headings and immediate list-item links, so it
+omitted the exact authored prose link even though already reading
+README. Following generic MCP link hit existing source-size-bound
+(111188-byte document >98304 bytes), no section content.
+
+Reuse the canonical conservative Markdown line/link syntax owner to
+observe inline local prose links outside code/HTML. Preserve authored
+list-item descriptions and headings; no extra document reads. Track
+inline backtick state incrementally at each match start; a balanced
+inline-code label is allowed, but a link inside a code span is not.
+Reject escaped/image/external/missing/denied destinations and code,
+fenced/HTML/indented lines. Exact indexed source path admission,
+bounded label/fragment sizes unchanged. No rendered-link, anchor or
+section-content authority added. For matched topic entries, keep the
+first ranked authored locator per target path+declared fragment and
+explicitly count omitted duplicate matches; distinct fragments remain
+distinct. No new parser/index/cache. Empty heading overview unchanged
+except additional observed link rows; default orientation unaffected.
+
+Actual public checkout: all three topics complete normalized literal
+coverage; exact README.md:16 authored private tunnel link includes
+declared fragment, no target source read. Same state-owner doc
+appeared in several links; duplicate destination/fragment rows
+removed while the distinct cross-owner-operations fragment remains.
+Original inline implementation (before duplicate suppression) 807
+tokens; final 732. Actual exported archive has README prose link,
+so now third query has exact authored fragment even without docs/README.
+First two archive doc paths remain missing in TOC (negative), not
+proof of absence. Plain exact source-range link entries identical;
+scope and observed-entry metadata changed.
+
+48 actual final paired native CLI/MCP first answers (3 alternating
+rounds, two CPU cores, decoded MCP semantic parity).
+Local o200k_base RESPONSE text token estimates:
+case                  CLI old/new       MCP old/new
+public checkout       1004/732         990/727
+exported archive      652/572          651/571
+synthetic inline      265/356          265/356
+plain                 437/440          434/437
+Synthetic positive link recovery adds output (negative size control).
+Observed median ms, concurrent qualification (not controlled speed):
+CLI checkout 686.45/728.62, archive 699.86/690.62, synthetic
+656.23/667.62, plain 757.34/713.44; MCP checkout 27.02/46.48,
+archive 16.71/31.23, synthetic 3.50/3.39, plain 24.03/36.04.
+Additional inline syntax scan can cost time; no universal speed claim.
+Earlier prototype retained, final incremental lexical tick scan
+preserves response facts.
+
+Four actual guided independent low/high workers, exact checkout:
+task requires two authored doc paths AND literal tunnel fragment,
+not verified rendered anchor or section contents. All four correct.
+Both baseline arms two wrapped observations (1004 + actual rg 625 low /
+88 high = 1629/1092 output tokens); both candidate arms one (732).
+55.1% lower low / 33.0% lower high output proxy, no provider or
+voluntary adoption claim. Candidate exact authored fragment, not
+partial locator as in #861. Workspace paths labeled in public
+receipts; original response hashes and pre-normalization token
+counts preserved, SHA-256/reversible normalized receipt manifest.
+
+375 integrated tests, 74 focused source/TOC final tests; baseline
+inline prose regression fails, code/escaped/image/deny/fence/HTML
+controls, duplicates vs distinct fragment and same-line code controls.
+Full static hygiene/debt/ty/Pyright clean and full CI required.
+No release or forced issue closure.

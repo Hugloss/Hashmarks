@@ -1116,11 +1116,14 @@ it does not compute the default topology/check capsule. Use a single
 `toc_query` string, or up to three topics in an array. The native CLI
 equivalent is `orient --toc 'topic' --toc 'other topic'`. An empty topic
 lists a bounded heading overview. It observes authored Markdown headings and
-literal list-item local links from up to four indexed README/index/TOC,
+literal local links in list items or prose outside code/HTML from up to four indexed README/index/TOC,
 instruction and map documents, using canonical member reads. Positive
 locators include their source document, line, authored label/description,
 indexed target path and any declared (unverified) fragment. Full literal
 matches take priority over partial matches, with explicit omissions.
+Repeated matching links to the same target path and declared fragment
+show the first ranked authored locator and count omitted duplicates;
+distinct fragments remain distinct.
 Recognized question scaffolding (for example, 'Where do I find ...?')
 is removed only from natural-language questions; `topic_terms` discloses
 the remaining literal words, and `all-topic-terms` refers only to these

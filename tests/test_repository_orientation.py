@@ -751,3 +751,75 @@ def test_toc_one_hop_keeps_meaningful_task_words_and_explicit_find_topic(
     assert [row["target"] for row in assert_records(topics[2]["entries"])] == [
         "docs/find.md"
     ]
+
+
+def test_toc_observes_inline_prose_links_but_not_code_or_hidden_targets(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n"
+        "See the [private Secure MCP Tunnel setup](integration/MCP.md#chatgpt-through-secure-mcp-tunnel) for host setup.\n"
+        "Example: `[private Secure MCP Tunnel](decoy.md)`\n"
+        "Escaped \\[private Secure MCP Tunnel](decoy.md)\n"
+        "![private Secure MCP Tunnel](decoy.md)\n"
+        "See [private Secure MCP Tunnel](hidden.md).\n"
+        "See [private Secure MCP Tunnel](https://example.invalid/tunnel).\n"
+        "See [private Secure MCP Tunnel](missing.md).\n"
+        "```markdown\nSee [private Secure MCP Tunnel](decoy.md)\n```\n"
+        "<!-- See [private Secure MCP Tunnel](decoy.md) -->\n"
+        "    See [private Secure MCP Tunnel](decoy.md)\n",
+    )
+    for path in ("docs/integration/MCP.md", "docs/decoy.md", "docs/hidden.md"):
+        _write(tmp_path, path, "# Heading\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="docs/hidden.md"\nvisibility="deny"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.context.orient(
+                toc_query="Where is the private secure MCP tunnel?"
+            )
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["docs/README.md"]
+    toc = assert_object(result["documentation_toc"])
+    assert toc["selection"] == "all-topic-terms"
+    assert assert_records(toc["entries"]) == [
+        {
+            "document": "docs/README.md",
+            "kind": "declared-local-link",
+            "line": 2,
+            "label": "private Secure MCP Tunnel setup",
+            "target": "docs/integration/MCP.md",
+            "declared_fragment": "chatgpt-through-secure-mcp-tunnel",
+        }
+    ]
+    assert toc["negative_evidence_admissible"] is False
+
+
+def test_toc_inline_link_duplicates_do_not_consume_distinct_fragment_slots(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "docs/README.md", "# Topics\n- [Tunnel setup](guide.md#setup)\n")
+    _write(
+        tmp_path,
+        "README.md",
+        "Read [Tunnel setup](docs/guide.md#setup). Example: `[Tunnel fake](docs/guide.md#fake)`. Also [Tunnel checks](docs/guide.md#checks).\n",
+    )
+    _write(tmp_path, "docs/guide.md", "# Setup\n# Checks\n")
+    with CodeMap(tmp_path) as cm:
+        toc = assert_object(cm.context.orient(toc_query="tunnel")["documentation_toc"])
+    rows = assert_records(toc["entries"])
+    assert [(row["target"], row["declared_fragment"]) for row in rows] == [
+        ("docs/guide.md", "setup"),
+        ("docs/guide.md", "checks"),
+    ]
+    assert toc["duplicate_link_matches_omitted"] == 1
+    assert toc["omitted_matching_entries"] == 1
