@@ -1,0 +1,205 @@
+[
+  {
+    "source": "hm-anchor-agent-high-new.jsonl",
+    "original_sha256": "f0308387159806efde79fc79f063738fdaaa936ab1c0f03a50e4a5cb764994d5",
+    "sanitized_sha256": "f0308387159806efde79fc79f063738fdaaa936ab1c0f03a50e4a5cb764994d5",
+    "chunks": [
+      "hm-anchor-agent-high-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-agent-low-new.jsonl",
+    "original_sha256": "ec83268773cc7fe1aa46a650de3159bf057f0c7989417ef3f412e5dc5675bafd",
+    "sanitized_sha256": "ec83268773cc7fe1aa46a650de3159bf057f0c7989417ef3f412e5dc5675bafd",
+    "chunks": [
+      "hm-anchor-agent-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-agent-high-old.jsonl",
+    "original_sha256": "0bd4ad42643a048ceba957ffc026a0bad0341a721496c4af00c9965b81d72f97",
+    "sanitized_sha256": "0bd4ad42643a048ceba957ffc026a0bad0341a721496c4af00c9965b81d72f97",
+    "chunks": [
+      "hm-anchor-agent-high-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-agent-low-old.jsonl",
+    "original_sha256": "b38c1a1303f71ddebd1594f7b476f5126de9d6e369b412318f20cdabb855d313",
+    "sanitized_sha256": "b38c1a1303f71ddebd1594f7b476f5126de9d6e369b412318f20cdabb855d313",
+    "chunks": [
+      "hm-anchor-agent-low-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-prototype-factored.json",
+    "original_sha256": "5cdb7ea7bdda1aa23a8c5f2b82f45aee5c0d28308130b2de8594413595d1e75e",
+    "sanitized_sha256": "5cdb7ea7bdda1aa23a8c5f2b82f45aee5c0d28308130b2de8594413595d1e75e",
+    "chunks": [
+      "hm-anchor-prototype-factored.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-prototype-new.json",
+    "original_sha256": "4560a52016a6ea6c090b2e261b8d7bb820630a9e763faf3c0ba394ba89c174a6",
+    "sanitized_sha256": "4560a52016a6ea6c090b2e261b8d7bb820630a9e763faf3c0ba394ba89c174a6",
+    "chunks": [
+      "hm-anchor-prototype-new.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-prototype-old.json",
+    "original_sha256": "68917fa3da1b7ff9a97ab3245c36fccf26ae63e4c1faa22f420d203b5c51b123",
+    "sanitized_sha256": "68917fa3da1b7ff9a97ab3245c36fccf26ae63e4c1faa22f420d203b5c51b123",
+    "chunks": [
+      "hm-anchor-prototype-old.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-native.json",
+    "original_sha256": "619dc3407f4f11f15deaf13881887ada719d7ab562d5a0ee2cc0f150c800a570",
+    "sanitized_sha256": "619dc3407f4f11f15deaf13881887ada719d7ab562d5a0ee2cc0f150c800a570",
+    "chunks": [
+      "hm-anchor-native.json.00.zlib.b64",
+      "hm-anchor-native.json.01.zlib.b64",
+      "hm-anchor-native.json.02.zlib.b64",
+      "hm-anchor-native.json.03.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-catalog-old.json",
+    "original_sha256": "b8e897e7a806d733e47454a20ce8479166236f5167997d75a80f56f7d724548b",
+    "sanitized_sha256": "b8e897e7a806d733e47454a20ce8479166236f5167997d75a80f56f7d724548b",
+    "chunks": [
+      "hm-anchor-catalog-old.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-catalog-new.json",
+    "original_sha256": "20e423d273181c371efb561a6358545ddc89f50992b0f941d2ca2f3a26917f70",
+    "sanitized_sha256": "20e423d273181c371efb561a6358545ddc89f50992b0f941d2ca2f3a26917f70",
+    "chunks": [
+      "hm-anchor-catalog-new.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-base-invalid.log",
+    "original_sha256": "68d3819651295864f09685612f2c274022ea3209dbcca215bb4717f3c3d10024",
+    "sanitized_sha256": "68d3819651295864f09685612f2c274022ea3209dbcca215bb4717f3c3d10024",
+    "chunks": [
+      "hm-anchor-base-invalid.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-tests1.log",
+    "original_sha256": "7c6f94a10ad097b39b5fb211f99a56cefe2b87c077447670fe24e7e21d00931e",
+    "sanitized_sha256": "7c6f94a10ad097b39b5fb211f99a56cefe2b87c077447670fe24e7e21d00931e",
+    "chunks": [
+      "hm-anchor-tests1.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-tests2.log",
+    "original_sha256": "9baaefaa63c6a2ac811344997535d8a3e5274e0ffd6611bca676536f483dd033",
+    "sanitized_sha256": "9baaefaa63c6a2ac811344997535d8a3e5274e0ffd6611bca676536f483dd033",
+    "chunks": [
+      "hm-anchor-tests2.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-integrated.log",
+    "original_sha256": "7de44015e0fe430927b7c90c03a3f33f2ec3f8b06086b3ded6f7db4cff92fcc4",
+    "sanitized_sha256": "deb4e3edb9ab3383737abcb4a7d198f47074db64066a60d473cc2fe51705eb31",
+    "chunks": [
+      "hm-anchor-integrated.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-corrected.log",
+    "original_sha256": "9fe043d13ab9f7eb2f5c463907513fee174c907c62075c168e828dcf0e030caf",
+    "sanitized_sha256": "9fe043d13ab9f7eb2f5c463907513fee174c907c62075c168e828dcf0e030caf",
+    "chunks": [
+      "hm-anchor-corrected.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-presentation-final.log",
+    "original_sha256": "bd53ab21ff93b781183babcbaec26181248ed7b9a9f3cc28aeaa4fc83151de0f",
+    "sanitized_sha256": "bd53ab21ff93b781183babcbaec26181248ed7b9a9f3cc28aeaa4fc83151de0f",
+    "chunks": [
+      "hm-anchor-presentation-final.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-final-regression.log",
+    "original_sha256": "82664e4fcb5664ecdefcc2e9a3267e86eae81165082baa95cc6c18e1cb34bc9b",
+    "sanitized_sha256": "82664e4fcb5664ecdefcc2e9a3267e86eae81165082baa95cc6c18e1cb34bc9b",
+    "chunks": [
+      "hm-anchor-final-regression.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-ty.log",
+    "original_sha256": "ace77fc55344f120ff3954606c66a436c5be326d7b414dda784e8b90fccf21cf",
+    "sanitized_sha256": "ace77fc55344f120ff3954606c66a436c5be326d7b414dda784e8b90fccf21cf",
+    "chunks": [
+      "hm-anchor-ty.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-ty-final.log",
+    "original_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "sanitized_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "chunks": [
+      "hm-anchor-ty-final.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-pyright.log",
+    "original_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "sanitized_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "chunks": [
+      "hm-anchor-pyright.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-preflight.log",
+    "original_sha256": "7491ea1eff5a11d058760cf883353d207b308d018ef125306a7c0ed4f51c0ad7",
+    "sanitized_sha256": "f37b4f64d7fd38e6cfad6394eaa0f344579cee0b021e7adfbedfdccd90cebaae",
+    "chunks": [
+      "hm-anchor-preflight.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-ty-verified.log",
+    "original_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "sanitized_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "chunks": [
+      "hm-anchor-ty-verified.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-pyright-verified.log",
+    "original_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "sanitized_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "chunks": [
+      "hm-anchor-pyright-verified.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-preflight-verified.log",
+    "original_sha256": "9068d77c449ffb8451c5f159e28c38271f5074ac129cffe178b219dcae279520",
+    "sanitized_sha256": "9068d77c449ffb8451c5f159e28c38271f5074ac129cffe178b219dcae279520",
+    "chunks": [
+      "hm-anchor-preflight-verified.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-anchor-owner-fix.log",
+    "original_sha256": "36ee6b0d89e14feb9a98ba5ea57728d81b7165104e9b0bd59ee0f80a46d9003a",
+    "sanitized_sha256": "36ee6b0d89e14feb9a98ba5ea57728d81b7165104e9b0bd59ee0f80a46d9003a",
+    "chunks": [
+      "hm-anchor-owner-fix.log.00.zlib.b64"
+    ]
+  }
+]

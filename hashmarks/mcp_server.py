@@ -632,7 +632,12 @@ def _register_agent_evidence_tools(
         limit: Annotated[
             _SourceInteger, _SdkBounds(MCP_MAX_LIMIT), _SdkHelp(_help.SOURCE_LIMIT_HELP)
         ] = 50,
-        context_lines: _ContextRadius | dict[str, object] = 0,
+        context_lines: Annotated[
+            _ContextRadius | dict[str, object],
+            _SdkHelp(
+                "literal radius 0/1; member lines with radius 1; anchors mode maps paths to line lists with radius 1"
+            ),
+        ] = 0,
         presentation: _Presentation = "none",
         *,
         byte_range: Annotated[

@@ -21,6 +21,10 @@ from hashmarks.evidence_presentation_dependencies import (
 )
 from hashmarks.evidence_presentation_locality import project_bounded_locality
 from hashmarks.evidence_presentation_orientation import project_repository_context
+from hashmarks.evidence_presentation_source import (
+    explicit_source_line_packet,
+    project_source,
+)
 from hashmarks.evidence_presentation_task import (
     compact_initial_declarations,
     compact_initial_groups,
@@ -727,43 +731,6 @@ def _diagnostic_revision_projection(
     )
 
 
-def _source(
-    p: _Projection,
-    packet: Mapping[str, object],
-    ref: tuple[object, ...],
-    ctx: Mapping[str, object],
-) -> None:
-    if packet.get("requested_lines"):
-        # Explicit line targets precede separately bounded literal matches.
-        p.field(packet, "line_anchors", "source", ref, ctx)
-    _fields(
-        p,
-        packet,
-        ref,
-        ctx,
-        (
-            ("occurrences", "source", "records"),
-            ("literal_observations", "qualification", "records"),
-        ),
-    )
-    if not packet.get("requested_lines"):
-        p.field(packet, "line_anchors", "source", ref, ctx)
-    _fields(
-        p,
-        packet,
-        ref,
-        ctx,
-        (
-            ("member", "source", "record"),
-            ("member_observations", "source", "records"),
-            ("source_shape", "evidence_measurement", "record"),
-            ("facts", "repository_structure", "records"),
-            ("range", "source", "record"),
-            ("parser", "qualification", "record"),
-        ),
-    )
-
-
 def _navigation_profile(
     p: _Projection,
     packet: Mapping[str, object],
@@ -1344,12 +1311,13 @@ def _projectors() -> dict[str, Any]:
         operation_schema("navigation_profile"): _navigation_profile,
         operation_schema("navigation_profile", "diagnostics"): _navigation_profile,
         operation_schema("repository_findings"): _findings,
-        operation_schema("source_observation", "member"): _source,
-        operation_schema("source_observation", "scope"): _source,
-        operation_schema("source_observation", "literals"): _source,
-        operation_schema("source_observation", "range"): _source,
-        operation_schema("source_observation", "ecmascript"): _source,
-        operation_schema("source_observation", "bindings"): _source,
+        operation_schema("source_observation", "member"): project_source,
+        operation_schema("source_observation", "scope"): project_source,
+        operation_schema("source_observation", "literals"): project_source,
+        operation_schema("source_observation", "anchors"): project_source,
+        operation_schema("source_observation", "range"): project_source,
+        operation_schema("source_observation", "ecmascript"): project_source,
+        operation_schema("source_observation", "bindings"): project_source,
         operation_schema("repository_evidence", "observation"): _bindings,
         operation_schema("repository_evidence", "coverage"): _bindings,
         operation_schema("repository_evidence", "membership"): _verification,
@@ -1399,6 +1367,7 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
         operation_schema("source_observation", "ecmascript"): ("member", "facts"),
         operation_schema("source_observation", "bindings"): ("member", "facts"),
         operation_schema("repository_evidence", "membership"): ("membership",),
+        operation_schema("source_observation", "anchors"): ("member_observations",),
         operation_schema("source_observation", "scope"): (
             "member_observations",
             "occurrences",
@@ -1529,9 +1498,7 @@ def present_repository_evidence(
         packet = decode_initial_packet(dict(packet))
     # Initial collections are already bounded by their producer. A second cap
     # must not hide the relevant verifier or an admitted owner alternative.
-    explicit_source_lines = packet.get("schema") == operation_schema(
-        "source_observation", "member"
-    ) and bool(packet.get("requested_lines"))
+    explicit_source_lines = explicit_source_line_packet(packet)
     limit = (
         _MAX_PRESENTED_ROWS
         if initial or explicit_source_lines or format == "structured"

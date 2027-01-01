@@ -286,6 +286,59 @@ remain projection-only. The native packet remains the sole source authority,
 and line excerpt display does not imply that the diagnostic producer observed
 these bytes, passed verification, or reached a complete diagnostic collection.
 
+## Several known diagnostic lines in one observation
+
+When locations are already known across files (for example several compiler
+diagnostics), use the existing source observer's bounded multi-member line
+projection, not repeated single-member requests:
+
+```bash
+hashmarks source-observation src/core.py:12 tests/test_core.py:35 src/core.py:18 \
+  --result-mode anchors
+```
+
+MCP `source_observation`:
+
+```json
+{
+  "paths": ["src/core.py", "tests/test_core.py"],
+  "result_mode": "anchors",
+  "context_lines": {
+    "anchors": {"src/core.py": [12, 18], "tests/test_core.py": [35]},
+    "radius": 1
+  }
+}
+```
+
+Python: `codemap.source.scoped_anchors({"src/core.py": [12, 18],
+"tests/test_core.py": [35]})`. Schema:
+`hashmarks.scoped-source-line-anchors.v1`.
+
+- At most eight explicit distinct positive physical lines across the selected
+  members, fixed one-line context radius; no path expansion or literal search.
+  CLI path:line pairs are grouped deterministically; the MCP paths must match
+  the anchor map exactly. Invalid/duplicate paths or lines fail before source
+  work. The native adapters use the existing 4 MiB total and 1 MiB per-member
+  byte bounds; Python can specify explicit bounds up to 8 MiB.
+- Each containing `member` is the canonical admission/revision record.
+  Observed `line_anchors` inherit that member's path and revision; every
+  original line number, byte digest, byte length, multiplicity, basis and
+  context excerpt is retained. Unknown lines do not inherit an observed
+  anchor. `shared_member_qualifiers`, when present, applies exactly to each
+  displayed member; different or absent qualifiers stay within each group.
+- `source_coverage` and `line_coverage` are independent; unavailable, blank,
+  hidden, unsupported, budget-exhausted and drifting observations stay
+  explicit. Mixed generations never qualify the aggregate as complete.
+  No repository-negative claim is admissible. A line hash can occur at
+  multiple physical lines; the requested line's location is still explicit.
+- This compact projection deliberately omits unrelated full member source
+  shape, content and literal-occurrence metadata. A member observation
+  identity is a reference to its original complete single-member packet,
+  not a substitute for that full packet in diagnostic correspondence. Use
+  existing member mode when the complete original receipt is needed.
+  Neither projection proves a diagnostic producer observed these bytes or
+  that execution/test verification passed.
+
 ## Exact scoped multi-member observation (H1 follow-up)
 
 ```python

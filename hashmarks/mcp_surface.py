@@ -26,6 +26,7 @@ from .codemap.repository_declaration_provider import MAX_DISCOVERY_PACKET_BYTES
 from .codemap.repository_declaration_selection import source_declaration_providers
 from .codemap.repository_intelligence_query import RepositoryIntelligenceQueryOptions
 from .codemap.repository_source import SourceSymbolNotFound
+from .codemap.scoped_source_anchors import validated_scoped_anchors
 from .codemap.source_range_receipt import validate_source_range
 from .codemap.structural_locality_model import DEFAULT_REF_LIMIT
 from .codemap.task_evidence_initial import initial_response
@@ -50,6 +51,7 @@ from .operation_contract import (
     operation_modes,
     operation_schema,
 )
+from .paths import normalize_relative_path
 from .repository_retry import retry_transient_repository_race
 
 if TYPE_CHECKING:
@@ -166,8 +168,8 @@ def _bounded_int(value: object, *, name: str, minimum: int, maximum: int) -> int
 
 def _source_result_limit(limit: int, result_mode: str) -> int:
     limit = _bounded_int(limit, name="limit", minimum=1, maximum=MCP_MAX_LIMIT)
-    if result_mode == "range" and limit != 50:
-        raise McpSurfaceError("range mode requires the default limit of 50")
+    if result_mode in {"range", "anchors"} and limit != 50:
+        raise McpSurfaceError(f"{result_mode} mode requires the default limit of 50")
     return limit
 
 
@@ -210,6 +212,32 @@ def _source_context_request(
     ):
         raise McpSurfaceError("line context requires 1 to 8 distinct positive lines")
     return 0, sorted(requested), 1
+
+
+def _source_anchor_request(
+    paths: list[str], context: object, literal: str | None
+) -> dict[str, list[int]]:
+    if literal is not None:
+        raise McpSurfaceError("anchors mode forbids literal")
+    if (
+        not isinstance(context, dict)
+        or set(context) != {"anchors", "radius"}
+        or type(context["radius"]) is not int
+        or context["radius"] != 1
+    ):
+        raise McpSurfaceError(
+            "anchors mode requires context_lines with anchors and radius 1"
+        )
+    try:
+        selected = validated_scoped_anchors(context["anchors"])
+        normalized = [normalize_relative_path(path, allow_root=False) for path in paths]
+        if len(normalized) != len(selected) or set(normalized) != set(selected):
+            raise ValueError(
+                "anchor paths must match the explicit requested member set"
+            )
+    except ValueError as exc:
+        raise _surface_value_error(exc) from exc
+    return selected
 
 
 def _baseline_bytes(value: object) -> bytes:
@@ -870,6 +898,8 @@ class HashmarksMcpSurface:
         HashmarksMcpSurface._validate_source_mode(
             result_mode, literal, literals, len(paths)
         )
+        if literal is not None:
+            _validate_source_literal(literal)
         if result_mode in {"range", "ecmascript", "bindings"} and (
             len(paths) != 1 or literal is not None or literals is not None
         ):
@@ -899,10 +929,11 @@ class HashmarksMcpSurface:
     ) -> dict[str, object]:
         self._validate_source_request(paths, literal, result_mode, literals)
         self._validate_source_balance(balance_paths, result_mode)
-        if literal is not None:
-            _validate_source_literal(literal)
         limit = _source_result_limit(limit, result_mode)
         coordinates = self._source_byte_request(result_mode, byte_range, max_bytes)
+        if result_mode == "anchors":
+            requested = _source_anchor_request(paths, context_lines, literal)
+            return self._read(lambda: self._source_scoped_anchors(requested))
         literal_context, requested_lines, anchor_context = _source_context_request(
             context_lines,
             literal=literal
@@ -954,6 +985,15 @@ class HashmarksMcpSurface:
                 raise _surface_value_error(exc) from exc
 
         return self._read(project)
+
+    def _source_scoped_anchors(
+        self, requested: dict[str, list[int]]
+    ) -> dict[str, object]:
+        try:
+            self._map.index.sync(list(requested))
+            return self._map.source.scoped_anchors(requested)
+        except ValueError as exc:
+            raise _surface_value_error(exc) from exc
 
     @staticmethod
     def _source_byte_request(

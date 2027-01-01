@@ -32,6 +32,7 @@ from .providers import source_grammar
 from .python_ast import estimate_tokens, python_source_byte_lines, python_symbol_bytes
 from .query_primitives import _WORD_RE
 from .repository_observation import evidence_identity, packet_digest
+from .scoped_source_anchors import ScopedSourceAnchorsMixin
 from .scoped_source_literals import ScopedSourceLiteralsMixin
 from .signature_preview import (
     outline_disclosure,
@@ -275,6 +276,7 @@ class _ScopedSourceAggregation:
 
 
 class RepositorySource(
+    ScopedSourceAnchorsMixin,
     ScopedSourceLiteralsMixin,
     SourceEcmascriptMixin,
     SourceBindingsMixin,

@@ -512,7 +512,7 @@ MCP_TOOL_CONTRACTS = (
         "source_observation",
         "Observe literals (not regex) in up to 32 paths; never infer repository-wide absence. "
         + operation_description("source_observation")
-        + " One path supports range, syntax or bindings.",
+        + " Anchors: 8 lines; range/syntax/bindings: 1 path.",
         "source_observation",
     ),
     McpToolContract(

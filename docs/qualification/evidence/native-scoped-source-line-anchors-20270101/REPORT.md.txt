@@ -1,0 +1,99 @@
+Native scoped physical-line anchors: multiple known locations in one observation
+2027-01-01. Implementation base and pinned public source archive
+f38c1b3f747240381ac1071c05b559c8b63bb0d6.
+Distinct source-observation capability, no caller/source-tests work.
+
+The older CLI/MCP member observer accepts physical line anchors for one
+file only. A request over multiple known diagnostic locations requires
+separate member responses with repeated unrelated shape/content metadata.
+Expose a bounded native anchors mode over the SAME canonical member/source
+owner (no alternative reader, index, state, parser, or execution policy):
+- explicit CLI PATH:LINE locators or MCP paths and context_lines anchor map;
+- up to eight distinct positive line anchors across selected members,
+  radius 1, total 4 MiB/per-member 1 MiB default;
+- containing canonical member, exact line byte digest/length, multiplicity,
+  basis and neighbor excerpts, per-member observation identity reference;
+- observed anchors inherit path and revision from their enclosing member;
+  exact common qualifiers can be displayed once and reconstructed per group;
+- unavailable/unsupported/blank/denied/oversized/budget-exhausted observations
+  remain unknown; source and line coverage distinct; mixed-generation
+  observation cannot qualify aggregate coverage; freshness never strengthened;
+- compact projection explicitly not a complete original member packet for
+  diagnostic correspondence. Full member mode retained unchanged.
+
+Real fixed-source task: four caller-known physical locations (not model claims
+about diagnostics or declarations):
+hashmarks/codemap/source_range_receipt.py:26
+hashmarks/codemap/source_line_correspondence.py:85
+hashmarks/repository_source_cli.py:47
+hashmarks/operation_contract.py:534
+The last location is "    operation: str," with multiplicity two, not a
+unique text identity. All four actual original line_sha256 values, source
+revisions, original member identities, exact path/line coordinates,
+multiplicities, and bounded contexts reconstruct from the scoped packet.
+Freshness unknown; no semantic binding, diagnostic producer, runtime, or
+repository-wide negative evidence claim.
+
+Prototype with per-member qualifications repeated: 1512 local o200k tokens
+vs 2899 compact original (47.8% reduction; below 50% target). Factoring only
+present JSON-identical shared member qualifiers makes this 1436 and the
+per-member group reconstructs exactly; retain both earlier and final receipts.
+
+78 actual CLI and stdio MCP output observations across four cases,
+three paired rounds (old then candidate) on two CPU cores. Decoded packet parity
+and reconstructed original anchor/member fields asserted.
+Local output-token proxies tiktoken 0.14.0, o200k/cl100k, not provider billing:
+case            observations     CLI O old/new    MCP O old/new     CLI cl old/new    MCP cl old/new
+4 files         4 -> 1           3958/1440        2899/1436         3921/1408         2839/1405
+2 files         2 -> 1           1976/826         1446/824          1959/805          1417/804
+1 file, 3 lines 1 -> 1           1350/709          976/709          1344/694           963/694
+1+missing       2 -> 1           1388/569          995/568          1371/549           970/548
+Four-file answer 63.6% smaller CLI, 50.5% smaller MCP.
+Two-file MCP saves 43.0%, below target, and same-file already one
+observation (no call reduction). Missing-member qualification retained.
+Four guided independent low/high agents: identical four physical
+anchor facts and line hashes, old 4 observations 3958 tokens each,
+new 1 observation 1440 tokens each. No voluntary adoption claim.
+Median summed process/request wall ms (old/new):
+4 CLI 1463.70/251.87, MCP 32.17/15.02;
+2 CLI 535.91/257.72, MCP 16.85/13.49;
+same CLI 375.38/249.24, MCP 11.76/7.92;
+missing CLI 520.41/513.67, MCP 14.63/9.07.
+Startup and concurrent local work affect timing; no general speed promise.
+
+Actual full SDK initialize+list tools stays 15 tools, initialize unchanged,
+only source_observation tool metadata changes; +179 bytes/+47 o200k tokens
+(30242/6245 -> 30421/6292), not actual host model billing. Explicit bounded
+input and all prior modes unchanged. Baseline CLI rejects the new mode
+exit 2 before opening state, capture retained.
+
+Verification: 126 initial source/contract/native wire tests passed.
+Large integration pass 331 with 2 exact native-mode fixture omissions;
+correct the fixtures by including real scoped producer packet and valid
+MCP request, not by weakening the coverage assertion. 174 corrected
+focused tests, 10 final presentation tests, 16 final scoped-anchor tests.
+Mixed unsupported/denied/blank/missing, smaller byte budgets, invalid
+request preflight, exact source revision parity, actual source edit,
+generation drift, eight-member presentation cap, SDK invalid requests
+and original per-member receipts verified. Initial collection/type
+setup failures and all successful and negative receipts retained.
+Use original single-member packet for full correspondence authority.
+No new release or forced issue closure. Machine paths scrubbed in public
+receipts; original and sanitized SHA256s retained. Decode by concatenating
+chunks, base64 decode then zlib decompress. Scripts use role placeholders.
+Final full ty/Pyright/agent-preflight pass (1376 Python files; zero
+complexity/size debt). Fewer observations here means agent/native tool
+requests, not fewer required canonical member reads: one stable read per
+requested member is retained. The final source projection is a grouped
+transport shape, not independent freshness authority.
+
+Hosted CI correction, PR #870 run 53174901750 shard 0 job 164665708356:
+two exact coverage assertions in test_operation_owner_map.py failed because
+the new anchors mode was intentionally registered but the static test owner
+table did not yet identify its canonical producer. Shard 0: 2 failed,
+2958 passed, 10 skipped; other full shards passed. Add the precise existing
+producer locator scoped_source_anchors:scoped_anchors, retaining the exact
+mode set, unique schema ownership, callable existence and route checks.
+Update the public API and CLI/MCP source-mode documentation readback.
+No production behavior/verification gate changes. 130 local focused owner,
+contract, anchor and presentation tests pass; require new exact-head CI.
