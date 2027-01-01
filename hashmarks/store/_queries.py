@@ -43,28 +43,29 @@ _MAX_SYMBOL_ROWS = 8192
 _MAX_SYMBOL_TEXT_BYTES = 4 * 1024 * 1024
 
 
-# A different Unicode data version can change str.lower(). Include it in the
-# indexed expression so a reader cannot silently use another runtime's keys.
+# Bind indexed str.lower() keys to the runtime Unicode version.
 _SYMBOL_LOWER = "hashmarks_lower_" + unicodedata.unidata_version.replace(".", "_")
 
 
 def configure_symbol_indexes(db: sqlite3.Connection) -> None:
     """Bind symbol queries and indexes to Python's spelling rules."""
     db.create_function(_SYMBOL_LOWER, 1, str.lower, deterministic=True)
-    # Match locality_target_parts without maintaining a second Unicode space list.
     db.create_function("hashmarks_strip", 1, str.strip, deterministic=True)
-    with sqlite_transaction(db, begin="BEGIN IMMEDIATE"):
+
+    def stale_indexes() -> Iterator[tuple[str, str]]:
+        sql = "SELECT name, sql FROM sqlite_master WHERE type='index' AND tbl_name='symbol'"
+        current = dict(db.execute(sql))
         for column in ("name", "qualname"):
             index = f"symbol_{column}_lower_idx"
             definition = f"CREATE INDEX {index} ON symbol({_SYMBOL_LOWER}({column}))"
-            row = db.execute(
-                "SELECT sql FROM sqlite_master WHERE type='index' AND name=?",
-                (index,),
-            ).fetchone()
-            if row is not None and row[0] == definition:
-                continue
-            db.execute(f"DROP INDEX IF EXISTS {index}")
-            db.execute(definition)
+            if current.get(index) != definition:
+                yield index, definition
+
+    if any(stale_indexes()):
+        with sqlite_transaction(db, begin="BEGIN IMMEDIATE"):
+            for index, definition in stale_indexes():
+                db.execute(f"DROP INDEX IF EXISTS {index}")
+                db.execute(definition)
 
 
 # Keep the coverage count and bounded overlap sample on the same admission
