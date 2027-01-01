@@ -1,0 +1,68 @@
+{
+  "hm-p5-agent-high-after.jsonl": {
+    "bytes": 24999,
+    "sha256": "893b6e0c6db7e89de4aaa80ab7a682e5d6da33c2a727734da6c40ea11f63005a",
+    "original_sha256": "893b6e0c6db7e89de4aaa80ab7a682e5d6da33c2a727734da6c40ea11f63005a",
+    "parts": [
+      "hm-p5-agent-high-after.00.zlib.b64"
+    ]
+  },
+  "hm-p5-agent-high-before.jsonl": {
+    "bytes": 83964,
+    "sha256": "13dee02334f0bd74fef523fba324c57bff165ce60568778621d9da4f3bfdbfb6",
+    "original_sha256": "13dee02334f0bd74fef523fba324c57bff165ce60568778621d9da4f3bfdbfb6",
+    "parts": [
+      "hm-p5-agent-high-before.00.zlib.b64"
+    ]
+  },
+  "hm-p5-agent-low-after.jsonl": {
+    "bytes": 42262,
+    "sha256": "1f0dd3da1388e5f0c17429308b0025eb0f5e444b5c1a2370670744ed792663fc",
+    "original_sha256": "1f0dd3da1388e5f0c17429308b0025eb0f5e444b5c1a2370670744ed792663fc",
+    "parts": [
+      "hm-p5-agent-low-after.00.zlib.b64"
+    ]
+  },
+  "hm-p5-agent-low-before.jsonl": {
+    "bytes": 45059,
+    "sha256": "3372c01b9252b2f0b70580b71aca8f571d3ed743562506a3b9386c9e1de4f974",
+    "original_sha256": "3372c01b9252b2f0b70580b71aca8f571d3ed743562506a3b9386c9e1de4f974",
+    "parts": [
+      "hm-p5-agent-low-before.00.zlib.b64"
+    ]
+  },
+  "hm-p5-cli-receipts.json": {
+    "bytes": 421257,
+    "sha256": "6b4f0e313c128d406f3e415d6618f577ac8b65782f2d803f8632979cfd83e60b",
+    "original_sha256": "6b4f0e313c128d406f3e415d6618f577ac8b65782f2d803f8632979cfd83e60b",
+    "parts": [
+      "hm-p5-cli-receipts.00.zlib.b64"
+    ]
+  },
+  "hm-p5-mcp-receipts.json": {
+    "bytes": 912711,
+    "sha256": "54b2659e2811289591452b9a4687923bb62fca7aba489854dda5a28a92c25683",
+    "original_sha256": "54b2659e2811289591452b9a4687923bb62fca7aba489854dda5a28a92c25683",
+    "parts": [
+      "hm-p5-mcp-receipts.00.zlib.b64",
+      "hm-p5-mcp-receipts.01.zlib.b64",
+      "hm-p5-mcp-receipts.02.zlib.b64"
+    ]
+  },
+  "hm-p5-before.json": {
+    "bytes": 9246,
+    "sha256": "3e5624dc5d1140095a1c7ac6c898a2d64cc399c8829adff6791c022ef8dff81e",
+    "original_sha256": "3e5624dc5d1140095a1c7ac6c898a2d64cc399c8829adff6791c022ef8dff81e",
+    "parts": [
+      "hm-p5-before.00.zlib.b64"
+    ]
+  },
+  "hm-p5-after.json": {
+    "bytes": 11248,
+    "sha256": "4500fe7a6c5674e0f361dcb149ea745a5bd023dc06bc2e34c2161ae01a8af8f1",
+    "original_sha256": "4500fe7a6c5674e0f361dcb149ea745a5bd023dc06bc2e34c2161ae01a8af8f1",
+    "parts": [
+      "hm-p5-after.00.zlib.b64"
+    ]
+  }
+}

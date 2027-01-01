@@ -1,0 +1,98 @@
+# One bounded test declaration in exact Python member evidence
+
+2027-01-01. Public corpus `d7501b22631c301da5ceac225cf24d37c7b497ac`
+tree `b8532ea3778d146c2ab04987be80cc78a1f71a7a`, same warm v30
+index, producer baseline local PR #822 candidate
+`31020a7eaee980a5d13f90b2c52c7e88359686ef`, tree
+`ceb493ffcbc04826a1da5cab2bae8a463ae7ddec`. Python 3.11.18,
+MCP SDK 2.2.0, two CPU cores per measurement.
+No cache/index version or legacy default mode change.
+
+A real low-reasoning agent using #821 had to read the test itself after
+one member query. The canonical member mode now returns at most one
+bounded containing declaration in a test path, chosen from already
+displayed exact static caller evidence or already observed option-spelling
+witnesses. It is not test selection or execution authority. The source
+token budget is 384, returned body limit 3,072 bytes, member capture limit
+262,144 bytes; explicit omissions preserve the locator. Source admission
+and exact declaration identity remain with RepositorySource. The
+existing disposable decision-scope source memo reuses the option scan's
+actual admitted bytes, with current-source requalification before reuse.
+A restored-mtime, equal-size test edit during the decision is rejected
+instead of mixing different revisions. Oversized test source is explicitly
+omitted; no runtime binding, negative authority or coverage is inferred.
+
+## Actual warm native economics
+
+Six independently chosen previously measured member targets, three
+alternating repetitions each. Old and new otherwise identical in all
+18 CLI and 18 SDK pairs after removing only the additive
+related_tests.test_definition and enclosing evidence identity. Of 18
+pairs per transport, nine had complete admitted test definitions,
+three explicitly exceeded the source token budget, six had no eligible
+named witness. For successful test definitions, the old CLI follow-up
+was a native `source PATH::NAME --budget 384` call, and the old SDK
+follow-up was the existing exact structural member mode for the test
+symbol (native MCP exposes source_observation but not the CLI symbol
+source operation). All nine old-source contents exactly matched the
+new first-response test content in each transport. Both MCP channels
+carry the same native member record. Cold index setup excluded.
+
+| Conditional: caller actually needs this complete test body (9 pairs) | Old two calls median ms | New one call median ms | Old two output tokens | New one output tokens |
+|---|---:|---:|---:|---:|
+| CLI | 1,579.08 | 1,018.71 | 2,786 | 2,734 |
+| Native MCP text | 1,005.51 | 566.46 | 4,588 | 2,735 |
+
+When the caller needs only the earlier member facts, the new response
+can be larger: across all 18 pairs CLI first-response median 1,068.51
+→1,023.11 ms and 2,235→2,519 tokens; native MCP 483.06→490.87 ms and
+2,236.5→2,521.5 tokens. This is a conditional avoided-follow-up result,
+not an unconditional latency or token reduction. Token figures are
+local tiktoken 0.14 o200k_base estimates over actual captured output
+text, not provider usage.
+
+The three completed test declarations were attached for
+git_observation.py::git_overlay_paths, structural_locality_model.py::
+locality_target_parts, and repository_cli.py::_task_evidence_code.
+The selected test for _print_plain_task_evidence was too large;
+RepositorySource.read and initial_task_evidence lacked eligible named
+witnesses in the bounded observation. These non-successes are retained.
+
+## Actual independent ChatGPT agent guided choice
+
+Four fresh low/high agents in the ChatGPT execution environment saw
+the same frozen public question (RUBRIC.txt), freely chose shell or
+native member mode, with brief identical usage guidance. This was
+an older vs improved member-capability trial, **both arms had the
+native tool available**, not an uncoached preference experiment. Each
+agent had two CPU cores; agents ran concurrently.
+
+| Reasoning | Producer | Chosen | Correct facts | Calls | Command wall s | Output bytes | Estimated output tokens |
+|---|---|---|---:|---:|---:|---:|---:|
+| low | earlier | shell | 5/5 | 5 | 0.154 | 41,842 | 10,406 |
+| low | improved | shell | 5/5 | 4 | 0.097 | 39,516 | 9,871 |
+| high | earlier | shell | 5/5 | 4 | 0.071 | 79,638 | 18,310 |
+| high | improved | member + shell | 5/5 | 2 | 1.241 | 23,093 | 5,850 |
+
+All four source answers correctly described the mode default/conflict,
+renderer, callback, dedicated named test, and actual test assertions
+(including both evidence identities and explicit-initial equivalence).
+All qualified static evidence, and no tests or edits occurred.
+The improved high agent confirmed renderer implementation and parser
+details in a second shell request, although the first response contained
+the test body and exact registration reference. The other three chose
+ordinary shell, including improved low. No causal inference about low
+agent preference or universal speed/accuracy is justified. The native
+high arm had substantially smaller output and fewer calls in this
+case, but shell command execution remained faster. No provider billing,
+host-delivered MCP channels or Claude Code preference was measured.
+
+## Receipt replay
+
+The native CLI and SDK scripts and frozen rubric are retained. Ordered
+base64/zlib parts in receipt-manifest.json reconstruct the exact
+normalized command/tool receipts with SHA256 and byte count; original
+hashes also retained where environment-only absolute paths were
+normalized. Output tokens are sum of per-call local encoding counts
+including stderr for agent trials; output bytes are stdout only.
+The source is public; no tests were executed by those four agents.

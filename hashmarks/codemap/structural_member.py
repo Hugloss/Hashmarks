@@ -12,9 +12,11 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.operation_contract import operation_schema
 from hashmarks.records import EvidenceVisibility
 
+from .decision_session import DecisionRefreshRequired
 from .option_literals import long_option_spellings
 from .python_option_occurrences import observe_python_options
 from .repository_domains import is_test_path
+from .source_member_reuse import source_member_once
 from .structural_dependents import bounded_possible_references
 from .structural_direct_calls import LocalityDirectCalls, observe_direct_calls
 from .structural_locality_measurement import LocalityReadReuse
@@ -36,6 +38,9 @@ _MEMBER_CALL_LIMIT = 16
 _MEMBER_REF_LIMIT = 32
 _MEMBER_CALL_DISPLAY = 8
 _MEMBER_RELATION_DISPLAY = 4
+_TEST_SOURCE_TOKENS = 384
+_TEST_SOURCE_BYTES = 3072
+_TEST_MEMBER_BYTES = 262144
 
 
 def _sample(
@@ -152,7 +157,7 @@ def _definition_option_test_mentions(
     if not isinstance(content, str) or not (anchors := long_option_spellings(content)):
         return None
     observation = observe_python_options(
-        structure.source, anchors, task=node["qualname"], limit=4
+        structure.source, anchors, task=node["qualname"], limit=4, reuse_member=True
     )
     tests = []
     shown_anchors: set[str] = set()
@@ -190,6 +195,90 @@ def _definition_option_test_mentions(
     }
 
 
+def _test_definition_locator(
+    callers: Sequence[Mapping[str, object]],
+    mentions: Mapping[str, object] | None,
+) -> tuple[Mapping[str, object], str, str] | None:
+    for row in callers[:_MEMBER_RELATION_DISPLAY]:
+        if isinstance(name := row.get("source"), str) and name:
+            return row, name, "exact-static-caller"
+    if mentions is not None:
+        for row in cast("list[dict[str, object]]", mentions["shown_test_mentions"]):
+            if isinstance(name := row.get("enclosing_symbol"), str) and name:
+                return row, name, "definition-option-spelling"
+    return None
+
+
+def _member_test_definition(
+    structure: RepositoryStructure,
+    callers: Sequence[Mapping[str, object]],
+    mentions: Mapping[str, object] | None,
+) -> dict[str, object] | None:
+    """One bounded declaration that contains an already observed test witness."""
+    locator = _test_definition_locator(callers, mentions)
+    if locator is None:
+        return None
+    row, name, basis = locator
+    path = str(row["path"])
+    query = f"{path}::{name}"
+    result = {
+        "path": path,
+        "qualname": name,
+        "witness_line": row["line"],
+        "basis": basis,
+        "content_complete": False,
+        "test_selection_authority": False,
+        "execution_authority": False,
+        "source_token_budget": _TEST_SOURCE_TOKENS,
+        "source_byte_limit": _TEST_SOURCE_BYTES,
+        "member_byte_limit": _TEST_MEMBER_BYTES,
+    }
+    member, raw = source_member_once(
+        structure.source, path, max_bytes=_TEST_MEMBER_BYTES
+    )
+    if raw is None or member.get("index_state") != "indexed":
+        return {
+            **result,
+            "content_omitted": "source-unavailable",
+            "source_reason": member.get("reason") or "indexed-member-unavailable",
+        }
+    if "member_revision" in row and row["member_revision"] != member["member_revision"]:
+        raise DecisionRefreshRequired(path)
+    try:
+        packet = structure.source.read(
+            query, token_budget=_TEST_SOURCE_TOKENS, reuse_member=True
+        )
+    except (KeyError, PermissionError, OSError):
+        return {**result, "content_omitted": "exact-declaration-unavailable"}
+    if packet.get("symbol_id") != query:
+        return {**result, "content_omitted": "exact-declaration-unavailable"}
+    if basis == "definition-option-spelling" and raw.count(b"\r") != raw.count(b"\r\n"):
+        return {**result, "content_omitted": "incompatible-witness-line-basis"}
+    return _test_definition_content(result, packet, member["member_revision"])
+
+
+def _test_definition_content(
+    result: dict[str, object], packet: Mapping[str, object], revision: object
+) -> dict[str, object]:
+    # Physical source occurrence lines can differ for bare-CR Python.
+    # Do not claim a containing declaration without compatible coordinates.
+    lines = cast("list[int]", packet["lines"])
+    line = result["witness_line"]
+    if type(line) is not int or not lines[0] <= line <= lines[1]:
+        return {**result, "content_omitted": "witness-outside-declaration"}
+    result.update(
+        member_revision=revision,
+        lines=lines,
+        estimated_tokens=packet["estimated_tokens"],
+    )
+    content = packet.get("content")
+    if not isinstance(content, str) or packet["too_large"] is True:
+        return {**result, "content_omitted": "source-token-bound"}
+    if len(content.encode("utf-8")) > _TEST_SOURCE_BYTES:
+        return {**result, "content_omitted": "source-byte-bound"}
+    return {**result, "content": content, "content_complete": True}
+
+
 def _member_tests(
     structure: RepositoryStructure, node: LocalityNode, definition: Mapping[str, object]
 ) -> dict[str, object]:
@@ -211,8 +300,10 @@ def _member_tests(
         if not test_callers
         else None
     )
+    test_definition = _member_test_definition(structure, test_callers, mentions)
     return {
         "exact_test_callers": _sample(test_callers),
+        **({"test_definition": test_definition} if test_definition is not None else {}),
         **(
             {"definition_option_test_mentions": mentions}
             if mentions is not None

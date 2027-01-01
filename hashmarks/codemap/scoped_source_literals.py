@@ -11,6 +11,7 @@ from hashmarks.paths import normalize_relative_path
 
 from .python_option_call_context import attach_option_call_context
 from .repository_observation import evidence_identity
+from .source_member_reuse import source_member_once
 
 if TYPE_CHECKING:
     from .repository_source import RepositorySource
@@ -28,6 +29,7 @@ class _LiteralSetState:
     max_member_bytes: int
     context_lines: int
     python_option_call_context: bool = False
+    reuse_member: bool = False
     members: list[dict[str, object]] = field(default_factory=list)
     observed_bytes: int = 0
     complete: bool = True
@@ -91,9 +93,13 @@ class ScopedSourceLiteralsMixin:
                 empty,
                 0,
             )
-        member, raw = self._bounded_source_observation(
-            path,
-            min(state.max_total_bytes - state.observed_bytes, state.max_member_bytes),
+        byte_bound = min(
+            state.max_total_bytes - state.observed_bytes, state.max_member_bytes
+        )
+        member, raw = (
+            source_member_once(self, path, max_bytes=byte_bound)
+            if state.reuse_member
+            else self._bounded_source_observation(path, byte_bound)
         )
         record = {
             "path": path,
@@ -312,8 +318,11 @@ class ScopedSourceLiteralsMixin:
         max_member_bytes: int = 1_048_576,
         context_lines: int = 0,
         python_option_call_context: bool = False,
+        reuse_member: bool = False,
     ) -> dict[str, object]:
         """One stable source read per member, with qualified per-literal counts."""
+        if type(reuse_member) is not bool:
+            raise ValueError("reuse_member must be a boolean")
         if type(python_option_call_context) is not bool:
             raise ValueError("python_option_call_context must be a boolean")
         if TYPE_CHECKING:
@@ -330,6 +339,7 @@ class ScopedSourceLiteralsMixin:
             max_member_bytes=max_member_bytes,
             context_lines=context_lines,
             python_option_call_context=python_option_call_context,
+            reuse_member=reuse_member,
         )
         for path in state.paths:
             record, hits, consumed = self._scoped_literal_set_member(path, state)

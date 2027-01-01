@@ -1,0 +1,25 @@
+"""Warm member vs member-and-exact-test-source: actual native CLI."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+producer,old,corpus,state,targets_file,out=(Path(x).resolve() for x in sys.argv[1:])
+targets=sorted({x["target"] for x in json.loads(targets_file.read_text())})
+records=[]
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+def call(label,target,round,args,old_arm):
+    env={**base_env,**({"PYTHONPATH":str(old)} if old_arm else {})}
+    start=time.perf_counter_ns()
+    run=subprocess.run([str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state),*args],cwd=corpus,env=env,capture_output=True,check=True)
+    records.append({"label":label,"target":target,"round":round,"ns":time.perf_counter_ns()-start,"text":run.stdout.decode()})
+    out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+    return json.loads(run.stdout)
+for i in range(3):
+    for j,target in enumerate(targets):
+        both={}
+        for label in ("old","new") if (i+j)%2==0 else ("new","old"):
+            both[label]=call(label,target,i,["structural-locality",target,"--result-mode","member"],label=="old")
+        selected=both["new"]["related_tests"].get("test_definition")
+        if selected and selected["content_complete"]:
+            follow=call("old-follow",target,i,["source",selected["path"]+"::"+selected["qualname"],"--budget","384"],True)
+            assert follow["content"]==selected["content"]
+        print(i,target,selected and selected.get("content_complete"),flush=True)
