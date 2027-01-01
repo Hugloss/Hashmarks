@@ -126,17 +126,16 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         self._db = sqlite3.connect(self.db_path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         configure_sqlite_connection(self._db)
-        # Serialize schema checks and creation so a concurrent first open
-        # cannot discard partially initialized tables during index creation.
-        self._db.execute("BEGIN IMMEDIATE")
-        if not self._schema_is_current():
-            self._discard_incompatible_schema_locked()
-        # executescript() commits an active transaction before running.
-        # Put BEGIN IMMEDIATE inside the script so schema publication stays
-        # serialized until its final COMMIT.
+        # A current map can be opened while a WAL writer publishes. Recheck
+        # incompatible state under writer authority before discarding it.
+        with sqlite_transaction(self._db):
+            current = self._schema_is_current()
+        if not current:
+            self._discard_incompatible_schema()
+        # A deferred transaction takes the writer lock only for missing DDL.
         self._db.executescript(
             """
-            BEGIN IMMEDIATE;
+            BEGIN;
             CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS file_map (
               path TEXT PRIMARY KEY,
@@ -557,19 +556,25 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         with self._lock:
             if self._db.in_transaction:
                 raise RuntimeError("cannot bind workspace inside an active transaction")
-            with sqlite_transaction(self._db, begin="BEGIN IMMEDIATE"):
-                row = self._db.execute(
-                    "SELECT value FROM meta WHERE key=?", (key,)
-                ).fetchone()
-                if row is not None:
-                    bound = str(row[0])
-                    if bound != canonical:
-                        raise WorkspaceStateMismatchError(
-                            "CodeMap state directory is already bound to a different workspace: "
-                            f"{bound!r} != {canonical!r}"
-                        )
-                    return
 
+            # A published binding is immutable. Only a first claim needs
+            # writer authority, with a second lookup after acquiring it.
+            def already_bound() -> bool:
+                bound = self.meta(key)
+                if bound is None:
+                    return False
+                if bound != canonical:
+                    raise WorkspaceStateMismatchError(
+                        "CodeMap state directory is already bound to a different workspace: "
+                        f"{bound!r} != {canonical!r}"
+                    )
+                return True
+
+            if already_bound():
+                return
+            with sqlite_transaction(self._db, begin="BEGIN IMMEDIATE"):
+                if already_bound():
+                    return
                 existing = (
                     self._db.execute("SELECT 1 FROM file_map LIMIT 1").fetchone()
                     is not None

@@ -150,3 +150,23 @@ def test_clean_preserves_external_workspace_binding(tmp_path: Path) -> None:
         WorkspaceStateMismatchError, match="already bound to a different workspace"
     ):
         CodeMap(repo_b, state_dir=state, artifact_db=tmp_path / "b-artifacts.sqlite3")
+
+
+def test_new_reader_observes_committed_map_during_publication(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    state = tmp_path / "state"
+    artifacts = tmp_path / "artifacts.sqlite3"
+    _repo(repo, symbol="published_symbol")
+    with CodeMap(repo, state_dir=state, artifact_db=artifacts) as writer:
+        writer.index.sync()
+        generation = writer.index.status()["generation"]
+        with writer.store.publication_transaction():
+            next_generation = writer.store.bump_generation()
+            with CodeMap(repo, state_dir=state, artifact_db=artifacts) as reader:
+                assert reader.index.status()["generation"] == generation
+                assert reader.search.find("published_symbol")
+                assert reader.source.grep("published_symbol")["matches"]
+            with pytest.raises(WorkspaceStateMismatchError):
+                CodeMap(tmp_path, state_dir=state, artifact_db=artifacts)
+            assert writer.store.generation() == next_generation
+        assert writer.index.status()["generation"] == next_generation

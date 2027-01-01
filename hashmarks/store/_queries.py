@@ -53,7 +53,9 @@ def configure_symbol_indexes(db: sqlite3.Connection) -> None:
     db.create_function(_SYMBOL_LOWER, 1, str.lower, deterministic=True)
     # Match locality_target_parts without maintaining a second Unicode space list.
     db.create_function("hashmarks_strip", 1, str.strip, deterministic=True)
-    with sqlite_transaction(db, begin="BEGIN IMMEDIATE"):
+
+    def stale_indexes() -> list[tuple[str, str]]:
+        stale = []
         for column in ("name", "qualname"):
             index = f"symbol_{column}_lower_idx"
             definition = f"CREATE INDEX {index} ON symbol({_SYMBOL_LOWER}({column}))"
@@ -61,10 +63,15 @@ def configure_symbol_indexes(db: sqlite3.Connection) -> None:
                 "SELECT sql FROM sqlite_master WHERE type='index' AND name=?",
                 (index,),
             ).fetchone()
-            if row is not None and row[0] == definition:
-                continue
-            db.execute(f"DROP INDEX IF EXISTS {index}")
-            db.execute(definition)
+            if row is None or row[0] != definition:
+                stale.append((index, definition))
+        return stale
+
+    if stale_indexes():
+        with sqlite_transaction(db, begin="BEGIN IMMEDIATE"):
+            for index, definition in stale_indexes():
+                db.execute(f"DROP INDEX IF EXISTS {index}")
+                db.execute(definition)
 
 
 # Keep the coverage count and bounded overlap sample on the same admission
