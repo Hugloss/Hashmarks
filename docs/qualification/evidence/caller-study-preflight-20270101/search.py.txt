@@ -1,0 +1,143 @@
+"""Fixed public read and word-search diagnostic. No workers or correctness scores."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+if not __debug__ or os.sched_getaffinity(0) != {0, 1}:
+    raise RuntimeError("Enable assertions on CPUs 0,1")
+
+src, es, reviewed, receipts = (Path(arg).resolve() for arg in sys.argv[1:])
+manifest = src / "benchmarks/repository_evaluation/manifests/caller_review_v1"
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def git(path, *args):
+    return subprocess.check_output(["git", *args], cwd=path, text=True).strip()
+
+
+raw = (manifest / "preregistration.json").read_bytes()
+assert sha(raw) == "414314908d843f7eee204c22f12ab12c620190fcdd0b8e84ce55736ce6aee586"
+plan = json.loads(raw)
+for root, field in [(es, "evalshot"), (reviewed, "reviewed_source")]:
+    pin = plan[field]
+    assert git(root, "rev-parse", "HEAD", "HEAD^{tree}").splitlines() == [
+        pin["commit"],
+        pin["tree"],
+    ]
+    assert not git(root, "status", "--porcelain")
+for name, digest in plan["inputs_sha256"].items():
+    assert sha((manifest / name).read_bytes()) == digest
+
+sys.path.insert(0, str(es))
+from scripts.agent_economics.bounded_process import ProcessLimits, run_bounded
+
+fixtures = json.loads((manifest / "fixtures.json").read_bytes())
+cases = json.loads((manifest / "cases.json").read_bytes())
+images = {}
+for line in receipts.read_bytes().splitlines():
+    row = json.loads(line)
+    entry = (row["input_sha256"], row.get("after_sha256"))
+    assert images.setdefault(row["case"], entry) == entry
+assert set(images) == {case["id"] for case in cases}
+env = dict(
+    PATH=os.environ["PATH"],
+    LC_ALL="C",
+    GIT_CONFIG_GLOBAL=os.devnull,
+    GIT_CONFIG_NOSYSTEM="1",
+)
+
+
+def probe(ws, argv, *, addresses=False):
+    start = time.monotonic_ns()
+    result = run_bounded(
+        repository_root=ws,
+        argv=argv,
+        environment=env,
+        inherit_environment=False,
+        limits=ProcessLimits(
+            timeout_seconds=60, max_stdout_bytes=50000000, max_stderr_bytes=2000000
+        ),
+    )
+    ms = round((time.monotonic_ns() - start) / 1000000, 2)
+    assert result.return_code == 0 and not result.stderr
+    data = result.stdout
+    summary = dict(
+        ms=ms, bytes=len(data), lines=len(data.splitlines()), stdout_sha256=sha(data)
+    )
+    if addresses:
+        summary["addresses"] = sorted(
+            ":".join(r.split(":", 2)[:2]) for r in data.decode().splitlines()
+        )
+    return summary
+
+
+def observe(case, ws):
+    target = "core.py"
+    names = {"multi": "price|tax|total", "replacement": "price"}.get(case, "render")
+    if case == "review751":
+        target = "hashmarks/codemap/navigation_body_dump.py"
+        names = "_render|_call|_fields|_scalar|_sequence|try_body_dump"
+        git(reviewed, "checkout-index", "--all", "--prefix=" + str(ws) + "/")
+    pattern = r"\b(" + names + r")\b"
+    result = {"pattern": pattern, "module": target}
+    for phase, expected in zip(("before", "after"), images[case], strict=True):
+        if expected is None:
+            continue
+        if case in fixtures:
+            files = fixtures[case][phase]
+            for f in ws.iterdir():
+                if f.name not in files:
+                    f.unlink()
+            for name, value in files.items():
+                assert Path(name).name == name
+                (ws / name).write_bytes(value.encode())
+        obs = {
+            f.relative_to(ws).as_posix(): sha(f.read_bytes())
+            for f in ws.rglob("*")
+            if f.is_file()
+        }
+        assert (
+            sha(
+                json.dumps(
+                    obs, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+                ).encode()
+            )
+            == expected
+        )
+        grep = ["git", "grep", "--no-index", "--threads=2", "-n", "-E"]
+        result[phase] = {
+            "input_sha256": expected,
+            "read": probe(ws, ["cat", "-n", target]),
+            "search": probe(
+                ws, [*grep, pattern, "--", "*.py"], addresses=case in fixtures
+            ),
+        }
+        # Selected after seeing the public misses. These searches are separate
+        # from the fixed read/search diagnostic and from the worker study.
+        if case in ("mixed", "partial", "indirect"):
+            terms = "draw|getattr" if case == "indirect" else "getattr"
+            extra = r"\b(" + terms + r")\b"
+            hit = probe(ws, [*grep, extra, "--", "*.py"], addresses=True)
+            result[phase]["exploratory_search"] = {"pattern": extra, **hit}
+    return result
+
+
+report = {
+    "scope": "public word matches only",
+    "git": git(src, "--version"),
+    "cases": {},
+    "worker_attempts": 0,
+}
+for row in cases:
+    with tempfile.TemporaryDirectory() as tmp:
+        report["cases"][row["id"]] = observe(row["id"], Path(tmp))
+print(json.dumps(report, indent=2, sort_keys=True))

@@ -1,0 +1,385 @@
+"""Offline #851 plan preview. No admission, execution or results."""
+
+import hashlib
+import itertools
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+LOCK = "414314908d843f7eee204c22f12ab12c620190fcdd0b8e84ce55736ce6aee586"
+BLOCKED = "controller-preview-only"
+
+
+def require(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def canonical(obj):
+    return json.dumps(
+        obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode()
+
+
+def write(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(canonical(obj) + b"\n")
+
+
+def git(path, *args, data=b""):
+    env = dict(
+        PATH=os.environ["PATH"], GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1"
+    )
+    for role in ("AUTHOR", "COMMITTER"):
+        env["GIT_" + role + "_NAME"] = "Preview"
+        env["GIT_" + role + "_EMAIL"] = "preview@example.invalid"
+        env["GIT_" + role + "_DATE"] = "2000-01-01T00:00:00Z"
+    return (
+        subprocess.check_output(
+            ["git", *args], cwd=path, input=data, timeout=15, env=env
+        )
+        .decode()
+        .strip()
+    )
+
+
+def empty_source(path):
+    # A real, reproducible empty parent for the fixture-only inputs.
+    path.mkdir()
+    git(path, "init", "--bare", "--quiet", "--object-format=sha1")
+    tree = git(path, "mktree")
+    commit = git(path, "commit-tree", tree, data=b"Offline preview\n")
+    return dict(
+        url="urn:caller-851:empty", commit=commit, tree=tree, history="commit-only"
+    )
+
+
+def schedule(ids, axes, replicates):
+    pairs = []
+    for case in ids:
+        key = "|".join(("caller-851-v1", case, *axes))
+        first = hashlib.sha256(key.encode()).digest()[0] % 2
+        for index, rep in enumerate(replicates):
+            arms = [axes[-1], "candidate"]
+            if first ^ index:
+                arms.reverse()
+            pairs.extend(
+                dict(task_id=case, condition_id=arm, replicate_id=rep) for arm in arms
+            )
+    return pairs
+
+
+def stage_tasks(root, lock, cases, fixtures, answers, empty):
+    budgets = lock["design"]["attempt_budgets"]
+    source = lock["reviewed_source"]
+    reviewed = dict(
+        url="https://github.com/" + source["repo"] + ".git",
+        commit=source["commit"],
+        tree=source["tree"],
+        history="commit-only",
+    )
+    for row in cases:
+        name = row["id"]
+        files = []
+        if name in fixtures:
+            fixture = fixtures[name]
+            for target, text in fixture["before"].items():
+                require(
+                    Path(target).name == target and target not in ("", ".", ".."),
+                    "path",
+                )
+                artifact = f"inputs/{name}/{target}"
+                dest = root / artifact
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(text.encode())
+                files.append(
+                    dict(
+                        artifact=artifact,
+                        target=target,
+                        sha256=fixture["before_sha256"][target],
+                    )
+                )
+        task = dict(
+            id=name,
+            version=1,
+            mode="read_only",
+            prompt=row["prompt"],
+            mutation=None,
+            repository=row.get(
+                "repository", reviewed if name == "review751" else empty
+            ),
+            fixtures=files,
+            oracle=dict(
+                adapter=lock["evalshot"]["adapter"],
+                identity=dict(id=name, version="1"),
+                configuration=dict(expected=answers[name]),
+            ),
+            budgets=dict(
+                timeout_seconds=budgets["seconds"],
+                max_tool_calls=budgets["tool_calls"],
+                max_output_bytes=budgets["output_bytes"],
+            ),
+            contamination=dict(allowed_change_globs=[], allowed_generated_globs=[]),
+        )
+        write(root / "tasks" / (name + ".json"), task)
+
+
+def stage_design(root, name, design, ids, axes):
+    interface, cache, effort, comparator = axes
+    reps = design["replicate_ids"]
+    conditions = []
+    for arm in (comparator, "candidate"):
+        write(
+            root / "subjects" / (arm + ".json"),
+            dict(
+                id=arm,
+                adapter=BLOCKED,
+                kind="preview",
+                identity=dict(id=arm, version="1"),
+                capabilities=[],
+                configuration=dict(interface_stratum=interface, cache_stratum=cache),
+            ),
+        )
+        conditions.append(
+            dict(
+                id=arm,
+                subject=arm,
+                agent="preview",
+                trials=len(reps),
+                replicate_ids=reps,
+            )
+        )
+    write(
+        root / "agents/preview.json",
+        dict(
+            id="preview",
+            adapter=BLOCKED,
+            identity=dict(id="preview", version="1"),
+            capabilities=[],
+            configuration=dict(
+                requested_model=design["model"],
+                requested_effort=effort,
+                requested_host=design["host"],
+                preregistration_sha256=LOCK,
+            ),
+        ),
+    )
+    order = schedule(ids, axes, reps)
+    write(
+        root / "experiment.json",
+        dict(
+            id=name,
+            version=1,
+            suite=name,
+            tasks=ids,
+            conditions=conditions,
+            execution_order=order,
+            scoring=dict(id=BLOCKED, version=1, metrics=["correct"]),
+        ),
+    )
+    return order
+
+
+def inspect_inputs(root, cases, fixtures, answers):
+    from benchmarks.adapters.registry import (
+        AdapterConfigurationError,
+        build_oracle,
+        build_subject,
+    )
+    from benchmarks.harness.admission import stage_task_inputs
+    from benchmarks.harness.model import TrialContext
+    from benchmarks.harness.suite import load_suite
+
+    suite = load_suite(root)
+    for value in suite.subjects.values():
+        try:
+            build_subject(value)
+        except AdapterConfigurationError as exc:
+            require(
+                str(exc) == f"unknown subject adapter: {BLOCKED}", "adapter failure"
+            )
+        else:
+            raise ValueError("preview cannot have an executable subject")
+    for row in cases:
+        name = row["id"]
+        task = suite.tasks[name]
+        require(task["prompt"] == row["prompt"], "prompt")
+        oracle = build_oracle(
+            task["oracle"], timeout_seconds=task["budgets"]["timeout_seconds"]
+        )
+        require(
+            oracle.strict and canonical(oracle.expected) == canonical(answers[name]),
+            "oracle",
+        )
+        if name in fixtures:
+            workspace = root / "checks" / name
+            workspace.mkdir(parents=True)
+            ctx = TrialContext(workspace=workspace, control_root=root, environment={})
+            stage_task_inputs(ctx, suite, task)
+            actual = {p.name: sha(p.read_bytes()) for p in workspace.iterdir()}
+            require(actual == fixtures[name]["before_sha256"], "fixture image")
+
+
+def preview(tmp, es, lock, cases, fixtures, answers, *, split):
+    design = lock["design"]
+    ids = [row["id"] for row in cases]
+    empty = empty_source(tmp / "empty.git")
+    all_ids, plans = set(), {}
+    axes_list = itertools.product(
+        *(design[k] for k in ("interfaces", "cache", "efforts", "comparators"))
+    )
+    for axes in axes_list:
+        name = split + "-" + "-".join(axes)
+        root = tmp / name
+        stage_tasks(root, lock, cases, fixtures, answers, empty)
+        order = stage_design(root, name, design, ids, axes)
+        inspect_inputs(root, cases, fixtures, answers)
+
+        def benchmark(command):
+            raw = subprocess.check_output(
+                ["./benchmark", command, "--suite", str(root)],
+                cwd=es,
+                timeout=30,
+                env=dict(
+                    os.environ,
+                    UV_PYTHON="3.11",
+                    UV_OFFLINE="1",
+                    PYTHONDONTWRITEBYTECODE="1",
+                ),
+            )
+            return json.loads(raw)
+
+        require(
+            benchmark("validate-suite")
+            == dict(
+                suite=name,
+                experiment=name,
+                agents=1,
+                subjects=2,
+                tasks=len(ids),
+                trials=len(order),
+            ),
+            "suite",
+        )
+        plan = benchmark("plan")
+        require(
+            [{k: row[k] for k in order[0]} for row in plan] == order, "assignment order"
+        )
+        require(
+            all(
+                row["trial"] == design["replicate_ids"].index(row["replicate_id"])
+                for row in plan
+            ),
+            "replicate mapping",
+        )
+        all_ids.update(row["definition_id"] for row in plan)
+        plans[name] = plan
+
+    require(
+        len(plans) == 16
+        and len(all_ids)
+        == design["planned_public" if split == "public" else "reserved_uncommitted"][
+            "attempts"
+        ],
+        "preview definition count",
+    )
+    return dict(
+        kind="offline-" + split + "-plan-preview",
+        live_admitted=False,
+        attempts_run=0,
+        preregistration_sha256=LOCK,
+        evalshot_commit=lock["evalshot"]["commit"],
+        preview_suites=len(plans),
+        assignments_per_suite=len(ids) * 4,
+        unique_definition_ids=len(all_ids),
+        pairs=len(all_ids) // 2,
+        case_count=len(ids),
+        strict_oracle_objects=len(answers),
+        synthetic_before_images_per_suite=len(fixtures),
+        reviewed_tree_materialized=False,
+        exposure_verified=False,
+        transition_verified=False,
+        plan_map_sha256=sha(canonical(plans)),
+    )
+
+
+def main():
+    if len(sys.argv) != 4:
+        raise SystemExit(
+            "usage: preview.py.txt PUBLIC_INPUT_DIR EVALSHOT_ROOT PRIVATE_INPUT_DIR"
+        )
+    public, es, private = (Path(arg).resolve() for arg in sys.argv[1:])
+    first, second = private / "answers_a.json", private / "answers_b.json"
+    raw = (public / "preregistration.json").read_bytes()
+    require(sha(raw) == LOCK, "preregistration")
+    lock = json.loads(raw)
+    require(lock["live_admitted"] is False, "scope")
+    require(
+        os.sched_getaffinity(0) == set(lock["design"]["cpu_affinity"]), "CPU affinity"
+    )
+    pin = lock["evalshot"]
+    identity = git(es, "rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+    require(identity == [pin["commit"], pin["tree"]], "checkout")
+    require(not git(es, "status", "--porcelain"), "dirty checkout")
+    docs = {}
+    for filename in ("cases.json", "fixtures.json", "synthetic-controls.json"):
+        raw = (public / filename).read_bytes()
+        require(sha(raw) == lock["inputs_sha256"][filename], filename)
+        docs[filename] = json.loads(raw)
+    answers = json.loads(first.read_bytes())
+    require(
+        canonical(answers) == canonical(json.loads(second.read_bytes())),
+        "answer mismatch",
+    )
+    require(
+        sha(canonical(answers["review751"]))
+        == lock["reviewed_source"]["expected_object_sha256"],
+        "review751",
+    )
+    controls = {**docs["synthetic-controls.json"], "review751": answers["review751"]}
+    require(canonical(answers) == canonical(controls), "controls")
+    sys.path.insert(0, str(es))
+    check = json.loads(Path(__file__).with_name("adjudication.json").read_bytes())
+    selection = [
+        json.loads((private / ("holdout_" + label + ".json")).read_bytes())
+        for label in "ab"
+    ]
+    require(
+        sha(canonical(selection)) == check["private_selection_sha256"],
+        "private selection",
+    )
+    require(sha(canonical(answers)) == check["public_answers_sha256"], "public answers")
+    rows = [
+        dict(
+            id=r["id"],
+            prompt=r["prompt"],
+            repository=dict(
+                url="https://github.com/" + r["repository"] + ".git",
+                commit=r["commit"],
+                tree=r["tree"],
+                history="commit-only",
+            ),
+        )
+        for r in selection
+    ]
+    result = {}
+    for split, cases, fixtures, expected in (
+        ("public", docs["cases.json"], docs["fixtures.json"], answers),
+        ("private", rows, {}, {r["id"]: r["expected"] for r in selection}),
+    ):
+        with tempfile.TemporaryDirectory(prefix="caller851-") as path:
+            result[split] = preview(
+                Path(path), es, lock, cases, fixtures, expected, split=split
+            )
+    print(json.dumps(result, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

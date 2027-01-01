@@ -1,0 +1,204 @@
+# Caller review on the merged revision
+
+1 January 2027 · Hashmarks #851 · model-free preflight on CPUs 0 and 1
+
+**Keep #851 open.** One explicit request now returns the expected direct
+locations for the #751 review. The added evidence costs 1,856 bytes on the
+CLI. Six indirect or dynamic locations are still missing across the public
+cases. No measured agent chose a tool, made a decision or incurred model
+usage in this study.
+
+## What changed for a reviewer
+
+For #751 the five changed helpers have 11 local call lines. The twelfth
+location is the external production caller of unchanged try_body_dump.
+Both versions also list nine unresolved locations, including a same-name
+method. The static observation cannot settle all external runtime uses.
+The original search command is unknown.
+
+The comparison uses Hashmarks through #842 and the merged tree through
+#864. It counts the locations returned by the specified requests. For
+the two profile cases the candidate opts into --callers. The old profile
+reported counts. All 17 newly visible direct locations come from these
+two requests. The baseline could already recover lines with separate
+lookups. See [the single-target comparison](../changed-signatures-20270101/REPORT.md.txt).
+
+| Public case | Exact locations, old → new | Other use locations, old → new | CLI stdout bytes, old → new | Numbered read + word search bytes |
+| --- | ---: | ---: | ---: | ---: |
+| #751, six targets | 0 → 12 of 12 | nine unresolved in both | 13,618 → 15,474 | 30,632 |
+| Mixed method callers | 1 → 1 of 1 | 0 → 4 of 5 | 2,072 → 3,343 | 556 |
+| Full method preview | none expected | 5 → 6 of 6 | 3,335 → 3,591 | 517 |
+| Renamed re-export | 1 → 1 of 1 | 0 → 1 of 1 | 2,043 → 2,151 | 111 |
+| Indirect uses | 1 → 1 of 1 | 2 → 2 of 6 | 3,243 → 3,236 | 192 |
+| Partial snapshot | none expected | 0 → 0 of 1 | 1,773 → 1,766 | 65 |
+| Three signatures | 0 → 5 of 5 | none expected | 4,998 → 5,681 | 489 |
+| Total locations | 3 → 20 of 20 | 7 → 13 of 19 | | |
+
+These are single-view totals. Count each target, file and line once, even
+if the line calls that target twice. Two different targets on the same line
+remain separate. No extra exact location appeared. The historical nine
+unresolved candidates are a separate check. An empty expected category
+has no recovery rate.
+
+Other uses count matching file and line addresses in possible references.
+Shown rows account for 6 → 9 and extra locators for 1 → 4. A locator can
+guide another read. Neither a matching spelling nor an address establishes
+a binding or execution. Imports, declarations and incidental mentions are
+listed separately in locations.json. These results do not score a reviewer's
+interpretation or the correctness of classifications.
+
+**Equal-count replacement (#849).** The eighth case uses three calls.
+The controller observed a.py:2::old, installed the second image and saw
+b.py:2::new in the same workspace and state. All 11 dimension deltas were
+zero. Only the candidate delta listed the removal and addition. A rename
+remains unproven. Both CLI views took 4,571 bytes per endpoint. The delta
+grew from 1,642 to 2,535 bytes. Keep this transition separate from the
+location totals. This exercises the observer side of the edit, with no
+evidence of a worker's first read.
+
+## Where a follow-up helped
+
+- Mixed (#843) exposed the four dotted sites and missed the literal lookup
+  in a_dynamic.py. The saturation case (#844) also exposed the fifth site.
+- The renamed callback (#845) became visible. Passing a value to map
+  does not guarantee its execution.
+- The indirect preview (#846) retained the callback and literal lookup.
+  It omitted nine mentions overall. The four expected misses are registration,
+  injection, a decorator and a computed lookup in use.py. The source exercise
+  counts the computed getattr as a lookup regardless of the runtime key.
+  This distinction matters when applying the frozen rule.
+- The partial export (#847) omitted client.py:2. Its selected source scan
+  was complete, source freshness unknown and negative evidence inadmissible.
+  The files cannot establish absence outside the export.
+
+The numbered read plus one whole-word Python search uses the supplied
+names. For #751 this returned 175 source lines and 239 matching lines.
+It required fewer bytes on every small synthetic example and more on
+#751. Matches include declarations and unrelated text. Searching only
+the original spelling can miss aliases and computed lookups.
+
+After seeing the misses, we searched for getattr on the mixed and partial
+images and draw or getattr on the indirect image. These three follow-ups
+returned 586 bytes across 13 lines, covering all six missed addresses
+along with seven other lines including a comment and a shadowed name.
+Keep this diagnostic separate
+from the fixed search and any estimate of voluntary discovery.
+
+## Measurement boundaries
+
+The inputs are the historical #751 checkout exported without Git metadata
+and seven frozen fixtures. The two observer installations have the same
+dependency lock. See readiness.json for exact revisions and versions.
+The candidate includes #854, #856, #857, #858, #860, #862 and #864.
+This sample does not qualify every mode, incomplete-read path, host,
+large target list or documentation change in those PRs.
+
+For the other five single-target cases, use depth zero and the modes
+member-brief (mixed), dependents-context (saturation and indirect) and
+dependents (facade and partial). The replacement uses the default view.
+These targeted diagnostics were chosen by the controller. No worker was
+given these commands.
+
+Each case uses a fresh workspace, home, state and control directory per
+revision, client and cache setting. Cold starts empty. Warm performs
+one EvalShot HashmarksSubject.prepare sync first. An early dry run used
+an obsolete metrics field and stopped. The fresh collection reads
+measurements and retains sync_ms separately. We checked source identity,
+launcher digest, fixture bytes and the unchanged source after each read.
+The MCP client used a real stdio server. Each text mirror decoded to the
+structured result.
+
+The 64 sessions returned 80 tool results. Canonical JSON agreed in
+all 40 matched CLI/MCP comparisons, including both endpoints and the
+replacement delta. No location summary differed from the cold CLI view
+of its own revision. Agreement includes the same omissions in both
+interfaces. Formatting, tool names and byte counts can differ.
+
+packets.jsonl records request wall times and bytes. CLI bytes include
+the stdout newline. CLI elapsed time includes process startup. MCP measures
+the text field and tool call interval after initialization, with opening
+the session and catalog acquisition timed separately. Neither counts MCP
+framing, provider usage or the model's rendering. Catalogs list 15 tools
+in both revisions and take 26,157 → 26,366 compact JSON bytes. Absolute
+launcher digests can vary with installation paths. This single shared-host
+pass supports no speed or token claim.
+
+## EvalShot and next decision
+
+The original v1 manifest stays unchanged. Two separate agent contexts
+independently read the public sources and agreed with the controls and
+historical answer commitment. Two selectors reserved two cases from
+different public repositories outside the previous paired corpora.
+Two further reviewers checked both source pins, witnesses and answers.
+These are separate sessions in the same model family. The private
+selection followed the implementation. It cannot retroactively establish
+blindness for prior tuning. Keep the controller records separate from all
+workers, reverify witnesses and check contamination before use.
+
+EvalShot's strict expected-json-v2 oracle accepted 16 public and four
+private source checks, rejected the 20 empty answers and passed the seven
+positive and nine negative frozen controls. No model result was graded.
+The controller validated and planned 16 suites per split. Each crosses
+interface, cache, effort and comparator. Each case repeats twice in
+reversed order. Bare and baseline comparisons get distinct candidate
+slots. assignments.json commits to 512 public and 128 private definitions.
+All 320 pairs remain unlaunched. No preview participant can run. The
+preview stages the seven synthetic before images, leaving actual worker
+source admission and the edit barrier unverified.
+
+The separate native runtime check failed for bare and Hashmarks in both
+fresh-home configurations. The app server reached thread/start, where the
+sandbox could not open a loopback netlink socket to load instructions.
+No model turn started. See readiness.json. The failure cannot be counted
+as non-use, a wrong answer or a trial. The generic adapter's --full-auto
+option was rejected by the pinned CLI in a help check. The native path's
+--approve-for-me does not attest the required read-only exposure.
+
+Next, EvalShot needs a compatible isolated host and a verified live adapter.
+Bind the effective model and effort, enforce the assigned read-only tools,
+separate cold from pre-synced setup and verify the replacement edit between
+turns. Collect provider tokens including tool definitions and follow-ups,
+failures, unavailable tools and voluntary non-use. Independently review
+result classes. Preserve all planned pairs, including missing members.
+Compare separately against both controls under the v1 thresholds. Accuracy,
+paired differences, uncertainty and the 20% token and 30% follow-up targets
+are unresolved. The broader #691 study has different tasks.
+
+## Reproduce
+
+Use four clean checkouts pinned in readiness.json. Set C, B, R and ES to
+absolute paths for candidate, baseline, reviewed source and EvalShot.
+Set E to this evidence directory and OUT to a fresh external directory.
+Run each Hashmarks install with uv sync --frozen --extra mcp --no-dev
+and Python 3.12.16 in its own root. Use Linux with CPUs 0,1 available,
+Git 2.56.1, the EvalShot environment and Python assertions enabled.
+Keep the captured files outside all four checkouts.
+
+    export HASHMARKS_NO_UPDATE_CHECK=1 UV_PYTHON=3.12
+    MAN="$C/benchmarks/repository_evaluation/manifests/caller_review_v1"
+    PY="$C/.venv/bin/python"
+    mkdir -p "$OUT"
+    taskset -c 0,1 "$PY" -I "$MAN/verify.py" "$ES" "$R"
+    for case in mixed saturation facade indirect partial multi replacement review751
+    do
+        taskset -c 0,1 "$PY" -I "$E/observe.py.txt" "$ES" "$B" "$C" "$R" "$OUT/packets" --case "$case" || exit 1
+    done
+    taskset -c 0,1 "$PY" -I "$E/compare.py.txt" "$C" "$OUT/packets" "$OUT"
+    taskset -c 0,1 "$PY" -I "$E/search.py.txt" "$C" "$ES" "$R" "$OUT/packets.jsonl" > "$OUT/search.json"
+
+Inspect differences_from_cold_cli and equality before comparing totals.
+Receipt timings vary. Controller checks additionally need the verified
+private bundle extracted as PRIVATE, Python 3.11.18 as PY311 and a primed
+offline EvalShot environment. The preview uses EvalShot's validate-suite
+and plan commands with temporary, deliberately unregistered participants.
+
+    taskset -c 0,1 "$PY311" -I "$E/adjudicate.py.txt" "$C" "$ES" "$PRIVATE" > "$OUT/adjudication.json"
+    cmp "$OUT/adjudication.json" "$E/adjudication.json" || exit 1
+    taskset -c 0,1 "$PY311" -I "$E/preview.py.txt" "$MAN" "$ES" "$PRIVATE" > "$OUT/assignments.json"
+    cmp "$OUT/assignments.json" "$E/assignments.json"
+
+For the separate readiness check, use a sterile environment with Codex CLI
+0.172.0 and set HASHMARKS_BENCH_SOURCE to C, BENCHMARK_AGENT to codex-native
+and BENCHMARK_SUITE_PATH to the suite in readiness.json in a local env file.
+From ES run ./benchmark check --agent codex-native --env-file "$ENV_FILE"
+under the same two-core affinity. Preserve host isolation on failure.

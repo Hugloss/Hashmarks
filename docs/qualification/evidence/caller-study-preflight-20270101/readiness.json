@@ -1,0 +1,65 @@
+{
+  "date": "2027-01-01",
+  "issue": "Hugloss/Hashmarks#851",
+  "kind": "controller and observer preflight",
+  "live_admitted": false,
+  "cpu_affinity": [0, 1],
+  "hashmarks": {
+    "baseline": "6bb411e1bcc7f206ef71b4952d4f5a09662891ca",
+    "candidate": "ea5a2d7a16c44b6074ccb29301eccdc52f4e1274",
+    "candidate_tree": "b5c6e683147aa76362059e85e9e888acef229bc0",
+    "reviewed_input": "662009ca7b5fe98d25b05fe7af08d8af7b8720fa",
+    "uv_lock_sha256_both": "7eed233364bf186fbd7632e798750a2c9c767d3290a4503f2881404fda1426c7",
+    "observer_python": "3.12.16",
+    "mcp": "2.2.0"
+  },
+  "evalshot": {
+    "revision": "9c4b7077831edc944c6fa0ec767880a3301fe9c7",
+    "tree": "817a97dd9f22eeaf0027979ab6cff5053662e306",
+    "controller_python": "3.11.18",
+    "synthetic_grader_positive_controls_accepted": 7,
+    "synthetic_grader_negative_controls_rejected": 9,
+    "preview_participant": "controller-preview-only",
+    "registered_participant": false
+  },
+  "controller_archive_sha256": "6ed073082ba7a7d462d621b6e4c7d8749ba08ba3043659a0e08a90402c610675",
+  "host_check": {
+    "purpose": "separate runtime readiness check only",
+    "suite": "benchmarks/suites/repository-intelligence/native-evidence-pilot-v1",
+    "agent": "codex-native",
+    "codex": "0.172.0",
+    "codex_sha256": "ad83b94c093f0cdd8176a6bc8005a461bdf23a759863e157d40f562b8a9d664d",
+    "default_clean_home": {
+      "bare": "native-plugin-rpc-response-invalid",
+      "hashmarks": "native-plugin-rpc-response-invalid",
+      "exit": 2
+    },
+    "read_only_clean_home": {
+      "bare": "native-plugin-rpc-response-invalid",
+      "hashmarks": "native-plugin-rpc-response-invalid",
+      "exit": 2
+    },
+    "diagnostic": {
+      "method": "thread/start",
+      "rpc_error": -32603,
+      "stage": "load AGENTS.md before model turn",
+      "cause": "bwrap: loopback: failed to create netlink_route socket: Operation not permitted",
+      "effective_model_verified": false,
+      "effective_effort_verified": false,
+      "isolation_verified": false
+    }
+  },
+  "accounting": {
+    "preview_assignments": 640,
+    "preview_pairs": 320,
+    "unlaunched_assignments": 640,
+    "attempts": 0,
+    "completed_pairs": 0,
+    "gradeable": 0,
+    "worker_decision_accuracy": null,
+    "voluntary_use_rate": null,
+    "token_savings": null,
+    "follow_up_savings": null,
+    "pair_uncertainty": null
+  }
+}

@@ -1,0 +1,124 @@
+"""Verify the frozen public answer commitment and the two private source reviews."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+if not __debug__ or os.sched_getaffinity(0) != {0, 1}:
+    raise RuntimeError("Enable assertions on CPUs 0,1")
+source, es, private = [Path(p).resolve() for p in sys.argv[1:]]
+manifest = source / "benchmarks/repository_evaluation/manifests/caller_review_v1"
+plan = json.loads((manifest / "preregistration.json").read_bytes())
+
+
+def canonical(data):
+    return json.dumps(
+        data, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+    ).encode()
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def read(name):
+    return json.loads((private / (name + ".json")).read_bytes())
+
+
+assert (
+    digest((manifest / "preregistration.json").read_bytes())
+    == "414314908d843f7eee204c22f12ab12c620190fcdd0b8e84ce55736ce6aee586"
+)
+for path, name, tree in (
+    (
+        source,
+        "ea5a2d7a16c44b6074ccb29301eccdc52f4e1274",
+        "b5c6e683147aa76362059e85e9e888acef229bc0",
+    ),
+    (es, plan["evalshot"]["commit"], plan["evalshot"]["tree"]),
+):
+    assert subprocess.check_output(
+        ["git", "rev-parse", "HEAD", "HEAD^{tree}"], cwd=path, text=True
+    ).split() == [name, tree]
+    assert not subprocess.check_output(["git", "status", "--porcelain"], cwd=path)
+for f, expected in plan["inputs_sha256"].items():
+    assert digest((manifest / f).read_bytes()) == expected
+
+sys.path.insert(0, str(es))
+from benchmarks.adapters.oracles import ExpectedJsonOracle
+from benchmarks.harness.model import Observation, TrialContext
+
+ctx = TrialContext(workspace=private, control_root=private, environment={})
+answers = [read("answers_" + k) for k in ("a", "b")]
+truth = json.loads((manifest / "synthetic-controls.json").read_bytes())
+truth["review751"] = answers[0]["review751"]
+assert (
+    digest(canonical(truth["review751"]))
+    == plan["reviewed_source"]["expected_object_sha256"]
+)
+assert all(set(a) == set(truth) for a in answers)
+
+
+def check(name, reference, candidate):
+    oracle = ExpectedJsonOracle(name, "1", reference, strict=True)
+    assert oracle.healthcheck(ctx).payload["healthy"]
+    verdict = oracle.grade(
+        ctx, Observation({"final_message": canonical(candidate).decode()}, "")
+    )
+    assert verdict.payload["valid"] and verdict.payload["passed"]
+    assert not oracle.grade(ctx, Observation({"final_message": "{}"}, "")).payload[
+        "passed"
+    ]
+
+
+for name, value in truth.items():
+    for submission in answers:
+        check(name, value, submission[name])
+
+prior = json.loads((manifest.parent / "paired_study_v3/lock.json").read_bytes())
+excluded = {r["url"].lower().removesuffix(".git") for r in prior["corpora"].values()}
+reserved = [read("holdout_" + k) for k in ("a", "b")]
+reviews = [read("check1"), read("check2")]
+assert len(reserved) == plan["holdouts"]["reserved"]
+assert len({r["repository"].lower() for r in reserved}) == 2
+assert {r["category"] for r in reserved} == {"renamed-indirect", "partial-inventory"}
+for r in reserved:
+    assert "https://github.com/" + r["repository"].lower() not in excluded
+    assert r["grade"] == plan["evalshot"]["adapter"]
+    assert all(len(r[x]) == 40 for x in ("tree", "commit"))
+    assert r["witness_sha256"] and all(
+        len(v) == 64 for v in r["witness_sha256"].values()
+    )
+    for result in reviews:
+        reply = result[r["id"]]
+        assert reply["pins_verified"] is True and reply["clear"] is True
+        check(r["id"], r["expected"], reply["answer"])
+
+print(
+    json.dumps(
+        {
+            "kind": "controller-source-review",
+            "admission": False,
+            "scored_worker_attempts": 0,
+            "public_cases": len(truth),
+            "public_review_checks": len(answers) * len(truth),
+            "public_answers_sha256": digest(canonical(truth)),
+            "independent_private_review_checks": len(reviews) * len(reserved),
+            "private_cases": len(reserved),
+            "prior_paired_corpora_excluded": True,
+            "strict_empty_object_rejections": len(answers) * len(truth)
+            + len(reviews) * len(reserved),
+            "private_selection_sha256": digest(canonical(reserved)),
+            "private_review_sha256": digest(canonical(reviews)),
+            "private_source_review_state": "both reviews matched original commitments",
+            "reviewed_source_expected_sha256": plan["reviewed_source"][
+                "expected_object_sha256"
+            ],
+        },
+        sort_keys=True,
+        indent=2,
+    )
+)

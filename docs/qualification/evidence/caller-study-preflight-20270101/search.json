@@ -1,0 +1,267 @@
+{
+  "cases": {
+    "facade": {
+      "before": {
+        "input_sha256": "b6ba4e08449d9243bf505bc94fd5201ec51615528b1f3a0be282cb03b1251f0c",
+        "read": {
+          "bytes": 31,
+          "lines": 1,
+          "ms": 2.53,
+          "stdout_sha256": "a6d9cc253cd3f43e4569e01ddea82616b5fc35faf36be5c45bc2b96c61cf6882"
+        },
+        "search": {
+          "addresses": [
+            "core.py:1",
+            "facade.py:1"
+          ],
+          "bytes": 80,
+          "lines": 2,
+          "ms": 7.83,
+          "stdout_sha256": "691ec23de05994e500992db181245d85b681b18ce775eac2364dc5e40813eca1"
+        }
+      },
+      "module": "core.py",
+      "pattern": "\\b(render)\\b"
+    },
+    "indirect": {
+      "before": {
+        "exploratory_search": {
+          "addresses": [
+            "use.py:10",
+            "use.py:12",
+            "use.py:13",
+            "use.py:14",
+            "use.py:2",
+            "use.py:3",
+            "use.py:4",
+            "use.py:5",
+            "use.py:6",
+            "use.py:7",
+            "use.py:9"
+          ],
+          "bytes": 452,
+          "lines": 11,
+          "ms": 4.5,
+          "pattern": "\\b(draw|getattr)\\b",
+          "stdout_sha256": "ba1d6bbab1b455f58fcbdcd58b0a03cb8f237c76d181da07cf5108fa46d9b853"
+        },
+        "input_sha256": "9a0c1bfeac5cd872bb724efbeca1815045be5414ef6209607f4d8f9135ea3138",
+        "read": {
+          "bytes": 31,
+          "lines": 1,
+          "ms": 2.3,
+          "stdout_sha256": "a6d9cc253cd3f43e4569e01ddea82616b5fc35faf36be5c45bc2b96c61cf6882"
+        },
+        "search": {
+          "addresses": [
+            "core.py:1",
+            "use.py:11",
+            "use.py:2",
+            "use.py:9"
+          ],
+          "bytes": 161,
+          "lines": 4,
+          "ms": 5.61,
+          "stdout_sha256": "3de786471771f890d26357cd2b9229fb9c4cb2050e03fb19afe778fd48a79c04"
+        }
+      },
+      "module": "core.py",
+      "pattern": "\\b(render)\\b"
+    },
+    "mixed": {
+      "before": {
+        "exploratory_search": {
+          "addresses": [
+            "a_dynamic.py:1"
+          ],
+          "bytes": 71,
+          "lines": 1,
+          "ms": 8.45,
+          "pattern": "\\b(getattr)\\b",
+          "stdout_sha256": "b6adf07b558325335dd10efed2d4b1ac6e01fd4ee82aa57f1649c11a30f0bfc3"
+        },
+        "input_sha256": "5569b6705ed7a09e96cbdf58df1c8ed4395c05b3e9354763ef9289eab4584845",
+        "read": {
+          "bytes": 114,
+          "lines": 3,
+          "ms": 8.32,
+          "stdout_sha256": "2e876e9e49324bb02b9049832b0acaf79b1615fc28add923c0028cd2f1d5973e"
+        },
+        "search": {
+          "addresses": [
+            "a_dynamic.py:1",
+            "core.py:2",
+            "core.py:3",
+            "z_entry000.py:1",
+            "z_entry001.py:1",
+            "z_entry002.py:1",
+            "z_entry003.py:1"
+          ],
+          "bytes": 442,
+          "lines": 7,
+          "ms": 3.79,
+          "stdout_sha256": "c4fb66c08fe15a8734d42fb8ee9330e0ea1b59e0c2a01b0086646b99e7aa657c"
+        }
+      },
+      "module": "core.py",
+      "pattern": "\\b(render)\\b"
+    },
+    "multi": {
+      "before": {
+        "input_sha256": "a2730696d7d3582315e67ee0ff540b33ae428ce91237168e6d35479509b9d547",
+        "read": {
+          "bytes": 119,
+          "lines": 4,
+          "ms": 6.24,
+          "stdout_sha256": "53d9de2a237f873a5cd8f13f92a1bf3134234da0780e1db6f48d68210c9a1c62"
+        },
+        "search": {
+          "addresses": [
+            "core.py:1",
+            "core.py:2",
+            "core.py:3",
+            "core.py:4",
+            "invoice.py:1",
+            "invoice.py:2",
+            "other.py:1",
+            "other.py:2",
+            "sale.py:1",
+            "sale.py:3"
+          ],
+          "bytes": 370,
+          "lines": 10,
+          "ms": 4.27,
+          "stdout_sha256": "e6b5a249c60d02bfd3111ea61b9ba4396980b6f5168fe5da53a17435b6fe33a8"
+        }
+      },
+      "module": "core.py",
+      "pattern": "\\b(price|tax|total)\\b"
+    },
+    "partial": {
+      "before": {
+        "exploratory_search": {
+          "addresses": [
+            "client.py:2"
+          ],
+          "bytes": 63,
+          "lines": 1,
+          "ms": 4.33,
+          "pattern": "\\b(getattr)\\b",
+          "stdout_sha256": "39fcbbc87af02e1aae1d51b1ec783c19620c7843bbbd5882aa5e72b3b74827d8"
+        },
+        "input_sha256": "4c79c5586f913750cfa5a95ffa6f29fdbe07f36ee902151ad6597566f70502d0",
+        "read": {
+          "bytes": 31,
+          "lines": 1,
+          "ms": 6.07,
+          "stdout_sha256": "a6d9cc253cd3f43e4569e01ddea82616b5fc35faf36be5c45bc2b96c61cf6882"
+        },
+        "search": {
+          "addresses": [
+            "core.py:1"
+          ],
+          "bytes": 34,
+          "lines": 1,
+          "ms": 4.56,
+          "stdout_sha256": "ce8365f56ec1d22811424d58a059c374ac6eb5c4ab18359d8b2bf2de4f8bd83d"
+        }
+      },
+      "module": "core.py",
+      "pattern": "\\b(render)\\b"
+    },
+    "replacement": {
+      "after": {
+        "input_sha256": "339a4d3b05c16972d718653800ef93ab20bf902dd1af6331ab4f6182e45d57f0",
+        "read": {
+          "bytes": 30,
+          "lines": 1,
+          "ms": 3.14,
+          "stdout_sha256": "c65fd3752c9058c20654c3505dcdf430c769c2b788f5dfacbaadf41e2410ca00"
+        },
+        "search": {
+          "addresses": [
+            "b.py:1",
+            "b.py:2",
+            "core.py:1"
+          ],
+          "bytes": 98,
+          "lines": 3,
+          "ms": 4.25,
+          "stdout_sha256": "442ed321fb41cf3d30b4273e6b445457c01f74ee50af26d24610839338b4e471"
+        }
+      },
+      "before": {
+        "input_sha256": "240866a3b90bb828547a830622fe58cf1cb3d3cbcf79f097457a9123383be490",
+        "read": {
+          "bytes": 30,
+          "lines": 1,
+          "ms": 4.65,
+          "stdout_sha256": "c65fd3752c9058c20654c3505dcdf430c769c2b788f5dfacbaadf41e2410ca00"
+        },
+        "search": {
+          "addresses": [
+            "a.py:1",
+            "a.py:2",
+            "core.py:1"
+          ],
+          "bytes": 98,
+          "lines": 3,
+          "ms": 6.81,
+          "stdout_sha256": "bacce471fedcb3d1c4605d186abb1304285a5b1fc215f447969496279be04f40"
+        }
+      },
+      "module": "core.py",
+      "pattern": "\\b(price)\\b"
+    },
+    "review751": {
+      "before": {
+        "input_sha256": "6b6a7212e20d0b8764e4d65ebb633b8b8330a593959def90ce745c06be990a97",
+        "read": {
+          "bytes": 7416,
+          "lines": 175,
+          "ms": 3.2,
+          "stdout_sha256": "879a016b6df1b1d381e1b2b0e8d5a52328fcf33c858c9ea0d6c5137720977f48"
+        },
+        "search": {
+          "bytes": 23216,
+          "lines": 239,
+          "ms": 55.98,
+          "stdout_sha256": "437339ebb7d5624d52b43d2dd931ee89ed24eeee44f4891c5d226f7944b845cc"
+        }
+      },
+      "module": "hashmarks/codemap/navigation_body_dump.py",
+      "pattern": "\\b(_render|_call|_fields|_scalar|_sequence|try_body_dump)\\b"
+    },
+    "saturation": {
+      "before": {
+        "input_sha256": "65178fb672800b85ecd2e0dc5edc8960d3346e175bf7262f5d77e1305b673d78",
+        "read": {
+          "bytes": 62,
+          "lines": 2,
+          "ms": 5.12,
+          "stdout_sha256": "fc49e55884350231579a5df91259556733e6bb9429df3d1a0c953ecbb417f0be"
+        },
+        "search": {
+          "addresses": [
+            "a_dynamic.py:1",
+            "core.py:2",
+            "z_entry000.py:1",
+            "z_entry001.py:1",
+            "z_entry002.py:1",
+            "z_entry003.py:1",
+            "z_entry004.py:1"
+          ],
+          "bytes": 455,
+          "lines": 7,
+          "ms": 4.29,
+          "stdout_sha256": "452f4eabe1443d6f6fbfa8f3a7e24d4e3e14cce2796ba62cc66b5bc56b64aee4"
+        }
+      },
+      "module": "core.py",
+      "pattern": "\\b(render)\\b"
+    }
+  },
+  "git": "git version 2.56.1",
+  "scope": "public word matches only",
+  "worker_attempts": 0
+}
