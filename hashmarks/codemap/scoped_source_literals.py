@@ -17,6 +17,7 @@ from .scoped_source_anchors import MAX_SCOPED_ANCHORS
 from .source_member_reuse import source_member_once
 
 if TYPE_CHECKING:
+    from .python_attribute_keys import PythonAttributeKeys
     from .repository_source import RepositorySource
 
 
@@ -137,6 +138,7 @@ class _LiteralSetState:
     balance_paths: bool = False
     preferred_lines: Mapping[str, frozenset[int]] = field(default_factory=dict)
     alias_paths: Mapping[str, set[str]] = field(default_factory=dict)
+    attribute_keys: PythonAttributeKeys | None = None
     members: list[dict[str, object]] = field(default_factory=list)
     observed_bytes: int = 0
     complete: bool = True
@@ -274,6 +276,8 @@ class ScopedSourceLiteralsMixin:
         token_kinds = self._python_source_token_kinds(
             text, path, sample=_AliasSample(samples) if samples else None
         )
+        if state.attribute_keys is not None:
+            state.attribute_keys.observe(member, raw, text, token_kinds)
         counts: dict[str, int] = {}
         for literal in state.literals:
             sample = samples.get(literal) if token_kinds else None
@@ -472,6 +476,7 @@ class ScopedSourceLiteralsMixin:
         balance_paths: bool = False,
         preferred_lines: Mapping[str, frozenset[int]] | None = None,
         alias_paths: Mapping[str, set[str]] | None = None,
+        attribute_keys: PythonAttributeKeys | None = None,
     ) -> dict[str, object]:
         """One stable source read per member, with qualified per-literal counts."""
         if type(balance_paths) is not bool:
@@ -510,7 +515,11 @@ class ScopedSourceLiteralsMixin:
             balance_paths=balance_paths,
             preferred_lines=preferred_lines or {},
             alias_paths=alias_paths or {},
+            attribute_keys=attribute_keys,
         )
+        if attribute_keys is not None:
+            # Existing lexical candidates keep first use of the shared byte budget.
+            state.paths.sort(key=attribute_keys.additional.__contains__)
         for path in state.paths:
             record, hits, consumed = self._scoped_literal_set_member(path, state)
             state.add(record, hits, consumed)

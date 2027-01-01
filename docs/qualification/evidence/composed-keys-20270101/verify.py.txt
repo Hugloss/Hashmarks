@@ -1,0 +1,62 @@
+"""Audit independent key and literal observations, controls, bytes and misses."""
+from pathlib import Path
+import json
+
+root = Path(__file__).resolve().parent
+def read(path, size=61):
+    rows = list(map(json.loads,path.read_text().splitlines()))
+    data = {(r["cohort"],r["case"]):r for r in rows}
+    assert len(rows)==len(data)==size
+    return data
+
+
+a,b = [read(root/(arm+".jsonl")) for arm in ("base","candidate")]
+assert a.keys()==b.keys()
+prior = read(root.parent/"dense-interior-20270101/candidate.jsonl",39)
+for (_,case),row in prior.items():
+    assert {**row,"cohort":"dense"} == {**a["original" if row["cohort"]=="original" else "dense",case],"cohort":"dense"}
+for mode in ("dependents","dependents-context"):
+    print(mode)
+    for k in a:
+        cohort,case = k
+        x,y = a[k][mode],b[k][mode]
+        assert a[k]["line"] == b[k]["line"] and "keys" not in x
+        for field in ("hits","locations","anchors","context","omitted","unexamined"):
+            assert x[field]==y[field],(k,field)
+        assert x["work"][1] == y["work"][1]
+        if cohort=="positive" or case=="computed":
+            group = y["keys"]
+            assert group["unobserved_match_count"]=="unknown"
+            assert group["omitted"]==(3 if case=="many" else 0)
+            assert len(group["shown"])==(4 if case=="many" else 1)
+            assert y["reads"].count("use.py")==1
+            assert not y["hits"] and group["shown"][0]["line"]==b[k]["line"]
+            for row in group["shown"]:
+                assert row["path"]=="use.py" and row["kind"]=="composed-attribute-key"
+                assert ("line_context" in row)==(mode=="dependents-context")
+                if "line_context" in row:
+                    context = row["line_context"]
+                    first = context["lines"][0]
+                    assert context["member_revision"] and first["line"]==row["line"]
+                    assert first["text"][row["column"]-1:].startswith("getattr(")
+        else:
+            assert "keys" not in y,k
+        if cohort=="restricted":
+            assert "use.py" not in y["reads"] and "secret_sink" not in str(y)
+        if cohort in ("original","dense") and case!="computed":
+            assert x==y,k
+    visible = [k for k in b if k[0]=="original" and k[1] not in ("deny","outline","removed")]
+    assert len(visible)==25
+    for name,data in (("base",a),("candidate",b)):
+        literal_or_call = sum(bool(data[k][mode]["hits"]) for k in visible)
+        locations = sum(bool(data[k][mode]["hits"] or data[k][mode].get("keys")) for k in visible)
+        row = data["original","computed"][mode]
+        print(name,"original without/with distinct key rows",literal_or_call,locations,"out of 25")
+        print(name,"computed bytes",row["bytes"],"source bytes and occurrences",row["work"])
+    for cohort in ("positive","control","restricted","unresolved"):
+        selected = [k for k in b if k[0]==cohort]
+        print(cohort,"key hits",sum("keys" in b[k][mode] for k in selected),"of",len(selected),
+              "extra use.py reads",sum(b[k][mode]["reads"].count("use.py")-a[k][mode]["reads"].count("use.py") for k in selected))
+    for i,api in enumerate(("library","CLI","MCP")):
+        changes = [b[k][mode]["bytes"][i]-a[k][mode]["bytes"][i] for k in b]
+        print(api,"byte changes",min(changes),max(changes),"total",sum(changes),"larger",sum(c>0 for c in changes))
