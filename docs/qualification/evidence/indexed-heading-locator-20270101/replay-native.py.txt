@@ -1,0 +1,56 @@
+"""Replay source-bound CLI observations on the pinned public workspace.
+
+Run with a Python environment containing the MCP SDK (if --mcp is supplied).
+The workspace, state directory and executable paths are caller-owned.
+"""
+import argparse
+import asyncio
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import zlib
+
+p = argparse.ArgumentParser()
+p.add_argument("--workspace", type=Path, required=True)
+p.add_argument("--state-dir", type=Path, required=True)
+p.add_argument("--hashmarks", type=Path, required=True)
+p.add_argument("--mcp", action="store_true")
+a = p.parse_args()
+root = Path(__file__).parent
+records = json.loads(zlib.decompress(base64.b64decode(
+    "".join(f.read_text().strip() for f in sorted(root.glob("receipts.*.zlib.b64")))
+)))
+oracle = json.loads(base64.b64decode(next(
+    r["base64"] for r in records if r["name"] == "extended-oracle.json"
+)))
+env = {**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"}
+base = [str(a.hashmarks.resolve()), "--workspace", str(a.workspace.resolve()),
+        "--state-dir", str(a.state_dir.resolve())]
+packets = {}
+for key, case in oracle.items():
+    expected = case["expected"]
+    source = (a.workspace / expected["path"]).read_bytes()
+    assert hashlib.sha256(source).hexdigest() == case["source_sha256"]
+    assert source.decode().splitlines()[expected["line"] - 1] == expected["heading"]
+    result = subprocess.run([*base, "orient", "--toc", case["query"]],
+                            env=env, capture_output=True, check=True)
+    packets[key] = json.loads(result.stdout)
+    print(key, result.stdout.decode().strip())
+if a.mcp:
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+    async def verify():
+        params = StdioServerParameters(command=base[0], args=[
+            *base[1:], "mcp", "--tool", "repository_context"], env=env)
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                for key, case in oracle.items():
+                    result = await session.call_tool("repository_context", {
+                        "result_mode": "toc", "toc_query": case["query"]})
+                    assert not result.is_error
+                    assert json.loads(result.content[0].text) == result.structured_content == packets[key]
+    asyncio.run(verify())

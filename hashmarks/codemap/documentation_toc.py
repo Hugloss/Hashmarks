@@ -29,6 +29,8 @@ _SECTION_TOPIC_LIMIT = 2
 _SECTION_BYTES = 512
 _SECTION_LINES = 3
 _PATH_CANDIDATE_LIMIT = 2
+_INDEXED_HEADING_LINE_LIMIT = 64
+_INDEXED_HEADING_DISPLAY_LIMIT = 2
 _HEADING = re.compile(r"^ {0,3}(?P<level>#{1,6})[ \t]+(?P<label>\S.*)$")
 _LIST_LINK = re.compile(r"^ {0,3}(?:[-+*]|[0-9]{1,9}[.)])[ \t]+")
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
@@ -340,6 +342,53 @@ def _indexed_document_paths(
     }
 
 
+def _indexed_heading_candidates(
+    source: RepositorySource, indexed: set[str], terms: set[str]
+) -> tuple[dict[str, set[int]], bool]:
+    """Same-line literal index nominations scoped only to Markdown paths."""
+    paths = [path for path in indexed if path.lower().endswith((".md", ".markdown"))]
+    rows = source.store.lexical_candidates(
+        sorted(terms),
+        limit=_INDEXED_HEADING_LINE_LIMIT + 1,
+        source_only=True,
+        paths=paths,
+    )
+    candidates: dict[str, set[int]] = {}
+    for row in rows[:_INDEXED_HEADING_LINE_LIMIT]:
+        path = str(row["path"])
+        if _visible(source, path):
+            candidates.setdefault(path, set()).add(int(row["line"]))
+    return candidates, len(rows) > _INDEXED_HEADING_LINE_LIMIT
+
+
+def _admitted_indexed_heading(
+    doc: dict[str, object],
+    lines: list[tuple[int, str]],
+    requested: set[int],
+    terms: set[str],
+) -> list[dict[str, object]]:
+    """Qualify the exact physical candidate as conservative authored Markdown."""
+    if doc["state"] != "observed-bounded-syntax":
+        return []
+    result = []
+    for line, text in lines:
+        if line not in requested or len(text.encode("utf-8")) > _SECTION_BYTES:
+            continue
+        marker = _HEADING.match(text)
+        heading = _heading_entry(marker, line) if marker else None
+        if heading is not None and terms <= _words(str(heading["label"])):
+            result.append(
+                {
+                    "path": doc["path"],
+                    "member_revision": doc["member_revision"],
+                    "heading_line": line,
+                    "heading": heading["label"],
+                    "authored_excerpt": text,
+                }
+            )
+    return result
+
+
 class _SectionProjection:
     """Disposable read reuse for at most three one-hop authored link targets."""
 
@@ -446,6 +495,72 @@ class _SectionProjection:
                     else {}
                 ),
             }
+
+    def exact_indexed_heading_topic(
+        self, group: dict[str, object], indexed: set[str]
+    ) -> None:
+        """Direct bounded locator fallback, before unrelated one-hop reads."""
+        query = str(group["query"])
+        terms = _topic_terms(query)
+        if (
+            group["selection"] != "bounded-partial"
+            or not _locator_question(query)
+            or len(terms) < 2
+            or any(len(term) < 2 for term in terms)
+        ):
+            return
+        # The existing basename route is already bounded and source-qualified.
+        # Do not displace it when there is no authored link to follow.
+        if (
+            not any(
+                row["kind"] == "declared-local-link"
+                for row in cast("list[dict[str, object]]", group["entries"])
+            )
+            and _indexed_document_paths(self.source, indexed, terms)["shown"]
+        ):
+            return
+        candidates, clipped = _indexed_heading_candidates(self.source, indexed, terms)
+        # Preserve the existing authored-link/heading route when it already
+        # nominates that target in the first two eligible source reads.
+        handled = {
+            path
+            for path, fragment in list(_section_candidates(group))[
+                :_SECTION_TOPIC_LIMIT
+            ]
+            if not fragment
+        }
+        pending = {
+            path: lines for path, lines in candidates.items() if path not in handled
+        }
+        if not pending:
+            return
+        shown: list[dict[str, object]] = []
+        examined = 0
+        for path, requested in pending.items():
+            observation = self._read(path)
+            if observation is None:
+                break
+            examined += 1
+            shown.extend(_admitted_indexed_heading(*observation, requested, terms))
+            if len(shown) >= _INDEXED_HEADING_DISPLAY_LIMIT:
+                break
+        group["indexed_heading_locators"] = {
+            "basis": "same-line-index-nomination-and-admitted-authored-heading",
+            "entries": shown[:_INDEXED_HEADING_DISPLAY_LIMIT],
+            "examined_paths": examined,
+            "omitted_candidate_paths": len(pending) - examined,
+            "candidate_line_bound_reached": clipped,
+            "omitted_observed_headings": max(
+                0, len(shown) - _INDEXED_HEADING_DISPLAY_LIMIT
+            ),
+            "negative_evidence_admissible": False,
+        }
+        if shown:
+            group["omitted_matching_entries"] = cast(
+                "int", group["omitted_matching_entries"]
+            ) + len(cast("list[dict[str, object]]", group["entries"]))
+            group["entries"] = []
+            group["selection"] = "all-literal-indexed-heading-terms"
 
     def exact_path_topic(self, group: dict[str, object], indexed: set[str]) -> None:
         """Prefer complete indexed basename locators over partial authored links."""
@@ -730,6 +845,7 @@ def documentation_toc(
     for group in groups:
         expansion.exact_path_topic(group, indexed)
         if "path_candidates" not in group:
+            expansion.exact_indexed_heading_topic(group, indexed)
             expansion.topic(group)
     for group in groups:
         expansion.path_topic(group, indexed)
