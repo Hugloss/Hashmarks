@@ -238,7 +238,12 @@ authored ATX heading or list-item local-link locators from up to four indexed
 README/index/TOC, instruction and named map documents. Topic matching uses
 literal case-insensitive words; it is not generated semantic ownership.
 When complete literal matches exist, return them instead of partial matches,
-with all omitted matching rows counted.
+with all omitted matching rows counted. A partial topic may also include one literal
+matching excerpt from a linked Markdown document, with its source revision,
+heading and exact physical lines. Include the distinguishing concept in your
+topic (for example `source range receipts coordinates`) when you need more
+than a locator. The bounded one-hop excerpt is not a synthesized answer or
+proof of absence; use Source or direct reading if it is insufficient.
 Each entry names its source document and physical line; source revisions,
 omissions, unavailable documents and any declared (not verified) fragment are
 separate. Links only nominate indexed, policy-visible repository paths and

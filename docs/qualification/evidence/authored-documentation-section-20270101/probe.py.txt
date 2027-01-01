@@ -1,0 +1,61 @@
+"""Compare the previous TOC + oracle-located source reads with section context."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,corpus,state,out=map(Path,sys.argv[1:6])
+transport=sys.argv[6]
+queries=[
+ ["source range receipts coordinates","state semantic owners interchangeable state words"],
+ ["source range receipt offsets coordinate convention","state families state words interchangeable"],
+ ["source range receipts zero based half open","state semantic owners state families separate axes"],
+]
+paths=["docs/reference/SOURCE_RANGE_RECEIPTS.md","docs/reference/STATE_AND_SEMANTIC_OWNERS.md"]
+lines=[47,475]
+need=["zero-based, half-open byte offsets","state words are not interchangeable"]
+records=[]
+cmd=[str(new/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state)]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def record(arm,label,i,start,text,structured=None):
+ row={"arm":arm,"label":label,"round":i,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row);out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+ return json.loads(text)
+def verify(body,arm):
+ groups=body["documentation_toc"]["topics"]
+ assert [g["entries"][0]["target"] for g in groups]==paths
+ if arm=="new":
+  for p,needle,g in zip(paths,need,groups):
+   e=g["section_followthrough"]["entries"][0]
+   assert e["path"]==p and needle in e["authored_excerpt"],e
+   text=(corpus/p).read_text().splitlines()
+   assert "\n".join(text[e["start_line"]-1:e["end_line"]])==e["authored_excerpt"]
+def cli(i,arm):
+ def call(label,args):
+  start=time.perf_counter_ns();r=subprocess.run([*cmd,*args],cwd=corpus,env=env(arm),capture_output=True,check=True)
+  return record(arm,label,i,start,r.stdout.decode())
+ verify(call("toc",["orient","--toc",queries[i][0],"--toc",queries[i][1]]),arm)
+ if arm=="old":
+  for j,(p,n) in enumerate(zip(paths,lines)):
+   source=call("source"+str(j),["source-observation",p,"--line",str(n)])
+   assert need[j] in json.dumps(source)
+async def mcp(i,arm):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","repository_context","--tool","source_observation"],cwd=str(corpus),env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize();assert not (await c.call_tool("repository_context",{})).is_error
+   async def call(label,tool,args):
+    start=time.perf_counter_ns();result=await c.call_tool(tool,args)
+    assert not result.is_error,result
+    body=record(arm,label,i,start,result.content[0].text,result.structured_content)
+    assert body==result.structured_content
+    return body
+   verify(await call("toc","repository_context",{"result_mode":"toc","toc_query":queries[i]}),arm)
+   if arm=="old":
+    for j,(p,n) in enumerate(zip(paths,lines)):
+     source=await call("source"+str(j),"source_observation",{"paths":[p],"result_mode":"member","context_lines":{"lines":[n],"radius":1}})
+     assert need[j] in json.dumps(source)
+for i in range(3):
+ for arm in (("old","new") if i%2==0 else ("new","old")):
+  if transport=="cli":cli(i,arm)
+  else:asyncio.run(mcp(i,arm))

@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from hashmarks.records import EvidenceVisibility
 
 from .asset_reference_syntax import _INLINE_LINK, _markdown_lines, _relative_destination
+from .query_primitives import _TASK_STOPWORDS
 
 if TYPE_CHECKING:
     from .repository_source import RepositorySource
@@ -19,6 +20,10 @@ _DOCUMENT_LIMIT = 4
 _MEMBER_BYTES = 98_304
 _ENTRY_LIMIT = 8
 _LABEL_BYTES = 220
+_SECTION_MEMBER_LIMIT = 3
+_SECTION_TOPIC_LIMIT = 2
+_SECTION_BYTES = 512
+_SECTION_LINES = 3
 _HEADING = re.compile(r"^ {0,3}(?P<level>#{1,6})[ \t]+(?P<label>\S.*)$")
 _LIST_LINK = re.compile(r"^ {0,3}(?:[-+*]|[0-9]{1,9}[.)])[ \t]+")
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
@@ -90,9 +95,9 @@ def _entry(
     }
 
 
-def _document_rows(
-    source: RepositorySource, path: str, paths: set[str]
-) -> tuple[dict[str, object], list[dict[str, object]]]:
+def _read_document(
+    source: RepositorySource, path: str
+) -> tuple[dict[str, object], list[tuple[int, str]]]:
     observation, raw = source.member(path, include_bytes=True, max_bytes=_MEMBER_BYTES)
     if raw is None:
         return {
@@ -105,20 +110,24 @@ def _document_rows(
     except UnicodeError:
         return {"path": path, "state": "unsupported-source"}, []
     # Python splitlines also recognizes Unicode separators that are not source
-    # file line breaks. Normalize physical CRLF/CR, refuse other separators.
+    # file line breaks. Refuse them rather than claim incorrect physical lines.
     if any(char in text for char in "\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"):
         return {"path": path, "state": "unsupported-line-basis"}, []
-    rows = [
-        {"document": path, **row}
-        for line, text_line in _markdown_lines(text, allow_inline_code=True)
-        if (row := _entry(source, path, line, text_line, paths)) is not None
-    ]
     return {
         "path": path,
         "state": "observed-bounded-syntax",
         "member_revision": observation["member_revision"],
-        "observed_entries": len(rows),
-    }, rows
+    }, list(_markdown_lines(text, allow_inline_code=True))
+
+
+def _document_rows(
+    source: RepositorySource, path: str, paths: set[str], lines: list[tuple[int, str]]
+) -> list[dict[str, object]]:
+    return [
+        {"document": path, **row}
+        for line, text_line in lines
+        if (row := _entry(source, path, line, text_line, paths)) is not None
+    ]
 
 
 def toc_topics(query: str | list[str]) -> list[str]:
@@ -172,6 +181,148 @@ def _topic_entries(
     }
 
 
+class _SectionProjection:
+    """Disposable read reuse for at most three one-hop authored link targets."""
+
+    def __init__(
+        self,
+        source: RepositorySource,
+        known: dict[str, tuple[dict[str, object], list[tuple[int, str]]]],
+    ) -> None:
+        self.source = source
+        self.known = known
+        self.target_reads: dict[str, dict[str, object]] = {}
+
+    def _read(
+        self, path: str
+    ) -> tuple[dict[str, object], list[tuple[int, str]]] | None:
+        if path in self.known:
+            return self.known[path]
+        if len(self.target_reads) >= _SECTION_MEMBER_LIMIT:
+            return None
+        observed = _read_document(self.source, path)
+        self.known[path] = observed
+        self.target_reads[path] = observed[0]
+        return observed
+
+    def _candidate(
+        self, row: dict[str, object], terms: set[str]
+    ) -> tuple[int, dict[str, object], bool] | None:
+        path = str(row["target"])
+        covered = _words(
+            " ".join(str(row.get(k, "")) for k in ("label", "description", "target"))
+        )
+        missing = terms - covered
+        if not missing:
+            return None
+        observed = self._read(path)
+        if observed is None:
+            return None
+        doc, lines = observed
+        hit = _section_match(lines, missing, terms)
+        if hit is None:
+            return (0, {}, False)
+        count, evidence = hit
+        return (
+            len(terms & covered) + count,
+            {
+                "path": path,
+                "member_revision": doc["member_revision"],
+                "via_document": row["document"],
+                "via_line": row["line"],
+                **evidence,
+            },
+            count == len(missing),
+        )
+
+    def topic(self, group: dict[str, object]) -> None:
+        if group["selection"] != "bounded-partial":
+            return
+        terms = _words(str(group["query"])) - _TASK_STOPWORDS
+        candidates = _section_candidates(group)
+        best: tuple[int, dict[str, object]] = (0, {})
+        examined = 0
+        for row in list(candidates.values())[:_SECTION_TOPIC_LIMIT]:
+            result = self._candidate(row, terms)
+            if result is None:
+                continue
+            examined += 1
+            count, evidence, complete = result
+            if count > best[0]:
+                best = (count, evidence)
+            if complete:
+                break
+        if candidates:
+            group["section_followthrough"] = {
+                "coverage": "bounded-one-hop-authored-markdown-line-context",
+                "examined_link_targets": examined,
+                "omitted_link_targets": len(candidates) - examined,
+                "source_byte_limit": _SECTION_BYTES,
+                "line_limit": _SECTION_LINES,
+                "entries": [best[1]] if best[0] else [],
+                "negative_evidence_admissible": False,
+            }
+
+
+def _section_candidates(group: dict[str, object]) -> dict[str, dict[str, object]]:
+    candidates: dict[str, dict[str, object]] = {}
+    for row in cast("list[dict[str, object]]", group["entries"]):
+        if row["kind"] == "declared-local-link" and str(row["target"]).lower().endswith(
+            (".md", ".markdown")
+        ):
+            candidates.setdefault(str(row["target"]), row)
+    return candidates
+
+
+def _section_windows(
+    lines: list[tuple[int, str]], pos: int, starts_heading: bool
+) -> Iterable[tuple[int, str, int]]:
+    line = lines[pos][0]
+    chunk: list[str] = []
+    for offset, (number, value) in enumerate(lines[pos : pos + _SECTION_LINES]):
+        if number != line + offset or (offset and _HEADING.match(value)):
+            break
+        chunk.append(value)
+        excerpt = "\n".join(chunk)
+        size = len(excerpt.encode("utf-8"))
+        if size > _SECTION_BYTES:
+            break
+        if not starts_heading or any(part.strip() for part in chunk[1:]):
+            yield number, excerpt, size
+
+
+def _section_match(
+    lines: list[tuple[int, str]], missing: set[str], terms: set[str]
+) -> tuple[int, dict[str, object]] | None:
+    """Find a bounded physical line window adding literal words to the link."""
+    heading: dict[str, object] | None = None
+    best: tuple[tuple[int, int, int], dict[str, object]] | None = None
+    for pos, (line, text) in enumerate(lines):
+        marker = _HEADING.match(text)
+        if marker:
+            heading = _heading_entry(marker, line)
+        if heading is None or not text.strip():
+            continue
+        for number, excerpt, size in _section_windows(lines, pos, marker is not None):
+            # Do not count a heading outside the exact excerpt as matched text.
+            words = _words(excerpt)
+            matched = missing & words
+            score = (len(matched), len(terms & words), -size)
+            if matched and (best is None or score > best[0]):
+                best = (
+                    score,
+                    {
+                        "heading": heading["label"],
+                        "heading_line": heading["line"],
+                        "start_line": line,
+                        "end_line": number,
+                        "authored_excerpt": excerpt,
+                        "additional_literal_terms": sorted(matched),
+                    },
+                )
+    return (best[0][0], best[1]) if best is not None else None
+
+
 def documentation_toc(
     source: RepositorySource,
     paths: Iterable[str],
@@ -205,17 +356,30 @@ def documentation_toc(
     )
     documents = []
     rows_by_doc = []
+    known = {}
     for path in selected[:_DOCUMENT_LIMIT]:
-        document, rows = _document_rows(source, path, indexed)
+        document, lines = _read_document(source, path)
+        known[path] = (document, lines)
+        rows = _document_rows(source, path, indexed, lines)
+        if document["state"] == "observed-bounded-syntax":
+            document["observed_entries"] = len(rows)
         documents.append(document)
         rows_by_doc.append(rows)
     groups = [
         _topic_entries(topic, rows_by_doc, _ENTRY_LIMIT if len(topics) == 1 else 4)
         for topic in topics
     ]
+    expansion = _SectionProjection(source, known)
+    for group in groups:
+        expansion.topic(group)
     return {
-        "scope": "bounded authored ATX headings and list-item local links; not semantic ownership or rendered anchors",
+        "scope": "bounded authored ATX headings, list-item local links and optional one-hop matching line context; not semantic ownership or rendered anchors",
         "documents": documents,
+        **(
+            {"section_documents": list(expansion.target_reads.values())}
+            if expansion.target_reads
+            else {}
+        ),
         "omitted_documents": max(0, len(selected) - _DOCUMENT_LIMIT),
         **(groups[0] if len(groups) == 1 else {"topics": groups}),
         "member_byte_limit": _MEMBER_BYTES,
