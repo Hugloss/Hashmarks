@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Measured isolated signature editing trial; all command output logged."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+arm,cmd=sys.argv[1:3]
+cores,old={"low-old":("0,1",True),"low-new":("2,3",False),"high-old":("4,5",True),"high-new":("6,7",False)}[arm]
+root="<isolated-checkout-or-log>-"+arm
+producer="<baseline-producer>" if old else "<candidate-producer>"
+env={**os.environ,"PATH":"<candidate-producer>/.venv/bin:"+os.environ.get("PATH",""),"PYTHONPATH":producer+":"+root,"HASHMARKS_TRIAL_STATE":root+"-state","HASHMARKS_NO_UPDATE_CHECK":"1"}
+start=time.perf_counter_ns()
+p=subprocess.run(["taskset","-c",cores,"/bin/bash","-c",cmd],cwd=root,env=env,capture_output=True,check=False)
+row={"command":cmd,"returncode":p.returncode,"ns":time.perf_counter_ns()-start,"stdout":p.stdout.decode("utf-8",errors="replace"),"stderr":p.stderr.decode("utf-8",errors="replace")}
+with Path("<isolated-checkout-or-log>-agent-"+arm+".jsonl").open("a",encoding="utf-8") as file:file.write(json.dumps(row,separators=(",",":"))+"\n")
+sys.stdout.buffer.write(p.stdout);sys.stderr.buffer.write(p.stderr)
+sys.exit(p.returncode)

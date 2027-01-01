@@ -720,6 +720,7 @@ def _register_agent_evidence_tools(
                 "default",
                 "relationships",
                 "dependents",
+                "dependents-context",
                 "member",
                 "member-brief",
                 "source-tests",

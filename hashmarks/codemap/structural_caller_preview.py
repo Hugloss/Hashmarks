@@ -44,3 +44,52 @@ def caller_preview(
             unshown_other_files_omitted=max(0, len(unseen) - limit),
         )
     return result
+
+
+class ObservedCallerRows:
+    """Group qualified caller references without dropping distinct observed lines."""
+
+    _LINE_LIMIT = 8
+
+    def __init__(self) -> None:
+        self.rows: dict[tuple[str, str], dict[str, object]] = {}
+        self.lines: dict[tuple[str, str], set[int]] = {}
+
+    def add(self, ref: Mapping[str, object]) -> None:
+        key = (str(ref.get("path") or ""), str(ref.get("source") or "<module>"))
+        line = ref.get("line")
+        self.rows[key] = {
+            "path": key[0],
+            "source": None if key[1] == "<module>" else key[1],
+            "line": line,
+            "confidence": ref.get("confidence"),
+        }
+        if isinstance(line, int) and not isinstance(line, bool) and line > 0:
+            self.lines.setdefault(key, set()).add(line)
+
+    def result(self) -> list[dict[str, object]]:
+        result = []
+        for key in sorted(self.rows):
+            row = self.rows[key]
+            lines = sorted(self.lines.get(key, ()))
+            if len(lines) > 1:
+                shown = lines[: self._LINE_LIMIT]
+                # Preserve the legacy representative line and include it in
+                # the bounded locator list even when the tail is omitted.
+                line = row["line"]
+                if isinstance(line, int) and line in lines and line not in shown:
+                    shown = sorted([*shown[:-1], line])
+                row = {
+                    **row,
+                    "observed_call_lines": shown,
+                    "observed_call_line_count": len(lines),
+                    "omitted_call_lines": len(lines) - len(shown),
+                }
+            result.append(row)
+        return result
+
+
+def displayed_caller_lines(row: Mapping[str, object]) -> list[object]:
+    """The represented lines, never an invocation or coverage count."""
+    lines = row.get("observed_call_lines")
+    return list(lines) if isinstance(lines, list) else [row.get("line")]

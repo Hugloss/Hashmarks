@@ -380,6 +380,9 @@ def structural_member(
         if not node["exact_callers"]
         else None
     )
+    exact_callers = caller_preview(
+        node["exact_callers"], node["path"], limit=_MEMBER_RELATION_DISPLAY
+    )
     result: dict[str, object] = {
         "schema": operation_schema("structural_locality", "member"),
         "target": node["symbol_id"],
@@ -389,9 +392,7 @@ def structural_member(
         ),
         "definition": definition,
         "direct_calls": _member_direct_calls(direct),
-        "exact_callers": caller_preview(
-            node["exact_callers"], node["path"], limit=_MEMBER_RELATION_DISPLAY
-        ),
+        "exact_callers": exact_callers,
         "unresolved_caller_candidates": caller_preview(
             node["unresolved_caller_candidates"],
             node["path"],

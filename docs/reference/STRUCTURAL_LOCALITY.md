@@ -59,7 +59,21 @@ row counts; `unshown_other_file_count` counts all such observed paths, and
 `unshown_other_files_omitted` counts additional unlisted paths. An omitted
 row in a shown file is not an unshown file. This shared projection applies
 to direct member/brief and exact test callers too. A reference limit or
-dynamic dispatch can still hide uses.
+dynamic dispatch can still hide uses. When a grouped exact caller has several
+distinct observed call-reference lines, `observed_call_lines` retains up
+to eight (including the legacy representative line), with
+`observed_call_line_count` and `omitted_call_lines`. These count distinct
+observed line locators, not invocations; several calls may occur on one
+physical line, and the reference bound may omit other uses. Use `result_mode="dependents-context"` (CLI
+`--result-mode dependents-context`) when actual source text at external
+caller lines is useful. This explicit mode adds small physical-line
+displays to selected caller rows (`line_context`): up to two distinct
+files and four observed lines, reserving room for both files and
+prioritizing repeated lines. It retains the member revision and explicit
+display truncation; full line receipts are available via Source. This
+is context, not a complete call expression or proof of argument binding.
+The ordinary dependents preview adds only repeated line locators, not
+source text or additional member reads.
 
 To inspect all observed caller rows, use the same target and `--ref-limit`
 in default mode at depth zero. Inspect `nodes[0].exact_callers` and

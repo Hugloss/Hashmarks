@@ -325,6 +325,13 @@ def native_packets(
             ),
             (
                 "structural_locality",
+                "dependents-context",
+                codemap.structure.locality(
+                    "src/owner.py::widget", result_mode="dependents-context"
+                ),
+            ),
+            (
+                "structural_locality",
                 "dependents",
                 codemap.structure.locality(
                     "src/owner.py::widget", result_mode="dependents"

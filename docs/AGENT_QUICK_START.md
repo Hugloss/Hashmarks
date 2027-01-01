@@ -175,7 +175,11 @@ If other files are not represented in the preview, `unshown_other_files`
 names up to four of those observed paths and counts their rows;
 `unshown_other_files_omitted` counts additional paths. Both counts are
 bounded by the observed evidence, not the whole repository. An empty preview
-cannot rule out other uses.
+cannot rule out other uses. For a signature change, check `observed_call_lines` inside grouped callers,
+not just the representative `line`. Several calls may share one line.
+When source text helps, use `--result-mode dependents-context` for bounded
+external `line_context` from the exact admitted member; use targeted source
+when the call spans more lines or the candidate/reference bound is incomplete.
 
 ```bash
 hashmarks structural-locality prices.py::total --result-mode dependents

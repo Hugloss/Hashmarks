@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED
 from hashmarks.operation_contract import operation_schema
 
-from .structural_caller_preview import caller_preview
+from .structural_caller_context import attach_external_caller_context
+from .structural_caller_preview import caller_preview, displayed_caller_lines
 from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import locality_freshness, locality_identity
 
@@ -47,7 +48,11 @@ def _mention_rows(
     node: LocalityNode,
     aliases: Mapping[str, set[str]],
 ) -> list[dict[str, object]]:
-    confirmed = {(row["path"], row["line"]) for row in node["exact_callers"]}
+    confirmed = {
+        (row["path"], line)
+        for row in node["exact_callers"]
+        for line in displayed_caller_lines(row)
+    }
     declaration = (node["path"], node["lines"][0])
     rows = []
     for row in occurrences:
@@ -140,6 +145,7 @@ def bounded_possible_references(
     *,
     display_limit: int = _DISPLAY_LIMIT,
     include_context: bool = False,
+    reuse_member: bool = False,
 ) -> dict[str, object]:
     """Nominate bounded indexed paths, then reuse the existing source observer."""
     name = node["name"]
@@ -164,6 +170,7 @@ def bounded_possible_references(
         max_total_bytes=_TOTAL_BYTES,
         max_member_bytes=_MEMBER_BYTES,
         context_lines=1 if include_context else 0,
+        reuse_member=reuse_member,
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
     rows = _mention_rows(occurrences, node, aliases)
@@ -214,6 +221,7 @@ def structural_dependents(
     *,
     ref_limit: int,
     sync: SyncResult | None,
+    result_mode: str = "dependents",
 ) -> dict[str, object]:
     """One exact declaration, bounded incoming calls, name mentions and test paths."""
     structure.reads.ready()
@@ -232,9 +240,16 @@ def structural_dependents(
         )
     ]
     tests.sort(key=lambda row: ("exact-caller" not in row["basis"], row["path"]))
-    mentions = bounded_possible_references(structure, node, ref_limit)
+    mentions = bounded_possible_references(
+        structure, node, ref_limit, reuse_member=result_mode == "dependents-context"
+    )
+    exact_callers = caller_preview(
+        node["exact_callers"], node["path"], limit=_DISPLAY_LIMIT
+    )
+    if result_mode == "dependents-context":
+        attach_external_caller_context(structure.source, exact_callers, node["path"])
     result: dict[str, object] = {
-        "schema": operation_schema("structural_locality", "dependents"),
+        "schema": operation_schema("structural_locality", result_mode),
         "target": node["symbol_id"],
         "target_source_identity": node["symbol_source_identity"],
         "lines": node["lines"],
@@ -265,9 +280,7 @@ def structural_dependents(
             if node.get("caller_reference_incomplete_reasons")
             else {}
         ),
-        "exact_callers": caller_preview(
-            node["exact_callers"], node["path"], limit=_DISPLAY_LIMIT
-        ),
+        "exact_callers": exact_callers,
         "unresolved_caller_candidates": caller_preview(
             _unresolved_rows(node), node["path"], limit=_DISPLAY_LIMIT
         ),

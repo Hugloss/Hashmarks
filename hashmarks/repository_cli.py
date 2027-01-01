@@ -1236,6 +1236,7 @@ def _add_structural_locality_cli(
             "default",
             "relationships",
             "dependents",
+            "dependents-context",
             "member",
             "member-brief",
             "source-tests",

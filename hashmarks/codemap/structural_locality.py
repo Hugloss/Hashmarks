@@ -36,6 +36,7 @@ from .python_exports import (
 from .python_receiver import ReceiverGroup, note_module_receiver, receiver_groups
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
+from .structural_caller_preview import ObservedCallerRows
 from .structural_dependents import structural_dependents
 from .structural_direct_calls import observe_direct_calls
 from .structural_locality_measurement import (
@@ -731,7 +732,7 @@ class RepositoryStructure(ReadScopeOwner):
         self.store.begin_caller_group()
         paths = receiver_groups(refs)
         self.reads.file_rows(paths)
-        callers: dict[tuple[str, str], dict[str, object]] = {}
+        callers = ObservedCallerRows()
         unresolved: list[dict[str, object]] = []
         for ref in refs:
             resolved, candidates, uncertain, search = self._resolve_call_target(
@@ -759,15 +760,9 @@ class RepositoryStructure(ReadScopeOwner):
                         }
                     )
                 continue
-            key = (str(ref.get("path") or ""), str(ref.get("source") or "<module>"))
-            callers[key] = {
-                "path": key[0],
-                "source": None if key[1] == "<module>" else key[1],
-                "line": ref.get("line"),
-                "confidence": ref.get("confidence"),
-            }
+            callers.add(ref)
         return (
-            [callers[key] for key in sorted(callers)],
+            callers.result(),
             reasons,
             sorted(
                 unresolved,
@@ -964,13 +959,21 @@ class RepositoryStructure(ReadScopeOwner):
             "default",
             "relationships",
             "dependents",
+            "dependents-context",
             "member",
             "member-brief",
             "source-tests",
         ):
             raise ValueError("unsupported structural locality result_mode")
         if (
-            result_mode in {"dependents", "member", "member-brief", "source-tests"}
+            result_mode
+            in {
+                "dependents",
+                "dependents-context",
+                "member",
+                "member-brief",
+                "source-tests",
+            }
             and captures
         ):
             raise ValueError(f"{result_mode} does not accept supplied observations")
@@ -980,9 +983,13 @@ class RepositoryStructure(ReadScopeOwner):
         sync = self.index.sync() if refresh else _prepared_sync
         with self.reads.session() as scope, self.imports._observe_call_inputs():
             scope._source_member_reads.discard_members()
-            if result_mode == "dependents":
+            if result_mode in {"dependents", "dependents-context"}:
                 result = structural_dependents(
-                    self, target, ref_limit=ref_limit_per_symbol, sync=sync
+                    self,
+                    target,
+                    ref_limit=ref_limit_per_symbol,
+                    sync=sync,
+                    result_mode=result_mode,
                 )
             elif result_mode in {"member", "member-brief", "source-tests"}:
                 result = structural_member(
