@@ -71,6 +71,7 @@ _MODE_OWNERS = {
         "default": "structural_locality:locality",
         "relationships": "semantic_relationship_observation:semantic_relationship_observation",
         "dependents": "structural_dependents:structural_dependents",
+        "member": "structural_member:structural_member",
     },
     "navigation_profile": {
         "default": "navigation_profile:navigation_profile",

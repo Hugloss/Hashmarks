@@ -47,6 +47,23 @@ Use the legacy `result_mode=default` for full bounded structural-call details,
 or `source_observation` over explicit member paths for detailed text occurrences.
 No output decides an edit, test execution or safe deletion.
 
+## Direct exact-member evidence before an edit
+
+```bash
+hashmarks structural-locality src/orders.py::total --result-mode member
+```
+
+The mode is owned by `structural_member.structural_member` and reuses the
+existing direct-call resolver and source/test observation owners. It returns
+the admitted bounded definition, direct outgoing calls, exact and unresolved
+incoming callers, and ordered test-file import witnesses without recursively
+visiting callees. When exact callers are not observed it can show separate
+lexical name references; definition option spellings may expose positive
+test-path mentions when exact test callers are not observed. These do not
+establish runtime binding or test sufficiency. It does not replace full
+locality or a portable task-evidence v5 packet. Source and display bounds are
+explicit in `hashmarks.structural-member.v1`.
+
 ## Navigation profiles
 
 Use one read to compare the code around several entry points. The CLI

@@ -142,3 +142,12 @@ tests, drift and presentation/CLI/MCP parity. Development fixture
 coverage initially omitted the new mode from the existing every-mode
 presentation inventory; corrected by adding its actual native producer,
 not bypassing the gate.
+
+Required CI run 53119850133 on the initial PR head failed shard 2 at
+`test_owner_table_covers_every_registered_operation` and
+`test_cli_and_mcp_operations_are_registered`: the explicit member semantic
+owner was missing from the multi-mode owner inventory. Register the actual
+`structural_member:structural_member` producer, do not relax the gate.
+The corrected owner/presentation/operation/member local suite passed 118/118;
+required CI is rerun against the corrected head. No production behavior was
+changed by this inventory correction.
