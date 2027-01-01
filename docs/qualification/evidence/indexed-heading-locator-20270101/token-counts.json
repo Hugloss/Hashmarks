@@ -1,0 +1,65 @@
+[
+  {
+    "case": "python-owner",
+    "baseline_o200k": 1070,
+    "candidate_o200k": 604,
+    "baseline_followup_o200k": 23,
+    "strong_search_o200k": 23
+  },
+  {
+    "case": "descriptor",
+    "baseline_o200k": 387,
+    "candidate_o200k": 592,
+    "baseline_followup_o200k": 22,
+    "strong_search_o200k": 22
+  },
+  {
+    "case": "negative",
+    "baseline_o200k": 1128,
+    "candidate_o200k": 730,
+    "baseline_followup_o200k": 17,
+    "strong_search_o200k": 17
+  },
+  {
+    "case": "handler",
+    "baseline_o200k": 712,
+    "candidate_o200k": 619,
+    "baseline_followup_o200k": 4807,
+    "strong_search_o200k": 26
+  },
+  {
+    "case": "release",
+    "baseline_o200k": 1042,
+    "candidate_o200k": 621,
+    "baseline_followup_o200k": 0,
+    "strong_search_o200k": 20
+  },
+  {
+    "case": "provider",
+    "baseline_o200k": 717,
+    "candidate_o200k": 595,
+    "baseline_followup_o200k": 4419,
+    "strong_search_o200k": 18
+  },
+  {
+    "case": "nomination",
+    "baseline_o200k": 1116,
+    "candidate_o200k": 598,
+    "baseline_followup_o200k": 16,
+    "strong_search_o200k": 16
+  },
+  {
+    "case": "authority",
+    "baseline_o200k": 1085,
+    "candidate_o200k": 595,
+    "baseline_followup_o200k": 18,
+    "strong_search_o200k": 18
+  },
+  {
+    "case": "dependency",
+    "baseline_o200k": 1178,
+    "candidate_o200k": 612,
+    "baseline_followup_o200k": 23,
+    "strong_search_o200k": 23
+  }
+]

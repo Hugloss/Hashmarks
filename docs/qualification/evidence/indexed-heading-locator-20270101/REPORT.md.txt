@@ -1,0 +1,100 @@
+# Exact authored heading locators: blind low-agent decision evidence
+
+Public source workspace pinned at Hashmarks commit
+297c9cac186353d9e66e5a543c8e618f96dfc797, tree
+d02c4da37c1667a1149b184f67f678ad092e53a4. Two-CPU affinity for
+native measurements/tests. This is supplementary controller-mediated
+gpt-6-luna/low agent evidence, not an independently monitored model host
+or provider token accounting. No model preference or universal speed claim.
+
+## Method and findings
+
+Six real exact-heading questions were independently anchored to Git
+source before the first blinded run. The same question and one opaque
+evidence envelope went to each agent; no other repository access was
+authorized. The original options were the actual native CLI
+`orient --toc` output and a strong targeted `rg -n -i -F --glob '*.md'`
+control. At most one requested follow-up search or full public source
+observation was allowed. Five of six native agents asked for another
+observation, one guessed incorrectly; two requested the wrong document.
+Strong search answered all six immediately. Native baseline was 0/6
+first, 3/6 final, versus 6/6 first+final strong search.
+
+The fix uses the existing lexical same-line index, scoped to indexed
+Markdown paths before the 64-line nomination cap, then requalifies
+actual admitted authored ATX source lines. It shares the existing
+three-member one-hop read budget, exposes up to two source-bound
+heading locators, and reports omitted candidate paths/lines/headings.
+Non-heading prose and fenced examples cannot qualify. It does not
+replace complete authored link/path selection, broaden source visibility,
+claim semantic ownership, invent rendered anchors, or admit negative
+evidence. Only explicit where-question scaffolding with two or more
+literal terms triggers the new fallback. No new tool or index table.
+
+The first candidate displaced two existing basename route controls;
+those regressions were corrected before qualification by retaining the
+existing path fallback when no authored link is present. Both existing
+controls pass, and all six original targets still resolve. Three
+additional pre-agent source-anchored holdout questions were then added;
+each was tested with fresh baseline and candidate agents. The baseline
+requested an exact search on every holdout; candidate answered all
+three directly. Across 24 fresh requested Luna-low agents (32 turns):
+
+| Arm | Agents | First exact | Final exact | Extra observations |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline native | 9 | 0 | 6 | 8 |
+| Candidate native | 9 | 9 | 9 | 0 |
+| Targeted search | 6 | 6 | 6 | 0 |
+
+All exact decisions include the repository-relative path, 1-based
+physical line and verbatim authored Markdown heading markers. The
+original six are development questions; the additional three are
+holdout questions, not a population-wide statistical guarantee.
+No host-enforced isolation or actual billed model-token telemetry.
+
+Local tiktoken 0.14.0 o200k_base counts over exact observations, not
+prompts, model outputs or provider tokens:
+
+- Baseline first responses 8,435; candidate 5,566 (34.0% reduction).
+- Baseline extra observations 9,345; candidate zero. Total observed
+  payload 17,780 versus 5,566 (68.7% reduction) with better correctness.
+- Explicit negative: descriptor grew 387 to 592 tokens, but saved one
+  follow-up and changed first answer from insufficient to correct.
+- Strong search was only 16–26 tokens per known literal heading; it
+  remains a much cheaper route for this class of simple exact queries.
+  The benefit is better answers when the agent already asks TOC.
+
+Warm state was reused across versions on identical immutable public
+source. An initial separate cold-state attempt ran out of temporary
+disk space before inference; no cold-start latency claim. Scoped
+index nomination resolved all nine exact sources; unscoped nomination
+had saturated before two target headings in the development set.
+Nine CLI observations each arm and nine SDK stdio MCP observations
+each arm matched semantically (18 exact CLI/MCP/structured mirrors),
+plus six retained initial candidate observations. The latter preceded
+basename regression corrections and all remained correct.
+
+## Reproduction and limits
+
+Run `python verify-receipts.py.txt` in this directory to verify 52
+retained SHA-256 receipts, first/final decisions, and CLI/MCP equality.
+`replay-native.py.txt` reruns the nine queries on the pinned checkout
+using either supplied executable and a caller-owned state directory.
+Full source for the two wrong-document requested follow-ups and the
+strong search lines are retained. The workspace spelling is replaced
+with `<PINNED_WORKSPACE>` in retained raw packets/envelopes (original
+digest and redacted digest both recorded); local token counts were
+measured before this redaction. The controller observed and preserved
+parsed final answer objects rather than incidental reply whitespace.
+The initial controls and all negative observations are retained.
+
+Three added regression tests fail on the pinned baseline and pass on
+the candidate. Existing TOC, lexical persistence/reuse/slots and
+repository-context component checks: 65 passed. Full Ruff, portable
+hygiene and zero lint/size debt passed. This improvement neither
+changes the MCP catalog nor the independent EvalShot #161 acceptance
+gate. No live host or released artifact qualification is implied.
+
+Final focused integration: 170 passed (including the new regressions,
+CLI quick start, documentation catalog, MCP contract, surface and
+native interop). Full ty and Pyright passed with zero diagnostics.

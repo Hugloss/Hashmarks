@@ -1,0 +1,50 @@
+"""Verify retained evidence integrity and recompute first/final correctness."""
+import base64
+import hashlib
+import json
+from pathlib import Path
+import zlib
+
+root = Path(__file__).parent
+records = json.loads(zlib.decompress(base64.b64decode(
+    "".join(p.read_text().strip() for p in sorted(root.glob("receipts.*.zlib.b64")))
+)))
+manifest = json.loads((root / "receipt-manifest.json").read_text())
+assert len(records) == len(manifest)
+decoded = {}
+for row, expected in zip(records, manifest, strict=True):
+    assert {k: v for k, v in row.items() if k != "base64"} == expected
+    raw = base64.b64decode(row["base64"])
+    assert len(raw) == expected["size"]
+    assert hashlib.sha256(raw).hexdigest() == expected["sha256"]
+    decoded[row["name"]] = raw
+oracle = json.loads(decoded["extended-oracle.json"])
+answers = json.loads(decoded["controller-answers.json"])
+for arm in ("baseline", "candidate", "search"):
+    rows = [r for r in answers if r["arm"] == arm]
+    first = sum(r["initial"] == oracle[r["case"]]["expected"] for r in rows)
+    final = sum(r["final"] == oracle[r["case"]]["expected"] for r in rows)
+    requests = sum(r["followup_observations"] for r in rows)
+    print(arm, len(rows), first, final, requests)
+    assert (len(rows), first, final, requests) == {
+        "baseline": (9, 0, 6, 8),
+        "candidate": (9, 9, 9, 0),
+        "search": (6, 6, 6, 0),
+    }[arm]
+cli = {
+    (arm, row["case"]): row["packet"]
+    for arm, names in (
+        ("baseline", ("native.json", "baseline-holdout.json")),
+        ("candidate", ("candidate-final.json",)),
+    )
+    for name in names
+    for row in json.loads(decoded[name])
+}
+mcp = json.loads(decoded["mcp-native.json"])
+assert len(mcp) == len(cli) == 18
+for row in mcp:
+    assert json.loads(row["text"]) == row["packet"] == cli[row["arm"], row["case"]]
+assert json.loads(decoded["token-counts.json"]) == json.loads(
+    (root / "token-counts.json").read_text()
+)
+print(f"{len(records)} verified receipts; 18 CLI/MCP mirrors")

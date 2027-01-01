@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.sqlite_boundary import sqlite_transaction
 
+from ._lexical_lines import lexical_line_candidates
 from ._reference_suffix import suffix_reference_rows
 from ._symbol_occurrences import (
     owner_candidates,
@@ -1337,27 +1338,19 @@ class WorkspaceMapQueryMixin:
         return [dict(row) for row in rows]
 
     def lexical_candidates(
-        self, tokens: list[str], limit: int = 500, *, source_only: bool = False
+        self,
+        tokens: list[str],
+        limit: int = 500,
+        *,
+        source_only: bool = False,
+        paths: Iterable[str] | None = None,
     ) -> list[dict]:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
-        unique = sorted({token.lower() for token in tokens if token})
-        if not unique:
-            return []
-        placeholders = ",".join("?" for _ in unique)
-        visibility = "AND f.evidence_visibility='source'" if source_only else ""
         with self._lock:
-            rows = self._db.execute(
-                f"""SELECT l.path,l.line,f.evidence_visibility,COUNT(DISTINCT l.token) matches
-                FROM lexical l JOIN file_map f ON f.path=l.path
-                WHERE l.token IN ({placeholders}) {visibility}
-                GROUP BY l.path,l.line
-                HAVING matches=?
-                ORDER BY l.path,l.line
-                LIMIT ?""",
-                (*unique, len(unique), limit),
-            ).fetchall()
-        return [dict(row) for row in rows]
+            return lexical_line_candidates(
+                self._db, tokens, limit, source_only=source_only, paths=paths
+            )
 
     def has_python_import_root(self, root: str) -> bool:
         """Include namespace descendants and hidden files without exposing paths."""
