@@ -66,11 +66,13 @@ The path nomination limit was never reached in that example.
 | A caller group has `omitted>0` | `omitted_from_other_files` counts rows outside the target file. `unshown_other_files` lists observed files entirely absent from the preview. Use the default mode with `--max-depth 0` and the same reference limit to expand caller rows. |
 | `indexed_call_candidate_bound_complete=false` in either dependents view | Read `caller_bound_reasons`. For `reference-limit`, raise `--ref-limit` or MCP `ref_limit` up to 1024. |
 | `caller_reference_bound_complete=false` in `member` or `member-brief` | Read `caller_reference_incomplete_reasons`. Switch to `dependents` to exceed the member cap of 32 reference candidates. |
+| `unobserved_match_count=unknown` | A bound, incomplete source observation or unsupported lookup prevents counting missed matches. This is separate from known omissions and occurrences outside the sample. Absence of the field gives no repository-wide count. |
+| `reexport-spelling-not-searched` in `alias_gaps` | The member view searched direct aliases. Repeat the same target with `expanded_result_mode` to include additional qualified spellings within its bounds. |
 | `candidate_bound_reached=true` or `alias_gaps` in possible references | Complete source coverage applies only to selected paths. Trace renamed imports through their re-exports. A callback such as `map(draw, xs)` may use a different name from the target. |
 | `additional_indexed_call_candidate_paths` is positive | More paths were observed in the inspected references. If `expanded_result_mode` is present, repeat with `dependents-context`. Deduplicate earlier locations. With `indexed_call_candidate_tail_unknown=true`, the number beyond the inspected references is unknown. |
 | `source-unavailable` or `source_coverage=unknown` | Respect visibility restrictions. The number of missed matches is unknown even if `source_occurrences_not_examined=0`. A positive value counts observed occurrences outside the sample. |
 | `scope=unsupported-name-nomination` or `no-indexed-source-candidates` | The name search was unsupported or selected no indexed source. Inspect known visible imports and call sites directly. |
-| The lookup fails | No caller result was established. Verify the workspace and exact symbol with `hashmarks find render`, then retry the corrected target. |
+| The lookup fails | No caller result was established. Missing and denied selectors receive the same guidance without repeating the requested path. Verify the workspace and exact symbol with `hashmarks find render`, then retry the corrected target. |
 
 For incomplete scans, `source_coverage_reasons` summarizes the source
 observer's reasons without naming files. A `source-size-bound` means a

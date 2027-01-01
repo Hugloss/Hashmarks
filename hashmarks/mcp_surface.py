@@ -28,7 +28,10 @@ from .codemap.repository_intelligence_query import RepositoryIntelligenceQueryOp
 from .codemap.repository_source import SourceSymbolNotFound
 from .codemap.scoped_source_anchors import validated_scoped_anchors
 from .codemap.source_range_receipt import validate_source_range
-from .codemap.structural_locality_model import DEFAULT_REF_LIMIT
+from .codemap.structural_locality_model import (
+    DEFAULT_REF_LIMIT,
+    UNAVAILABLE_LOCALITY_TARGET,
+)
 from .codemap.task_evidence_initial import initial_response
 from .codemap.task_evidence_types import (
     InitialTaskEvidenceEnvelope,
@@ -59,9 +62,6 @@ if TYPE_CHECKING:
 
 _MAX_QUERY_CHARS = MCP_MAX_QUERY_CHARS
 _MAX_TASK_CHARS = 16_384
-_UNAVAILABLE_LOCALITY_TARGET = (
-    "Target unavailable. Check the workspace and visible path::qualname with find."
-)
 _MAX_CHANGED_PATHS = 256
 MCP_MAX_LIMIT = 50
 MCP_MAX_PER_ROLE = 8
@@ -1217,7 +1217,7 @@ class HashmarksMcpSurface:
                     supplied_observations=supplied_observations,
                 )
             except (SourceSymbolNotFound, PermissionError) as exc:
-                raise McpSurfaceError(_UNAVAILABLE_LOCALITY_TARGET) from exc
+                raise McpSurfaceError(UNAVAILABLE_LOCALITY_TARGET) from exc
             except ValueError as exc:
                 raise _surface_value_error(exc) from exc
 
@@ -1271,7 +1271,7 @@ class HashmarksMcpSurface:
                     result_mode=result_mode,
                 )
             except (KeyError, FileNotFoundError, PermissionError) as exc:
-                raise McpSurfaceError(_UNAVAILABLE_LOCALITY_TARGET) from exc
+                raise McpSurfaceError(UNAVAILABLE_LOCALITY_TARGET) from exc
             except ValueError as exc:
                 raise _surface_value_error(exc) from exc
 

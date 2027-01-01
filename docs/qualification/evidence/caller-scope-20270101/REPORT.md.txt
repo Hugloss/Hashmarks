@@ -1,0 +1,72 @@
+# Caller scope, missing counts and failed lookups (#847, #702)
+
+1 January 2027, two CPU cores, Python 3.12.16. Baseline Git tree
+b4cbd8e99b02de9514b10905c4c837761d9a094d combines #878 with main at
+8483de8. The candidate adds scope qualifiers and a shared lookup error.
+
+The probe reuses #862's hand-counted examples and adds a denied lookup,
+a renamed re-export callback without a direct caller and a clipped replay.
+Each revision has 40 successful and 10 failed requests per interface.
+The successful CodeMap, parsed CLI, SDK text and SDK structured results
+agreed. Logs give compact library/SDK bytes in dependents,
+dependents-context, member, member-brief and default order. CLI stdout
+cost one extra byte. Errors record exception text bytes and whether the
+synthetic selector was echoed. These checks do not measure agent choices.
+
+- The empty and grouped controls kept their sizes. The empty dependents
+  answer was 1,859 bytes. A current index accompanied unknown source.
+  Twenty invocations on ten lines in one function still produced one
+  exact row, eight reported lines and two omitted lines. Of six exact
+  rows four were displayed. One unresolved rebinding was visible only
+  in the two dependents modes at the chosen bounds.
+- Of ten visible candidate paths, four or eight appeared in the two
+  dependents modes. The observed remainders were six and two. Complete
+  coverage of 12 selected paths says nothing about the remaining scope.
+  With three references the tail count remained unknown. Filtered
+  source names and content stayed out of the results.
+- Unsupported, filtered, clipped and oversized examples each cost 35
+  additional compact bytes. The oversized case showed zero unexamined
+  observed matches and an unknown count outside the read. Its source
+  was stale while the index was current. No negative evidence was granted.
+- The member modes missed the renamed callback even with complete
+  selected sources. They now disclose the unsearched spelling and name
+  the dependents expansion for 119 bytes. Both dependents modes found
+  use.py line 2. At reference limit one all four missed the callback
+  and reported an unknown count. There is no unbounded retry.
+- Missing and denied selectors previously appeared in all ten library
+  and CLI failures per interface. None appeared after the change. The
+  SDK had already withheld them. All three now suggest checking the
+  workspace and exact visible symbol with find. No failure emits an
+  empty caller packet. An intermediate message broke the existing
+  navigation profile test for “not found” and was corrected.
+
+Depth zero, reference limit 256 unless clipped to 3 or 1. Member modes
+cap references at 32 and calls at 16. The four caller previews reject
+absence claims. Default expands caller rows but retains per-row bounds.
+
+From the checkout with the locked test and MCP extras, run
+
+    export PYTHONPATH=. HASHMARKS_NO_UPDATE_CHECK=1
+    d=docs/qualification/evidence/caller-scope-20270101
+    python "$d/probe.py.txt" | diff -u "$d/candidate.txt" -
+    python -m pytest -q tests/test_structural_caller_scope.py
+
+Use the same script with PYTHONPATH pointing at the baseline to compare
+baseline.txt. Error wrapping and serialized byte counts may vary with
+the interpreter and SDK.
+
+## Integration follow-up
+
+The first CI run (53190223663) exposed three further failures in the
+dependency scope discovery controls for bin and Scripts and a native
+TypeScript reference test. Their missing symbol contract expects
+“symbol not found”. All three passed in the 175-test local follow-up.
+The final guidance retains
+that phrase without echoing the requested selector. The earlier wording
+used 94 and 92 bytes for missing and denied cases in library and CLI,
+and 247 in SDK exceptions. Candidate.txt records the final run.
+
+Compared to #878's alias-arguments replay, only the byte triples changed.
+The crowded_paths, crowded_member, deny and outline responses each added
+35 bytes per interface per mode for the unknown count. All locations,
+excerpts, omissions, source work, controls and anchor maps agreed.

@@ -1,0 +1,36 @@
+empty generation current source unknown reasons None candidate paths None additional None unknown tail None
+| empty | 1859 | 2098 | 3207 | 3086 | 4510 |
+missing dependents failure bytes and echoed selector (lib,cli,sdk) [(36, True), (36, True), (232, False)]
+missing dependents-context failure bytes and echoed selector (lib,cli,sdk) [(36, True), (36, True), (232, False)]
+missing member failure bytes and echoed selector (lib,cli,sdk) [(36, True), (36, True), (232, False)]
+missing member-brief failure bytes and echoed selector (lib,cli,sdk) [(36, True), (36, True), (232, False)]
+missing default failure bytes and echoed selector (lib,cli,sdk) [(36, True), (36, True), (232, False)]
+unsupported generation current source None reasons None candidate paths None additional None unknown tail None
+| unsupported | 1255 | 1263 | 2245 | 2129 | 4480 |
+grouped generation current source unknown reasons None candidate paths None additional None unknown tail None
+| grouped | 2733 | 4064 | 2699 | 2578 | 5323 |
+filtered generation current source unknown reasons ['source-unavailable'] candidate paths 4 additional 6 unknown tail None
+| filtered | 2895 | 3963 | 3266 | 3138 | 4900 |
+clipped generation current source unknown reasons ['reference-limit'] candidate paths None additional None unknown tail True
+| clipped | 2091 | 2738 | 3244 | 3116 | 4597 |
+oversized dependents ['source-size-bound'] stale
+oversized generation current source stale reasons None candidate paths None additional None unknown tail None
+oversized dependents-context ['source-size-bound'] stale
+oversized member ['source-size-bound'] stale
+oversized member-brief ['source-size-bound'] stale
+| oversized | 1804 | 2043 | 3152 | 3031 | 4510 |
+denied dependents failure bytes and echoed selector (lib,cli,sdk) [(67, True), (67, True), (232, False)]
+denied dependents-context failure bytes and echoed selector (lib,cli,sdk) [(67, True), (67, True), (232, False)]
+denied member failure bytes and echoed selector (lib,cli,sdk) [(67, True), (67, True), (232, False)]
+denied member-brief failure bytes and echoed selector (lib,cli,sdk) [(67, True), (67, True), (232, False)]
+denied default failure bytes and echoed selector (lib,cli,sdk) [(67, True), (67, True), (232, False)]
+renamed dependents bytes 2079 callback True coverage complete gap None unknown None expand None
+renamed dependents-context bytes 2654 callback True coverage complete gap None unknown None expand None
+renamed member bytes 3184 callback False coverage complete gap None unknown None expand None
+renamed member-brief bytes 3063 callback False coverage complete gap None unknown None expand None
+renamed default bytes 4510
+limited dependents bytes 2006 callback False coverage complete gap None unknown None expand None
+limited dependents-context bytes 2246 callback False coverage complete gap None unknown None expand None
+limited member bytes 3201 callback False coverage complete gap None unknown None expand None
+limited member-brief bytes 3080 callback False coverage complete gap None unknown None expand None
+limited default bytes 4565

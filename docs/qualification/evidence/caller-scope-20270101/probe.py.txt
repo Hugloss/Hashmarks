@@ -1,0 +1,93 @@
+"""Re-run the #862 hand counts and exercise failed and renamed targets."""
+import asyncio
+import io
+import json
+import runpy
+import tempfile
+from contextlib import redirect_stdout, redirect_stderr
+from pathlib import Path
+
+from hashmarks import CodeMap
+from hashmarks.cli import main
+from hashmarks.mcp_server import build_server
+from hashmarks.mcp_sdk_server import close_sdk_server
+
+previous = runpy.run_path(str(Path(__file__).resolve().parents[1] / "caller-coverage-20270101/probe.py.txt"))
+modes = previous["MODES"]
+original = previous["check"]
+
+
+async def compare(root, state, server, name, target, limit=256):
+    failed = name in ("missing", "denied")
+    for mode in modes:
+        args = {"target":target, "max_depth":0, "result_mode":mode, "ref_limit":limit}
+        with CodeMap(root, state_dir=state) as cm:
+            try:
+                packet = cm.structure.locality(target, max_depth=0, result_mode=mode, ref_limit_per_symbol=limit)
+            except (KeyError, PermissionError) as error:
+                assert failed
+                packet = None
+                lib_error = str(error)
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                status = main(["--workspace", str(root), "--state-dir", str(state), "structural-locality",
+                               target, "--max-depth", "0", "--result-mode", mode, "--ref-limit", str(limit)])
+            except SystemExit as error:
+                assert failed
+                status = str(error)
+        try:
+            reply = await server.call_tool("structural_locality", args)
+        except Exception as error:
+            assert failed and packet is None and status != 0 and not out.getvalue()
+            cli_error = str(status) + err.getvalue()
+            sdk_error = str(error)
+            assert "find" in sdk_error and target not in sdk_error
+            print(name, mode, "failure bytes and echoed selector (lib,cli,sdk)",
+                  [(len(s.encode()),target in s) for s in (lib_error,cli_error,sdk_error)])
+            continue
+        assert not failed and status == 0 and not reply.is_error
+        text = reply.content[0].text
+        assert json.loads(text) == reply.structured_content == json.loads(out.getvalue()) == packet
+        assert "private.py" not in text and "hidden" not in text
+        assert len(text.encode()) + 1 == len(out.getvalue().encode())
+        if mode == "default":
+            print(name, mode, "bytes", len(text.encode()))
+            continue
+        assert packet["negative_evidence_admissible"] is False
+        group = packet["possible_references"]
+        alias = any(r.get("import_spelling") == "draw" and r["line"] == 2 for r in group["shown"])
+        assert alias == (mode.startswith("dependents") and limit > 1)
+        print(name, mode, "bytes",len(text.encode()), "callback",alias,
+              "coverage",group.get("source_coverage"),"gap",group.get("alias_gaps"),
+              "unknown",group.get("unobserved_match_count"),"expand",group.get("expanded_result_mode"))
+
+
+async def check(root, state, server, case, symbol, limit=256):
+    if case == "missing":
+        await compare(root, state, server, case, "core.py::missing")
+    else:
+        await original(root, state, server, case, symbol, limit)
+
+
+async def run():
+    previous["run"].__globals__["check"] = check
+    await previous["run"]()
+    with tempfile.TemporaryDirectory() as name:
+        root, state = Path(name)/"repo", Path(name)/"state"
+        root.mkdir()
+        (root/"core.py").write_text("def render(x):return x\n")
+        (root/"facade.py").write_text("from core import render as export\n")
+        (root/"use.py").write_text("from facade import export as draw\ndef callback(xs):return map(draw,xs)\n")
+        (root/"private.py").write_text("def hidden():return 0\n")
+        (root/".hashmarks-context.toml").write_text('[[rule]]\npattern="private.py"\nvisibility="deny"\n')
+        server = build_server(root, state_dir=state)
+        try:
+            await compare(root, state, server, "denied", "private.py::hidden")
+            await compare(root, state, server, "renamed", "core.py::render")
+            await compare(root, state, server, "limited", "core.py::render", 1)
+        finally:
+            close_sdk_server(server)
+
+
+asyncio.run(run())
