@@ -648,3 +648,66 @@ def test_member_decorator_source_bound_is_explicit(tmp_path: Path) -> None:
     assert "expression_source" not in row
     assert context["observed_decorator_count"] == 1
     assert context["negative_evidence_admissible"] is False
+
+
+def _external_method_locations(packet: dict[str, object]) -> set[tuple[object, object]]:
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    assert len(shown) <= 2
+    return {
+        (row["path"], row["line"])
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    } | {
+        (row["path"], row["line"])
+        for row in assert_records(group.get("unshown_call_candidate_locations", []))
+    }
+
+
+@pytest.mark.parametrize("mode", ["member", "member-brief"])
+def test_complete_reference_lookup_keeps_mixed_external_method_locations(
+    tmp_path: Path, mode: str
+) -> None:
+    core = tmp_path / "core.py"
+    definition = "class Engine:\n    def render(self, x): return x\n"
+    wrapper = "    def show(self, x): return self.render(x)\n"
+    for idx in range(16):
+        (tmp_path / f"a_note{idx:02d}.md").write_text("render\n")
+    (tmp_path / "a_dynamic.py").write_text(
+        'def dynamic(engine, x): return getattr(engine, "render")(x)\n'
+    )
+    paths = {f"z_entry{idx}.py" for idx in range(4)}
+    for path in paths:
+        (tmp_path / path).write_text(
+            "def public(engine, value): return engine.render(value)\n"
+        )
+    with CodeMap(tmp_path) as cm:
+        target = "core.py::Engine.render"
+        for extra in ("", wrapper, ""):
+            core.write_text(definition + extra)
+            packet = cm.structure.locality(target, result_mode=mode)
+            assert packet["caller_reference_bound_complete"] is True
+            assert packet["negative_evidence_admissible"] is False
+            exact = assert_records(assert_object(packet["exact_callers"])["shown"])
+            assert [(r["path"], r["line"]) for r in exact] == (
+                [("core.py", 3)] if extra else []
+            )
+            assert _external_method_locations(packet) == {(p, 1) for p in paths}
+
+        core.write_text(definition + wrapper)
+        (tmp_path / "z_entry3.py").unlink()
+        changed = cm.structure.locality(target, result_mode=mode)
+        assert _external_method_locations(changed) == {
+            (p, 1) for p in paths if p != "z_entry3.py"
+        }
+
+        (tmp_path / "other.py").write_text(
+            "from core import Engine\ndef other(engine, x): return Engine.render(engine, x)\n"
+        )
+        qualified = cm.structure.locality(target, result_mode=mode)
+        exact = assert_records(assert_object(qualified["exact_callers"])["shown"])
+        assert [(r["path"], r["line"]) for r in exact] == [
+            ("core.py", 3),
+            ("other.py", 2),
+        ]
+        assert qualified["negative_evidence_admissible"] is False

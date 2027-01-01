@@ -131,9 +131,10 @@ existing direct-call resolver and source/test observation owners. It returns
 the admitted bounded definition, direct outgoing calls, exact and unresolved
 incoming callers, and ordered test-file import witnesses without recursively
 visiting callees. When exact callers are not observed it can show separate
-lexical name references. A clipped Python method reference lookup with
-only observed same-file exact callers can additionally retain external
-source-observed call-candidate locators, without extra source excerpts.
+lexical name references. For a Python method with only same-file exact callers, a
+clipped lexical search can retain external candidate locations without
+extra source excerpts. This also applies when the indexed reference
+lookup fits within its own limit.
 The source-tests view skips this additional candidate observation; its
 source evidence identity can therefore differ from member-brief, while
 the target source revision and source/test facts remain unchanged. Definition
