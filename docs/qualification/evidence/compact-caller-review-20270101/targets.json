@@ -1,0 +1,6 @@
+{
+"life":["hashmarks/codemap/filesystem_lifecycle_contract.py::lifecycle_identity"],
+"deps":["hashmarks/codemap/dependency_resolution_contract.py::normalized_identifier","hashmarks/codemap/dependency_resolution_contract.py::normalized_text","hashmarks/codemap/dependency_resolution_contract.py::object_rows"],
+"es":["scripts/agent_economics/refactor_locality.py::_artifact_identity_valid"],
+"review":["hashmarks/codemap/navigation_body_dump.py::_render","hashmarks/codemap/navigation_body_dump.py::_call","hashmarks/codemap/navigation_body_dump.py::_fields","hashmarks/codemap/navigation_body_dump.py::_scalar","hashmarks/codemap/navigation_body_dump.py::_sequence","hashmarks/codemap/navigation_body_dump.py::try_body_dump"]
+}

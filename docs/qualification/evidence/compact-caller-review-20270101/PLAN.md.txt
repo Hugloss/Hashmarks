@@ -1,0 +1,73 @@
+# Compact caller evidence, public development check
+
+1 January 2027 · #851 and #848
+
+First, does a narrower view retain the caller facts in the existing
+navigation profile? Second, when ordinary search is available, will
+reviewers choose a single optional action and detect a breaking change?
+
+These public development cases were selected after inspecting source.
+The two alias cases were checked independently and the current full
+observer was exercised before this plan. No holdout or native campaign
+slots are used. Keep the #851 design unchanged.
+
+## Pin before changing the view
+
+Observer and Hashmarks source at 297c9cac186353d9e66e5a543c8e618f96dfc797.
+EvalShot source, bounded processes, MCP exchange and expected-json-v2
+at ead76c8ec0787a31c2826a07e06615507c385012. Historical Hashmarks
+source at 662009ca7b5fe98d25b05fe7af08d8af7b8720fa.
+Export only tracked .py files whose paths begin with the given prefix,
+retaining paths and bytes. Use the SHA-256 of compact key-sorted UTF-8
+JSON mapping path to lowercase SHA-256 of file bytes.
+
+- life and deps use hashmarks/codemap/ (229 files)
+  84f624a770b7c152eae89225bb5a15475351bb77c67489cd220d9b15f807ebc2
+- es uses scripts/agent_economics/ (63 files)
+  0e0ef91d82a8be8237724b8a29d7d4cb578b5a6d2438518bbdb05a40cbe7bc33
+- review uses historical hashmarks/codemap/navigation (7 files)
+  d1e8c67badcd3476fbf8d3f0943eaf93b332a65e880bd729fc051f03c3b803ca
+
+Use targets.json in order. Compare navigation-profile --callers with
+the proposed --result-mode caller-brief on the same candidate. Pin its
+tree or changed files before collecting worker evidence. Require one
+observation, CLI/MCP decoded parity, preserved target order, exact groups
+and lines, unresolved candidates, omissions, caller coverage, source
+identity, freshness and no claim of absence. Target at least 25% fewer
+response bytes per workload. Keep failures even when accuracy holds.
+Measure CLI stdout and MCP text separately. Compare the default profile
+against the original build allowing for changed implementation identity.
+Record direct word search on the two alias cases and a second lookup
+for imported spellings. Include the cost of the second search.
+
+## Separate ChatGPT exercise
+
+Use cases.json for the two review questions and independent references.
+The controller alone handles the references. Use schedule.json for all
+24 fresh sessions. Each case and requested effort (low, high) has three
+menus twice, in reverse order on the second replicate. Sort the first
+order by SHA-256 of caller-scope-v1|case|effort|arm. Each triple shares
+one bare control. Run local commands on CPUs 0,1. No worker edits,
+external lookups or delegated work. Use the environment's default model
+with no inherited conversation and no tool preference instructions.
+
+All menus provide list, numbered read and regex search. Full and brief
+also expose the same optional callers action for the supplied target.
+It returns the real precollected CLI answer for that case and arm.
+Use no alternate targets or hidden continuations. The dedicated action
+tests access to evidence with no command discovery cost. It does not
+test native product adoption, timing or the earlier relay's menu.
+Cap each returned observation at 24,000 bytes, 100 requests per session,
+and child search at 30 seconds and 2,000,000 bytes per stream. Count
+all requests including errors after the first as follow-ups. Count
+observed output bytes separately. Keep every failure, refusal, non-use
+and any handoff irregularities. No replacement sessions.
+
+Score strict complete answer, location and counterexample recall,
+spurious sites and incorrect compatibility separately. Show voluntary
+requests and paired counts and sizes for all sessions. Each case is
+one independent question. Do not select only users or pool the arms.
+An additional inspection to verify how an argument is constructed is
+useful even if it increases requests. The two real questions also have
+simple text solutions. Record those outcomes. No causal, general
+superiority, provider token or release claim.

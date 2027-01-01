@@ -1,0 +1,10 @@
+{
+ "life":{
+ "prompt":"Review a proposal to reject inputs missing any LifecyclePacket key in hashmarks/codemap/filesystem_lifecycle_contract.py::lifecycle_identity. In the supplied Python tree, list all direct static call sites including same-file calls. Which sites pass something other than a lifecycle packet? Would the stricter check preserve all callers? Return only a bare JSON object with sites and non_packet as sorted arrays of path:line strings (relative paths, 1-based call lines, no definitions or imports) and compatible as a boolean.",
+ "expected":{"sites":["hashmarks/codemap/filesystem_lifecycle.py:700","hashmarks/codemap/filesystem_lifecycle_contract.py:114","hashmarks/codemap/ownership/filesystem_lifecycle.py:377"],"non_packet":["hashmarks/codemap/filesystem_lifecycle.py:700"],"compatible":false}
+ },
+ "es":{
+ "prompt":"Review a proposal to accept only objects of SNAPSHOT_SCHEMA in scripts/agent_economics/refactor_locality.py::_artifact_identity_valid. In the supplied Python tree, list all direct static call sites including same-file calls. Which sites pass something other than a snapshot? Would the stricter check preserve all callers? Return only a bare JSON object with sites and non_snapshot as sorted arrays of path:line strings (relative paths, 1-based call lines, no definitions or imports) and compatible as a boolean.",
+ "expected":{"sites":["scripts/agent_economics/behavior_preservation.py:675","scripts/agent_economics/behavior_preservation.py:680","scripts/agent_economics/refactor_locality.py:1150","scripts/agent_economics/refactor_locality.py:1152","scripts/agent_economics/refactor_locality.py:1346","scripts/agent_economics/refactor_locality.py:1347","scripts/agent_economics/refactor_locality.py:1348"],"non_snapshot":["scripts/agent_economics/behavior_preservation.py:675","scripts/agent_economics/refactor_locality.py:1348"],"compatible":false}
+ }
+}
