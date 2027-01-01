@@ -1091,13 +1091,21 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                 with sqlite_transaction(self._db):
                     replace_locked()
 
-    def native_definitions(self, query: str, limit: int = 100) -> list[dict]:
+    def native_definitions(
+        self, query: str, limit: int = 100, *, exact_name: bool = False
+    ) -> list[dict]:
         q = f"%{query.lower()}%"
         with self._lock:
-            rows = self._db.execute(
-                "SELECT * FROM native_definition WHERE lower(display_name) LIKE ? OR lower(symbol) LIKE ? ORDER BY path,line LIMIT ?",
-                (q, q, limit),
-            ).fetchall()
+            if exact_name:
+                rows = self._db.execute(
+                    "SELECT * FROM native_definition WHERE display_name=? ORDER BY path,line LIMIT ?",
+                    (query, limit),
+                ).fetchall()
+            else:
+                rows = self._db.execute(
+                    "SELECT * FROM native_definition WHERE lower(display_name) LIKE ? OR lower(symbol) LIKE ? ORDER BY path,line LIMIT ?",
+                    (q, q, limit),
+                ).fetchall()
         return [dict(row) for row in rows]
 
     def native_definitions_for_path(

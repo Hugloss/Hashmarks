@@ -1,0 +1,106 @@
+# Exact identifier first look (Claude review P4)
+
+## Decision and authority
+
+An identifier-shaped public `find`/`CodeMap.search.packet()` query previously
+returned the broad candidate mix. This is a poor answer to a known-name
+question: unrelated lexical/path/caller candidates can fill the response,
+create an irrelevant result-limit omission, and even consume an exact native
+lookup window before the true target can be observed. The broad internal
+`CodeMap.search.find()` candidate producer used by Context and task retrieval
+is deliberately unchanged. Nonidentifier public query routes also retain the
+original lexical/path/relationship retrieval; use several search terms to
+explore a concept rather than asking for one exact spelling. The existing
+route classifies ambiguous configuration/test/control words before the
+identifier shape, so those routes are not silently reinterpreted.
+
+The existing Search owner now obtains case-sensitive visible symbol
+occurrences and exact native display names directly and ranks/bounds that
+set. Dotted Python occurrence identities and SCIP locator collisions retain
+their existing qualification. The existing native producer freshness filter
+still counts the raw bounded candidate window *before* excluding stale rows.
+No inventory, ranking authority, runtime identity, tool, or model preference
+is introduced. Broad internal retrieval remains independent in the existing
+single-flight key.
+
+Only omissions in the exact observation scope qualify its completeness. For
+example, an omitted fuzzy neighbor no longer makes a single, fully enumerated
+exact locator incomplete. Partial discovery, discarded raw exact candidate
+windows, collision and result-limit omissions remain explicit. Optional
+`scope_completion_requirements` states the evidence needed to complete those
+scopes, not an instruction to an agent or a claim that increasing a bound
+will necessarily suffice. `generation`, `freshness`, negative evidence and
+uniqueness continue through the existing claim qualification. In particular,
+a complete exact lookup of an absent name on a session without freshness
+proof is **not-admissible** negative evidence. Even admissible negative
+claims are restricted to the indexed-visible-symbol surface, not a proof of
+absence from all text, dynamic runtime or repository source.
+
+## Actual entry-point receipts
+
+Frozen baseline producer commit `1f82f1ef418b71ce69222c528cf3a6141e8a1104`.
+Synthetic fixture source bytes, exact queries and runner are in
+`probe.py.txt`; 27 files, one live total, two discount owners, unrelated
+dotted methods, single-letter symbol, 24 fuzzy decoy files and a reference.
+Each variant ran the actual console script and native SDK stdio service
+(`mcp --tool find`), not mocked repository observations. Each run first
+synchronized the same synthetic source corpus in a fresh state. For all ten
+queries in each arm, decoded CLI JSON, MCP text JSON and MCP structured
+content were equal within the arm. Exact raw CLI and SDK text packets,
+SHA-256, byte lengths and single-request wall durations are retained in
+`baseline.json` and `candidate.json`. The fixture hash and request list agree.
+The host had shared load and CPU affinity was limited to two cores; no
+latency claim from these single runs is made.
+
+Token counts are local `tiktoken==0.12.0` observations of the returned text
+bytes (`o200k_base` and `cl100k_base`), not Claude/ChatGPT actual session usage
+or provider input tokens. `token-replay.py.txt` validates all raw hashes and
+reproduces `token-results.json`. Hybrid and path controls match exactly,
+including raw bytes, in both transports.
+
+| SDK `find` case | Rows before → after | UTF-8 bytes before → after | o200k tokens before → after | cl100k tokens before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Known total | 20 → 1 | 4,792 → 615 | 1,230 → 148 | 1,206 → 143 |
+| Missing name | 20 → 0 | 4,786 → 427 | 1,224 → 101 | 1,219 → 98 |
+| Ambiguous discount | 20 → 2 | 4,618 → 829 | 1,181 → 193 | 1,166 → 188 |
+| One exact, limit 1 | 1 → 1 | 686 → 615 | 166 → 148 | 160 → 143 |
+| Two exact, limit 1 | 1 → 1 | 700 → 763 | 166 → 175 | 160 → 167 |
+| Case mismatch | 20 → 0 | 4,792 → 425 | 1,230 → 101 | 1,206 → 98 |
+| Dotted name | 20 → 1 | 4,599 → 588 | 1,188 → 146 | 1,169 → 143 |
+| One-letter identifier | 20 → 1 | 4,813 → 554 | 1,244 → 143 | 1,220 → 139 |
+| Multiple lexical terms | 20 → 20 | 4,792 → 4,792 | 1,238 → 1,238 | 1,215 → 1,215 |
+| Path query | 20 → 20 | 3,239 → 3,239 | 909 → 909 | 904 → 904 |
+
+CLI pretty JSON known total: 6,838 → 787 bytes, 1,935 → 227 o200k
+(1,933 → 225 cl100k). Missing: 6,832 → 497 bytes, 1,948 → 146 o200k
+(1,927 → 144 cl100k). All measured cells, including the 9 extra SDK o200k
+tokens for intentionally bounded ambiguous output, are retained. The bound
+increase is the explicit evidence needed to finish the lookup; no change is
+claimed to agent choice, avoided follow-up calls, or task success.
+
+## Independent regression checks
+
+Three new source-grounded tests fail against the frozen baseline (3/3), then
+pass the candidate: limited one-exact output no longer false-truncates from
+noise; repeated dotted exact declarations remain separately located while
+fuzzy rows are excluded; 30 lexically earlier native decoy declarations do
+not consume a ten-result exact lookup's 30-row raw native window and hide the
+31st true declaration. Existing native stale-prefix and same-line collision
+controls remain; the stale-prefix case still refuses absence and can observe
+the fresh suffix with a wider window. The broad lexical row-cut test continues
+to exercise the original broad candidate producer and separately verifies
+that the exact packet is unaffected by that irrelevant cut.
+
+Reproduce the transport receipts with a source-installed executable and
+CPython with MCP SDK 2.2.0:
+
+```sh
+python probe.py.txt /path/to/installed/hashmarks baseline-or-candidate.json
+# With both receipts present and tiktoken==0.12.0 installed:
+python token-replay.py.txt > token-results.json
+```
+
+This qualification is model-free and independent of the frozen #691 study,
+#720 target setting, actual Claude Code delivery (#778) and ChatGPT host
+registration (#803). No release, host trial, tool-catalog change or global
+latency threshold is inferred.

@@ -236,3 +236,57 @@ def test_repeated_observation_of_one_native_locator_remains_exact(
         assert first["uniqueness_evidence"] == "admissible-within-declared-scope"
         assert first["omissions"] == []
         assert cm.search.packet("total") == first
+
+
+def test_fuzzy_native_names_cannot_consume_the_exact_candidate_window(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    decoys = [f"total_decoy_{n}" for n in range(30)]
+    documents = []
+    for path, names in (("a_decoys.kt", decoys), ("z_live.kt", ["total"])):
+        lines = [f"fun {name}(): Int = 0" for name in names]
+        (repo / path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        documents.append(
+            {
+                "relativePath": path,
+                "occurrences": [
+                    {
+                        "range": [n, 4, 4 + len(name)],
+                        "symbol": f"scip-kotlin maven demo 1.0 Pricing#{name}().",
+                        "symbolRoles": 1,
+                    }
+                    for n, name in enumerate(names)
+                ],
+            }
+        )
+    index = tmp_path / "index.json"
+    index.write_text(
+        json.dumps(
+            {
+                "metadata": {
+                    "toolInfo": {"name": "scip-kotlin", "version": "synthetic"}
+                },
+                "documents": documents,
+            }
+        ),
+        encoding="utf-8",
+    )
+    with CodeMap(repo, state_dir=tmp_path / "state") as cm:
+        cm.index.sync()
+        assert cm.native.import_scip(index)["definitions"] == 31
+        assert all(
+            row["path"] == "a_decoys.kt"
+            for row in cm.store.native_definitions("total", limit=30)
+        )
+        _current(cm, monkeypatch)
+        exact = cm.search.packet("total", limit=10)
+        assert _native_lines(exact) == [[1, 1]]
+        assert [row["path"] for row in assert_records(exact["results"])] == [
+            "z_live.kt"
+        ]
+        assert exact["observed_exact_match_count"] == 1
+        assert exact["completeness"] == "complete"
+        assert exact["omissions"] == []
+        assert exact["uniqueness_evidence"] == "admissible-within-declared-scope"

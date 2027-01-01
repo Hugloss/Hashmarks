@@ -37,6 +37,9 @@ def _assert_incomplete(cm: CodeMap) -> None:
     assert found["uniqueness_evidence"] == "not-admissible"
     assert found["truncated"] is False
     assert "find-discovery-scope-incomplete" in assert_array(found["omissions"])
+    assert found["scope_completion_requirements"] == [
+        "unscoped repository indexing with no skipped discoveries"
+    ]
     empty = cm.search.packet("not_present")
     assert empty["observed_exact_match_count"] == 0
     assert empty["negative_evidence"] == "not-admissible"

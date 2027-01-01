@@ -1,0 +1,98 @@
+"""Frozen synthetic exact-name and nonexact-control native transport probe."""
+import asyncio
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+
+CASES = {
+    "exact": {"query": "calculate_total"},
+    "missing": {"query": "calculate_missing"},
+    "ambiguous": {"query": "calculate_discount"},
+    "one_exact": {"query": "calculate_total", "limit": 1},
+    "bounded": {"query": "calculate_discount", "limit": 1},
+    "case_mismatch": {"query": "Calculate_Total"},
+    "dotted": {"query": "Pricing.total"},
+    "small_identifier": {"query": "x"},
+    "hybrid": {"query": "calculate total behavior"},
+    "path": {"query": "live.py"},
+}
+SOURCES = {
+    "live.py": "def calculate_total(value): return value + 1\n"
+    "def calculate_discount(value): return value - 1\n"
+    "class Pricing:\n    def total(self): return 1\n"
+    "def x(): return 1\n",
+    "legacy.py": "def calculate_discount(value): return value - 2\n"
+    "class Archive:\n    def total(self): return 2\n",
+    **{
+        f"noise_{n:02}.py": (
+            f"def calculate_total_extra_{n}(value): return value + {n}\n"
+            f"def calculate_missing_hint_{n}(): return {n}\n"
+        )
+        for n in range(24)
+    },
+    "reference.py": "from live import calculate_total\n"
+    "def caller(): return calculate_total(1)\n",
+}
+
+
+def measure(raw, seconds):
+    record = {
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "seconds": seconds,
+        "text": raw.decode(),
+    }
+    return record
+
+
+async def sdk(hm, argv, repo, env, cli):
+    data = {}
+    params = StdioServerParameters(command=str(hm), args=[*argv, "mcp", "--tool", "find"], cwd=repo, env=env)
+    async with stdio_client(params, errlog=sys.stderr) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            assert [v.name for v in (await session.list_tools()).tools] == ["find"]
+            for label, args in CASES.items():
+                start = time.monotonic()
+                r = await session.call_tool("find", args)
+                seconds = time.monotonic() - start
+                assert not r.is_error and len(r.content) == 1, r
+                assert r.structured_content == json.loads(r.content[0].text) == json.loads(cli[label]["text"])
+                data[label] = measure(r.content[0].text.encode(), seconds)
+    return data
+
+
+def main():
+    hm = Path(sys.argv[1]).resolve()
+    output = Path(sys.argv[2]).resolve()
+    env = {**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"}
+    data = {"fixture_sha256": hashlib.sha256(json.dumps(SOURCES, sort_keys=True).encode()).hexdigest(), "cases": CASES, "cli": {}}
+    with tempfile.TemporaryDirectory() as root:
+        repo = Path(root) / "repo"
+        repo.mkdir()
+        for path, source in SOURCES.items():
+            (repo / path).write_text(source, encoding="utf-8")
+        argv = ["--workspace", str(repo), "--state-dir", str(Path(root) / "state")]
+        subprocess.run([str(hm), *argv, "map", "sync"], check=True, stdout=subprocess.DEVNULL, env=env, cwd=repo)
+        for label, args in CASES.items():
+            parameters = ["find", args["query"]]
+            if "limit" in args:
+                parameters.extend(["--limit", str(args["limit"])])
+            start = time.monotonic()
+            result = subprocess.run([str(hm), *argv, *parameters], check=True, capture_output=True, env=env, cwd=repo)
+            data["cli"][label] = measure(result.stdout, time.monotonic() - start)
+        data["sdk"] = asyncio.run(sdk(hm, argv, repo, env, data["cli"]))
+    output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()
