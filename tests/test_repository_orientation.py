@@ -6,6 +6,7 @@ import pytest
 from contract_assertions import (
     assert_array,
     assert_integer,
+    assert_object,
     assert_records,
     assert_text,
 )
@@ -201,3 +202,209 @@ def test_orientation_updates_declared_check_names_after_reconciliation(
         assert assert_integer(second["generation"]) > assert_integer(
             first["generation"]
         )
+
+
+def test_documentation_toc_observes_author_text_and_local_targets(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Documentation\n"
+        "## State owners\n"
+        "- [`Ownership`](reference/OWNER.md#authority) — current source authority.\n"
+        "- [external](https://example.invalid/authority)\n"
+        "- [missing](missing.md)\n"
+        "- [hidden](hidden.md)\n"
+        "```markdown\n## Fake authority\n- [fake](reference/OWNER.md)\n```\n"
+        "<!--\n## Hidden authority\n-->\n"
+        "    ## Indented authority\n",
+    )
+    _write(tmp_path, "docs/reference/OWNER.md", "# Authority\n")
+    _write(tmp_path, "docs/hidden.md", "# hidden\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern = "docs/hidden.md"\nvisibility = "deny"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        default = cm.context.orient()
+        packet = cm.context.orient(toc_query="authority")
+        assert "documentation_toc" not in default
+        assert packet["schema"] == "hashmarks.repository-toc.v1"
+        assert set(packet) == {
+            "schema",
+            "workspace",
+            "generation",
+            "identity_generation",
+            "stale",
+            "documentation_toc",
+        }
+        assert packet["generation"] == default["generation"]
+        toc = assert_object(packet["documentation_toc"])
+        entries = assert_records(toc["entries"])
+        assert entries == [
+            {
+                "document": "docs/README.md",
+                "kind": "declared-local-link",
+                "line": 3,
+                "label": "`Ownership`",
+                "target": "docs/reference/OWNER.md",
+                "description": "— current source authority.",
+                "declared_fragment": "authority",
+            }
+        ]
+        doc = assert_records(toc["documents"])[0]
+        member, raw = cm.source.member("docs/README.md", include_bytes=True)
+        assert raw and doc["member_revision"] == member["member_revision"]
+        assert toc["negative_evidence_admissible"] is False
+        assert "Ownership" in assert_text(
+            present_repository_evidence(packet, format="text")["text"]
+        )
+        absent = assert_object(
+            cm.context.orient(toc_query="unfindable")["documentation_toc"]
+        )
+        assert (
+            absent["entries"] == [] and absent["negative_evidence_admissible"] is False
+        )
+
+
+def test_documentation_toc_preserves_bounded_and_stale_observations(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "README.md", "".join(f"## Topic {i}\n" for i in range(20)))
+    _write(tmp_path, "AGENTS.md", "# Instructions\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern = "AGENTS.md"\nvisibility = "outline"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        first = assert_object(cm.context.orient(toc_query="topic")["documentation_toc"])
+        assert len(assert_records(first["entries"])) == 8
+        assert first["omitted_matching_entries"] == 12
+        docs = assert_records(first["documents"])
+        assert docs[0]["state"] == "unavailable"
+        assert docs[0]["reason"] == "source-evidence-not-visible"
+        _write(tmp_path, "README.md", "# Topic changed\n")
+        stale = assert_object(cm.context.orient(toc_query="topic")["documentation_toc"])
+        assert stale["entries"] == []
+        assert (
+            assert_records(stale["documents"])[1]["reason"]
+            == "member-revision-mismatch"
+        )
+        cm.index.sync()
+        fresh = assert_object(cm.context.orient(toc_query="topic")["documentation_toc"])
+        assert assert_records(fresh["entries"])[0]["label"] == "Topic changed"
+
+
+def test_documentation_toc_native_cli_and_sdk_match(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import asyncio
+    import json
+
+    from mcp.types import CallToolResult, TextContent
+
+    from hashmarks.cli import main
+    from hashmarks.mcp_sdk_server import close_sdk_server
+    from hashmarks.mcp_server import build_server
+
+    root = tmp_path / "repo"
+    _write(
+        root,
+        "docs/README.md",
+        "# Topics\n- [Freshness](freshness.md) — generation proof\n",
+    )
+    _write(root, "docs/freshness.md", "# Freshness\n")
+    state = tmp_path / "state"
+    args = [
+        "--workspace",
+        str(root),
+        "--state-dir",
+        str(state),
+        "orient",
+        "--toc",
+        "generation",
+    ]
+    assert main(args) == 0
+    cli = json.loads(capsys.readouterr().out)
+    server = build_server(root, state_dir=state)
+
+    async def run() -> None:
+        reply = await server.call_tool(
+            "repository_context", {"result_mode": "toc", "toc_query": "generation"}
+        )
+        assert isinstance(reply, CallToolResult) and not reply.is_error
+        body = assert_object(reply.structured_content)
+        assert isinstance(reply.content[0], TextContent)
+        assert json.loads(reply.content[0].text) == body
+        assert body["documentation_toc"] == cli["documentation_toc"]
+        assert main([*args, "--toc", "freshness"]) == 0
+        cli_grouped = json.loads(capsys.readouterr().out)
+        grouped = await server.call_tool(
+            "repository_context",
+            {"result_mode": "toc", "toc_query": ["generation", "freshness"]},
+        )
+        assert isinstance(grouped, CallToolResult) and not grouped.is_error
+        assert isinstance(grouped.content[0], TextContent)
+        assert json.loads(grouped.content[0].text) == grouped.structured_content
+        toc = assert_object(
+            assert_object(grouped.structured_content)["documentation_toc"]
+        )
+        assert toc == cli_grouped["documentation_toc"]
+        assert len(assert_records(toc["documents"])) == 1
+        topics = assert_records(toc["topics"])
+        assert [x["query"] for x in topics] == ["generation", "freshness"]
+        assert all(
+            assert_records(x["entries"])[0]["target"] == "docs/freshness.md"
+            for x in topics
+        )
+
+    try:
+        asyncio.run(run())
+    finally:
+        close_sdk_server(server)
+
+
+def test_toc_topic_count_is_bounded() -> None:
+    from hashmarks.codemap.documentation_toc import toc_topics
+
+    for value in ([], ["a", "b", "c", "d"], ["x" * 257]):
+        with pytest.raises(ValueError, match="toc query"):
+            toc_topics(value)
+
+
+def test_toc_prefers_complete_literal_matches_and_shares_group_reads(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n"
+        "- [State](state.md) — canonical state families\n"
+        "- [Semantic state](semantic.md) — semantic state families and owners\n"
+        "- [Receipts](receipts.md) — exact byte range receipts\n",
+    )
+    for name in ("state", "semantic", "receipts"):
+        _write(tmp_path, f"docs/{name}.md", f"# {name}\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        original = cm.source.member
+        with patch.object(cm.source, "member", wraps=original) as reads:
+            result = cm.context.orient(toc_query=["semantic state", "byte range"])
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["docs/README.md"]
+    toc = assert_object(result["documentation_toc"])
+    topics = assert_records(toc["topics"])
+    assert [t["selection"] for t in topics] == [
+        "all-literal-terms",
+        "all-literal-terms",
+    ]
+    assert assert_records(topics[0]["entries"])[0]["target"] == "docs/semantic.md"
+    assert topics[0]["omitted_matching_entries"] == 1
+    assert len(assert_records(topics[0]["entries"])) == 1
+    assert assert_records(topics[1]["entries"])[0]["target"] == "docs/receipts.md"

@@ -155,11 +155,13 @@ OPERATION_CONTRACTS = (
     ),
     OperationContract(
         "repository_context",
-        (("default", "hashmarks.repository-capsule.v1"),),
+        (
+            ("default", "hashmarks.repository-capsule.v1"),
+            ("toc", "hashmarks.repository-toc.v1"),
+        ),
         description=(
-            "Use for broad repository orientation only: freshness, languages, areas, "
-            "and topology. Not for where behavior lives, who owns it, or which tests "
-            "are relevant."
+            "Use for broad repository orientation only: freshness, languages, areas, topology; "
+            "result_mode=toc for authored documentation locators. Not for behavior ownership or which tests are relevant."
         ),
     ),
     OperationContract(

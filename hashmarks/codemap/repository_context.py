@@ -10,6 +10,7 @@ from hashmarks.records import EvidenceVisibility
 
 from .context_defaults import REPOSITORY_CONTEXT_DEFAULTS
 from .decision_session import ReadScopeOwner, decision_scoped
+from .documentation_toc import toc_topics
 from .model import (
     PYTHON_SIGNATURE_PREVIEW_BYTES,
     ContextDisclosure,
@@ -22,7 +23,7 @@ from .python_ast import estimate_tokens
 from .query_primitives import _TASK_EVIDENCE_FAMILIES, _TASK_GOVERNANCE_CUES, _WORD_RE
 from .query_router import route_query
 from .repository_domains import is_test_path
-from .repository_orientation import repository_orientation
+from .repository_orientation import repository_documentation_toc, repository_orientation
 from .repository_source import SourceRangeError, SourceSymbolNotFound
 from .signature_preview import outline_disclosure, signature_disclosure
 from .singleflight import SingleFlight
@@ -125,8 +126,27 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
         return self.source.reads
 
     @decision_scoped
-    def orient(self, *, max_areas: int = 12) -> dict[str, object]:
+    def orient(
+        self, *, max_areas: int = 12, toc_query: str | list[str] | None = None
+    ) -> dict[str, object]:
+        if toc_query is not None:
+            toc_topics(toc_query)
         self.reads.ready()
+        if toc_query is not None:
+            toc = repository_documentation_toc(self.source, toc_query)
+            generation, identity_generation, stale = self.reads.generation_status()
+            return validate_operation_response(
+                "repository_context",
+                {
+                    "schema": operation_schema("repository_context", "toc"),
+                    "workspace": str(self.workspace),
+                    "generation": generation,
+                    "identity_generation": identity_generation,
+                    "stale": stale,
+                    "documentation_toc": toc,
+                },
+                mode="toc",
+            )
         stats = self.store.stats()
         areas = list(self.store.top_level_counts().items())[:max_areas]
         generation, identity_generation, stale = self.reads.generation_status()

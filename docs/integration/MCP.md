@@ -352,6 +352,7 @@ all selectors and limits:
 | Observation | CLI | MCP |
 | --- | --- | --- |
 | Broad orientation / exact lookup | `orient`, `find`; no presentation selector or `max_areas` on `orient` | `repository_context` may set `max_areas`; both tools accept presentation |
+| Documentation locators | `orient --toc [TOPIC]`; repeat up to three topics | `repository_context(result_mode="toc", toc_query=...)` accepts one topic or an array of up to three |
 | Task evidence | `--result-mode default` is the full v5 default; `--budget`, `--limit`, `--per-role` | `result_mode=initial` default; `token_budget`, `limit`, `per_role`; `view=source` forces default, `first_look` only narrows text; `agent` wraps native evidence; `brief` returns bounded readable evidence/reference |
 | Structural locality | `--max-depth`, `--call-limit`, `--ref-limit`; default, relationships or dependents | `max_depth` (1–6); producer-default call/reference limits; `view=calls` forces default; `result_mode=dependents` returns the same bounded incoming evidence in both channels |
 | Change impact / post-change | `--changed`, additional impact and candidate limits; `post-change` requires saved unwrapped full v5 JSON | `changed_paths`; impact exposes depth and optional changed-line spans; `post_change` reuses baseline candidate limits and accepts same-server retained evidence/reference as well as a full packet |
@@ -1108,6 +1109,20 @@ syntax only, not executable targets, effective configuration, test selection
 or coverage. The per-list omission counts refer to the admitted, name-matched
 observations before projection; a missing row is not evidence of absence.
 Other manifests and nested build controls are not enumerated by this view.
+
+For documentation navigation only, `repository_context` with
+`result_mode="toc"` returns the compact `hashmarks.repository-toc.v1` packet;
+it does not compute the default topology/check capsule. Use a single
+`toc_query` string, or up to three topics in an array. The native CLI
+equivalent is `orient --toc 'topic' --toc 'other topic'`. An empty topic
+lists a bounded heading overview. It observes authored Markdown headings and
+literal list-item local links from up to four indexed README/index/TOC,
+instruction and map documents, using canonical member reads. Positive
+locators include their source document, line, authored label/description,
+indexed target path and any declared (unverified) fragment. Full literal
+matches take priority over partial matches, with explicit omissions; no
+target freshness, rendered anchor, semantic ownership or negative authority
+is inferred. Grouped topics share the source observations in one response.
 
 Tool selection is intentionally phase-specific rather than interchangeable: use `repository_context` for broad orientation, `find` when an exact path/symbol/name is already known, `task_evidence` when a behavior/task needs semantic localization or ownership evidence, and `change_impact` after explicit changed paths exist. `task_evidence` is deliberately stronger than raw text search for that semantic case: one bounded packet separates supporting retrieval from ownership authority, preserves ambiguity, carries source evidence or an exact next-read, selects verification evidence/plan, and reports freshness. These descriptions are exposed through the native MCP catalog so hosts can choose the existing semantic owner without a Hashmarks-owned planner or workflow layer.
 

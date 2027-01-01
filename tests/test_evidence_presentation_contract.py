@@ -197,6 +197,7 @@ def native_packets(
         locality = codemap.structure.locality("src/owner.py::widget")
         packets: list[tuple[str, str, Mapping[str, object]]] = [
             ("repository_context", "default", codemap.context.orient()),
+            ("repository_context", "toc", codemap.context.orient(toc_query="")),
             ("find", "default", codemap.search.packet("widget")),
             ("task_evidence", "default", previous),
             (

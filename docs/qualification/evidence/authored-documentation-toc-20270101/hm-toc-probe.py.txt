@@ -1,0 +1,54 @@
+"""Warm documentation navigation qualification on a fixed public revision."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,corpus,state,out=(Path(x).resolve() for x in sys.argv[1:5]);transport=sys.argv[5]
+queries={
+ "state semantic owners":["docs/reference/STATE_AND_SEMANTIC_OWNERS.md"],
+ "source range receipts":["docs/reference/SOURCE_RANGE_RECEIPTS.md"],
+ "filesystem lifecycle evidence":["docs/reference/FILESYSTEM_LIFECYCLE_EVIDENCE.md"],
+ "source range receipts state semantic owners":["docs/reference/SOURCE_RANGE_RECEIPTS.md","docs/reference/STATE_AND_SEMANTIC_OWNERS.md"],
+}
+records=[]
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+cmd=[str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state)]
+def env(arm):
+ return {**base_env,**({"PYTHONPATH":str(corpus)} if arm=="old" else {})}
+def record(arm,i,q,start,text,structured=None):
+ row={"arm":arm,"round":i,"query":q,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row);out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+def validate(p,q,arm):
+ if arm=="old":assert "documentation_toc" not in p
+ else:
+  group=p["documentation_toc"]
+  assert group["negative_evidence_admissible"] is False
+  actual={r.get("target") for r in group["entries"]}
+  assert set(queries[q]) <= actual,(q,actual)
+def cli(i):
+ for j,q in enumerate(queries):
+  for arm in ("old","new") if (i+j)%2==0 else ("new","old"):
+   a=[*cmd,"orient"]+([] if arm=="old" else ["--toc",q])
+   start=time.perf_counter_ns();r=subprocess.run(a,cwd=corpus,env=env(arm),capture_output=True,check=True)
+   record(arm,i,q,start,r.stdout.decode());validate(json.loads(r.stdout),q,arm)
+  for arm,args in (("shell-full",["cat","docs/README.md"]),("shell-targeted",["rg","-ni",{"state semantic owners":"state.*semantic.*owners","source range receipts":"source.*range.*receipt","filesystem lifecycle evidence":"filesystem.*lifecycle","source range receipts state semantic owners":"state.*semantic.*owners|source.*range.*receipt"}[q],"docs/README.md"])):
+   start=time.perf_counter_ns();r=subprocess.run(args,cwd=corpus,capture_output=True,check=True)
+   record(arm,i,q,start,r.stdout.decode())
+async def mcp(arm,i):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","repository_context"],cwd=str(corpus),env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   assert not (await c.call_tool("repository_context",{})).is_error
+   for q in queries:
+    start=time.perf_counter_ns();reply=await c.call_tool("repository_context",{} if arm=="old" else {"result_mode":"toc","toc_query":q})
+    assert not reply.is_error,reply
+    record(arm,i,q,start,reply.content[0].text,reply.structured_content)
+    assert json.loads(reply.content[0].text)==reply.structured_content
+    validate(reply.structured_content,q,arm)
+for i in range(3):
+ if transport=="cli":cli(i)
+ else:
+  for arm in ("old","new") if i%2==0 else ("new","old"):asyncio.run(mcp(arm,i))

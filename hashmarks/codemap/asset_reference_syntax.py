@@ -96,7 +96,9 @@ def _inline_code_ticks(line: str, ticks: int | None) -> int | None:
     return ticks
 
 
-def _markdown_lines(text: str) -> Iterator[tuple[int, str]]:
+def _markdown_lines(
+    text: str, *, allow_inline_code: bool = False
+) -> Iterator[tuple[int, str]]:
     fence: tuple[str, int] | None = None
     html_ending: str | None = None
     ticks: int | None = None
@@ -111,9 +113,14 @@ def _markdown_lines(text: str) -> Iterator[tuple[int, str]]:
             html_ending, hidden = _markdown_html(line, html_ending)
             if hidden:
                 continue
-        hidden = ticks is not None or "`" in line
+        hidden = ticks is not None or ("`" in line and not allow_inline_code)
         ticks = _inline_code_ticks(line, ticks)
-        if not hidden and not line.startswith(("    ", "\t")) and len(line) <= 8192:
+        if (
+            not hidden
+            and ticks is None
+            and not line.startswith(("    ", "\t"))
+            and len(line) <= 8192
+        ):
             yield number, line
 
 

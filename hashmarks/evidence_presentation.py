@@ -20,6 +20,7 @@ from hashmarks.evidence_presentation_dependencies import (
     project_dependency_projection,
 )
 from hashmarks.evidence_presentation_locality import project_bounded_locality
+from hashmarks.evidence_presentation_orientation import project_repository_context
 from hashmarks.evidence_presentation_task import (
     compact_initial_declarations,
     compact_initial_groups,
@@ -1034,34 +1035,6 @@ def _declaration_discovery(
     p.nested(packet, "declarations", ref, ctx)
 
 
-def _context_packet(
-    p: _Projection,
-    packet: Mapping[str, object],
-    ref: tuple[object, ...],
-    ctx: Mapping[str, object],
-) -> None:
-    _fields(
-        p,
-        packet,
-        ref,
-        ctx,
-        (
-            ("areas", "repository_structure", "records"),
-            ("projects", "repository_structure", "records"),
-            ("project_edges", "relationship", "records"),
-            ("frequent_dependency_targets", "relationship", "records"),
-            ("instruction_files", "repository_structure", "values"),
-            ("repository_map_candidates", "repository_structure", "values"),
-            ("declared_check_candidates", "repository_structure", "records"),
-            ("orientation_path_omissions", "qualification", "record"),
-            ("stats", "evidence_measurement", "record"),
-        ),
-    )
-    for key in ("orientation_scope", "frequent_dependency_targets_basis"):
-        if key in packet:
-            p.add("qualification", key, packet[key], (*ref, key), ctx)
-
-
 def _find(
     p: _Projection,
     packet: Mapping[str, object],
@@ -1345,7 +1318,8 @@ def _projectors() -> dict[str, Any]:
         operation_schema(
             "evidence_comparison", "relationships"
         ): _direct_relationship_delta,
-        operation_schema("repository_context"): _context_packet,
+        operation_schema("repository_context"): project_repository_context,
+        operation_schema("repository_context", "toc"): project_repository_context,
         operation_schema("find"): _find,
         operation_schema("task_evidence"): project_task,
         operation_schema("change_impact"): _impact,
@@ -1399,6 +1373,7 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
         ),
         operation_schema("find"): ("results",),
         operation_schema("repository_context"): ("areas",),
+        operation_schema("repository_context", "toc"): ("documentation_toc",),
         operation_schema("task_evidence"): ("retrieval", "ownership", "verification"),
         operation_schema("task_evidence", "initial"): (
             "retrieval",

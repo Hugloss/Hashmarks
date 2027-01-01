@@ -45,7 +45,10 @@ _EXPECTED = {
         "projection": "hashmarks.evidence-presentation.v1",
         "envelope": "hashmarks.evidence-presentation-envelope.v1",
     },
-    "repository_context": {"default": "hashmarks.repository-capsule.v1"},
+    "repository_context": {
+        "default": "hashmarks.repository-capsule.v1",
+        "toc": "hashmarks.repository-toc.v1",
+    },
     "find": {"default": "hashmarks.find.v2"},
     "task_evidence": {
         "default": "hashmarks.task-evidence.v5",
@@ -435,7 +438,6 @@ _FIXED_MODE_CORE_BOUNDARIES = {
         "hashmarks/codemap/verification_membership.py",
         "observe_nomination_source_binding",
     ),
-    "repository_context": ("hashmarks/codemap/repository_context.py", "orient"),
     "find": ("hashmarks/codemap/find_engine.py", "packet"),
     "change_impact": ("hashmarks/codemap/change_impact.py", "task_impact"),
     "correlate_evidence": (

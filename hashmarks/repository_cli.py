@@ -25,6 +25,15 @@ from .operation_contract import (
     operation_default_mode,
     validate_operation_response,
 )
+from .repository_cli_input import (
+    _request_mapping,
+    _request_mappings,
+    _request_optional_text,
+    _request_paths,
+    _request_previous,
+    _request_queries,
+    _request_text,
+)
 from .repository_cli_output import (
     _print,
     _print_brief_task_evidence,
@@ -122,48 +131,6 @@ def _read_observation_request(
     if unexpected:
         raise RepositoryCliError(f"unknown observation input fields: {unexpected}")
     return request
-
-
-def _request_mapping(value: object, name: str) -> dict[str, object]:
-    if not isinstance(value, dict):
-        raise RepositoryCliError(f"{name} must be a JSON object")
-    return value
-
-
-def _request_previous(value: object, name: str) -> dict[str, object] | None:
-    return None if value is None else _request_mapping(value, name)
-
-
-def _request_text(value: object, name: str) -> str:
-    if not isinstance(value, str):
-        raise RepositoryCliError(f"{name} must be a string")
-    return value
-
-
-def _request_optional_text(value: object, name: str) -> str | None:
-    return None if value is None else _request_text(value, name)
-
-
-def _request_paths(value: object) -> list[str]:
-    if value is None:
-        return []
-    if not isinstance(value, list):
-        raise RepositoryCliError("changed_paths must be a JSON array")
-    return [_request_text(path, "changed_paths member") for path in value]
-
-
-def _request_queries(value: object) -> list[dict[str, object]]:
-    if value is None:
-        return []
-    if not isinstance(value, list):
-        raise RepositoryCliError("queries must be a JSON array")
-    return [_request_mapping(row, "query") for row in value]
-
-
-def _request_mappings(value: object, name: str) -> list[dict[str, object]]:
-    if not isinstance(value, list):
-        raise RepositoryCliError(f"{name} must be a JSON array")
-    return [_request_mapping(row, f"{name} member") for row in value]
 
 
 class _CorrelationOptions(TypedDict, total=False):
@@ -476,8 +443,14 @@ def _map_import_scip(args: Namespace) -> int:
 
 
 def _map_orient(args: Namespace) -> int:
-    value = _call_codemap(args, lambda codemap: codemap.context.orient())
-    _print_operation("repository_context", value)
+    toc = args.toc
+    value = _call_codemap(args, lambda codemap: codemap.context.orient(toc_query=toc))
+    _print_operation(
+        "repository_context",
+        value,
+        mode="toc" if toc is not None else "default",
+        compact=toc is not None,
+    )
     return 0
 
 
@@ -1051,6 +1024,13 @@ def _add_navigation_cli(
         + " For ownership questions use task-evidence.",
     )
     add_common_arguments(orient, inherited=True)
+    orient.add_argument(
+        "--toc",
+        nargs="?",
+        const="",
+        action="append",
+        help="bounded authored documentation locators; repeat for up to three literal topics",
+    )
     orient.set_defaults(func=_map_orient, automatic_update_check=True)
 
     outline = sub.add_parser(
