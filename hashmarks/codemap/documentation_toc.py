@@ -28,6 +28,7 @@ _SECTION_MEMBER_LIMIT = 3
 _SECTION_TOPIC_LIMIT = 2
 _SECTION_BYTES = 512
 _SECTION_LINES = 3
+_PATH_CANDIDATE_LIMIT = 2
 _HEADING = re.compile(r"^ {0,3}(?P<level>#{1,6})[ \t]+(?P<label>\S.*)$")
 _LIST_LINK = re.compile(r"^ {0,3}(?:[-+*]|[0-9]{1,9}[.)])[ \t]+")
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
@@ -287,6 +288,37 @@ def _topic_entries(
     }
 
 
+def _indexed_document_paths(
+    source: RepositorySource, indexed: set[str], terms: set[str]
+) -> dict[str, object]:
+    """Bounded literal basename locators, not an authored link or content claim."""
+    # Require at least two meaningful literal terms and half the topic words.
+    threshold = max(2, (len(terms) + 1) // 2)
+    ranked = []
+    for path in indexed:
+        if not path.lower().endswith((".md", ".markdown")):
+            continue
+        basename = path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+        words = _words(basename)
+        matches = terms & words
+        if len(matches) >= threshold:
+            ranked.append((-len(matches), len(words), path, sorted(matches)))
+    ranked.sort()
+    shown = []
+    for _, _, path, matches in ranked:
+        if not _visible(source, path):
+            continue
+        shown.append({"path": path, "matched_path_terms": matches})
+        if len(shown) > _PATH_CANDIDATE_LIMIT:
+            break
+    return {
+        "basis": "literal-indexed-markdown-basename-match-not-authored-link",
+        "shown": shown[:_PATH_CANDIDATE_LIMIT],
+        "candidate_bound_reached": len(shown) > _PATH_CANDIDATE_LIMIT,
+        "negative_evidence_admissible": False,
+    }
+
+
 class _SectionProjection:
     """Disposable read reuse for at most three one-hop authored link targets."""
 
@@ -389,6 +421,69 @@ class _SectionProjection:
                 ),
             }
 
+    def path_topic(self, group: dict[str, object], indexed: set[str]) -> None:
+        """Fallback only when the authored topic projection gives no link."""
+        if group["selection"] != "bounded-partial" or any(
+            row["kind"] == "declared-local-link"
+            for row in cast("list[dict[str, object]]", group["entries"])
+        ):
+            return
+        terms = _topic_terms(str(group["query"]))
+        if len(terms) < 2:
+            return
+        paths = _indexed_document_paths(self.source, indexed, terms)
+        candidates = cast("list[dict[str, object]]", paths["shown"])
+        if not candidates:
+            return
+        group["path_candidates"] = paths
+        # A complete literal basename is already a useful path locator.
+        # Read partial path candidates only, using the existing shared
+        # one-hop member and physical-line budget, not an expanded scan.
+        if set(cast("list[str]", candidates[0]["matched_path_terms"])) == terms:
+            return
+        group["path_candidate_context"] = self._path_context(candidates, terms)
+
+    def _path_context(
+        self, candidates: list[dict[str, object]], terms: set[str]
+    ) -> dict[str, object]:
+        best: tuple[int, dict[str, object]] = (0, {})
+        examined = 0
+        for row in candidates:
+            path = str(row["path"])
+            missing = terms - set(cast("list[str]", row["matched_path_terms"]))
+            observed = self._read(path)
+            if observed is None:
+                continue
+            examined += 1
+            doc, lines = observed
+            hit = _complete_path_heading(lines, missing, terms) or _section_match(
+                lines, missing, terms
+            )
+            if hit is None:
+                continue
+            count, evidence = hit
+            matched = len(terms) - len(missing) + count
+            if matched > best[0]:
+                best = (
+                    matched,
+                    {
+                        "path": path,
+                        "member_revision": doc["member_revision"],
+                        **evidence,
+                    },
+                )
+            if count == len(missing):
+                break
+        return {
+            "coverage": "bounded-source-line-context-for-indexed-path-candidate",
+            "examined_paths": examined,
+            "omitted_paths": len(candidates) - examined,
+            "source_byte_limit": _SECTION_BYTES,
+            "line_limit": _SECTION_LINES,
+            "entries": [best[1]] if best[0] else [],
+            "negative_evidence_admissible": False,
+        }
+
 
 def _section_candidates(
     group: dict[str, object],
@@ -459,6 +554,31 @@ def _section_windows(
             break
         if not starts_heading or any(part.strip() for part in chunk[1:]):
             yield number, excerpt, size
+
+
+def _complete_path_heading(
+    lines: list[tuple[int, str]], missing: set[str], terms: set[str]
+) -> tuple[int, dict[str, object]] | None:
+    """A complete authored heading is sufficient literal path-context evidence."""
+    for line, text in lines:
+        if (marker := _HEADING.match(text)) is None:
+            continue
+        heading = _heading_entry(marker, line)
+        if (
+            heading is None
+            or not terms <= _words(str(heading["label"]))
+            or len(text.encode("utf-8")) > _SECTION_BYTES
+        ):
+            continue
+        return len(missing), {
+            "heading": heading["label"],
+            "heading_line": line,
+            "start_line": line,
+            "end_line": line,
+            "authored_excerpt": text,
+            "additional_literal_terms": sorted(missing),
+        }
+    return None
 
 
 def _section_match(
@@ -542,8 +662,10 @@ def documentation_toc(
     expansion = _SectionProjection(source, known)
     for group in groups:
         expansion.topic(group)
+    for group in groups:
+        expansion.path_topic(group, indexed)
     return {
-        "scope": "bounded authored ATX headings, list-item and prose inline local links and optional file-wide or literal-fragment one-hop line context; not semantic ownership or rendered anchors",
+        "scope": "bounded authored ATX headings and local links, optional one-hop context and literal indexed document path fallback; not semantic ownership or rendered anchors",
         "documents": documents,
         **(
             {"section_documents": list(expansion.target_reads.values())}

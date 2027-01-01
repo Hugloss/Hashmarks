@@ -1144,7 +1144,14 @@ the next heading of equal/higher rank or excluded source-line gap. Ambiguous
 or unmatched fragment links withhold excerpts and are counted explicitly.
 Different fragments of one target preserve link provenance and share the
 same member byte capture. A link without a fragment uses file-wide literal
-context, not section or governing-rule authority.
+context, not section or governing-rule authority. When a partial topic
+has no displayed authored link, up to two admitted Markdown basename
+locators with at least two and half the literal topic words may appear
+under `path_candidates`. They are indexed path evidence, not authored
+links or content. Complete basename matches need no source read; partial
+ones may contribute one bounded literal excerpt under
+`path_candidate_context` using the same shared member-read budget, after
+all authored link follow-through. No completeness or negative evidence.
 
 Tool selection is intentionally phase-specific rather than interchangeable: use `repository_context` for broad orientation, `find` when an exact path/symbol/name is already known, `task_evidence` when a behavior/task needs semantic localization or ownership evidence, and `change_impact` after explicit changed paths exist. `task_evidence` is deliberately stronger than raw text search for that semantic case: one bounded packet separates supporting retrieval from ownership authority, preserves ambiguity, carries source evidence or an exact next-read, selects verification evidence/plan, and reports freshness. These descriptions are exposed through the native MCP catalog so hosts can choose the existing semantic owner without a Hashmarks-owned planner or workflow layer.
 

@@ -1,0 +1,23 @@
+"""Old native find + Source fallback when exported TOC lacks the catalog."""
+import asyncio,json,os,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+out=Path(sys.argv[1])
+env={**os.environ,"PYTHONPATH":"/tmp/hm-fallback-base","HASHMARKS_NO_UPDATE_CHECK":"1"}
+rows=[]
+async def run():
+ p=StdioServerParameters(command="/tmp/hm-orient/.venv/bin/hashmarks",args=["--workspace","/tmp/hm-orient-base","--state-dir","/tmp/hm-orient-real-state","mcp","--tool","find","--tool","source_observation"],cwd="/tmp/hm-orient-base",env=env)
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   async def call(tool,args):
+    start=time.perf_counter_ns();reply=await c.call_tool(tool,args);assert not reply.is_error,reply
+    text=reply.content[0].text;body=json.loads(text);assert body==reply.structured_content
+    rows.append({"tool":tool,"args":args,"ns":time.perf_counter_ns()-start,"text":text,"structured":body})
+    out.write_text(json.dumps(rows,separators=(",",":"))+"\n");return body
+   found=await call("find",{"query":"byte range receipts","limit":3})
+   path=found["results"][0]["path"];assert path=="docs/reference/SOURCE_RANGE_RECEIPTS.md"
+   source=await call("source_observation",{"paths":[path],"literal":"receipts","result_mode":"scope","limit":1,"context_lines":1})
+   assert any("# Exact source byte-range receipts" in row["text"] for hit in source["occurrences"] for row in hit["context_excerpt"])
+asyncio.run(run())

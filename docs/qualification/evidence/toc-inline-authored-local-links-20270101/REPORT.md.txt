@@ -35,8 +35,11 @@ removed while the distinct cross-owner-operations fragment remains.
 Original inline implementation (before duplicate suppression) 807
 tokens; final 732. Actual exported archive has README prose link,
 so now third query has exact authored fragment even without docs/README.
-First two archive doc paths remain missing in TOC (negative), not
-proof of absence. Plain exact source-range link entries identical;
+The archive semantic-state path also becomes visible via authored
+CODEMAP prose links. Only the byte-range receipts path remains
+missing in the TOC (negative), not proof of absence. This corrects
+the original report's broader archive-miss description; final native
+receipts already recorded the recovered semantic-state path. Plain exact source-range link entries identical;
 scope and observed-entry metadata changed.
 
 48 actual final paired native CLI/MCP first answers (3 alternating
