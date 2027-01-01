@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from hashmarks.records import EvidenceVisibility
 
+from .documentation_toc import documentation_toc
 from .make_shell_declarations import MAX_MAKE_SHELL_BYTES, declared_make_target_names
 from .npm_manifest_declarations import MAX_NPM_BYTES, declared_npm_script_names
 
@@ -83,6 +84,14 @@ def _check_declarations(
         "omitted": max(0, len(names) - _CHECK_LIMIT),
         "member_revision": observation["member_revision"],
     }
+
+
+def repository_documentation_toc(
+    source: RepositorySource, query: str | list[str]
+) -> dict[str, object]:
+    paths = source.store.paths()
+    maps = [path for path in paths if path.rsplit("/", 1)[-1].lower() in _MAP_NAMES]
+    return documentation_toc(source, paths, maps, query)
 
 
 def repository_orientation(source: RepositorySource) -> dict[str, object]:

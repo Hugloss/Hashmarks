@@ -26,6 +26,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Names are relative to hashmarks.codemap unless fully qualified.
 _MODE_OWNERS = {
+    "repository_context": {
+        "default": "repository_context:orient",
+        "toc": "repository_context:orient",
+    },
     "evidence_presentation": {
         "projection": "hashmarks.evidence_presentation:present_repository_evidence",
         "envelope": "hashmarks.evidence_presentation_response:presentation_response",

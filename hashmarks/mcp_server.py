@@ -925,6 +925,16 @@ def build_server(
     def repository_context(
         max_areas: Annotated[int, _SdkHelp("maximum orientation area rows")] = 12,
         presentation: _Presentation = "none",
+        result_mode: Annotated[
+            Literal["default", "toc"],
+            _SdkHelp("toc returns only authored documentation locators"),
+        ] = "default",
+        toc_query: Annotated[
+            str | list[str] | None,
+            _SdkHelp(
+                "optional documentation topic or up to three topics in one request; empty text lists bounded authored headings and links"
+            ),
+        ] = None,
     ) -> CallToolResult:
         result = _call_surface(
             repository_context_contract,
@@ -932,6 +942,9 @@ def build_server(
             surface.repository_context,
             max_areas=max_areas,
             presentation=presentation,
+            toc_query=toc_query,
+            result_mode=result_mode,
+            response_mode=result_mode,
         )
         return _compact_json_tool_result(result)
 

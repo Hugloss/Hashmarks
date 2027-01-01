@@ -217,3 +217,32 @@ Use installed `hashmarks <command> --help` and the advertised MCP catalog for
 supported selectors. See [Getting Started](GETTING_STARTED.md) for setup and
 [CLI/MCP differences](integration/MCP.md#cli-and-mcp-description-parity) for
 transport-specific defaults, bounds and delivery.
+
+## Where is more documentation about a topic?
+
+```bash
+hashmarks orient --toc 'source range receipts'
+```
+
+MCP: `repository_context({"result_mode":"toc","toc_query":"source range receipts"})`.
+For multiple topics, use one call and share the same source observations:
+`hashmarks orient --toc 'source range receipts' --toc 'state semantic owners'`
+or MCP `repository_context({"result_mode":"toc","toc_query":["source range receipts","state semantic owners"]})`.
+Up to three topics return separate groups of up to four entries each without
+repeating the documentation scope or reading the selected documents again.
+Use `--toc` without a topic (MCP `result_mode="toc", toc_query=""`) for a small heading
+overview. The compact documentation mode reuses the orientation source owner
+without computing or returning unrelated topology or check declarations.
+It contains up to eight
+authored ATX heading or list-item local-link locators from up to four indexed
+README/index/TOC, instruction and named map documents. Topic matching uses
+literal case-insensitive words; it is not generated semantic ownership.
+When complete literal matches exist, return them instead of partial matches,
+with all omitted matching rows counted.
+Each entry names its source document and physical line; source revisions,
+omissions, unavailable documents and any declared (not verified) fragment are
+separate. Links only nominate indexed, policy-visible repository paths and
+do not establish target freshness or existence. No repository-negative claim
+is admissible. Read the indicated source if more detail is needed. Ordinary
+orientation remains unchanged; a known file or simple literal lookup can
+still be cheaper with direct source reading or search.

@@ -374,9 +374,32 @@ class HashmarksMcpSurface:
                     ) from exc
                 raise
 
-    def repository_context(self, *, max_areas: int = 12) -> dict[str, object]:
+    def repository_context(
+        self,
+        *,
+        max_areas: int = 12,
+        result_mode: str = "default",
+        toc_query: str | list[str] | None = None,
+    ) -> dict[str, object]:
+        if result_mode not in ("default", "toc"):
+            raise McpSurfaceError(
+                "repository_context result_mode must be default or toc"
+            )
+        if result_mode == "default" and toc_query is not None:
+            raise McpSurfaceError("toc_query requires result_mode=toc")
+        if result_mode == "toc" and toc_query is None:
+            toc_query = ""
         max_areas = _bounded_int(max_areas, name="max_areas", minimum=1, maximum=32)
-        return self._read(lambda: self._map.context.orient(max_areas=max_areas))
+        if toc_query is not None:
+            from .codemap.documentation_toc import toc_topics
+
+            try:
+                toc_topics(toc_query)
+            except ValueError as exc:
+                raise McpSurfaceError(str(exc)) from exc
+        return self._read(
+            lambda: self._map.context.orient(max_areas=max_areas, toc_query=toc_query)
+        )
 
     def find(
         self,
