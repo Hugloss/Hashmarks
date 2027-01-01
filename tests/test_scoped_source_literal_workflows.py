@@ -263,3 +263,37 @@ def test_real_identity_watcher_qualifies_absence_then_invalidates_immediate_edit
         )
     finally:
         client.stop()
+
+
+def test_internal_path_balance_preserves_counts_and_default_literal_order(
+    tmp_path: Path,
+) -> None:
+    for name in ("a.py", "b.py", "c.py"):
+        (tmp_path / name).write_text(
+            "value = 'alpha beta alpha beta alpha beta'\n", encoding="utf-8"
+        )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        paths = ["c.py", "b.py", "a.py"]
+        default: Any = cm.source.scoped_literals(paths, ["beta", "alpha"], limit=3)
+        balanced: Any = cm.source.scoped_literals(
+            paths, ["beta", "alpha"], limit=3, balance_paths=True
+        )
+        roomy: Any = cm.source.scoped_literals(
+            paths, ["beta", "alpha"], limit=30, balance_paths=True
+        )
+        complete: Any = cm.source.scoped_literals(paths, ["beta", "alpha"], limit=30)
+    assert default["selection_order"] == "round-robin-by-literal"
+    assert [row["path"] for row in default["occurrences"]] == ["a.py"] * 3
+    assert balanced["selection_order"] == "round-robin-by-path-and-literal"
+    assert [row["path"] for row in balanced["occurrences"]] == ["a.py", "b.py", "c.py"]
+    assert balanced["exact_match_count"] == default["exact_match_count"] == 18
+    assert balanced["observed_source_bytes"] == default["observed_source_bytes"]
+    assert balanced["source_coverage"] == default["source_coverage"] == "complete"
+    assert (
+        balanced["negative_evidence"]
+        == default["negative_evidence"]
+        == "not-admissible"
+    )
+    assert_literal_returned_counts(balanced)
+    assert roomy == complete

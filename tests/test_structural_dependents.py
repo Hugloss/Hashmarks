@@ -239,3 +239,101 @@ def test_caller_preview_counts_mixed_omissions_beyond_four_files(
     ]
     assert callers["omitted"] == 4
     assert callers["omitted_from_other_files"] == 1
+
+
+def test_crowded_local_name_mentions_keep_external_possible_reference(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "a_core.py",
+        "def render(x): return x\n"
+        + "\n".join(f"def local{i}(): return render({i})" for i in range(300))
+        + "\n",
+    )
+    _write(
+        tmp_path,
+        "z_dynamic.py",
+        'import a_core\ndef dynamic(x): return getattr(a_core, "render")(x)\n',
+    )
+    _write(
+        tmp_path, "z_callback.py", "from a_core import render\ncallbacks = [render]\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality("a_core.py::render", result_mode="dependents")
+    mentions = assert_object(packet["possible_references"])
+    shown = assert_records(mentions["shown"])
+    assert mentions["candidate_bound_reached"] is True
+    assert mentions["candidate_path_count"] == 3
+    assert any(
+        row["path"] == "z_dynamic.py" and row["kind"] == "string-literal"
+        for row in shown
+    )
+    assert any(row["path"] == "z_callback.py" and row["line"] == 2 for row in shown)
+    assert packet["negative_evidence_admissible"] is False
+    assert not any(
+        row["path"] in {"z_dynamic.py", "z_callback.py"}
+        for row in assert_records(assert_object(packet["exact_callers"])["shown"])
+    )
+
+
+def test_occurrence_bound_does_not_hide_late_external_string(tmp_path: Path) -> None:
+    _write(
+        tmp_path,
+        "a_core.py",
+        "def render(x): return x\nvalue = [" + ",".join(["render"] * 100) + "]\n",
+    )
+    _write(
+        tmp_path,
+        "z_dynamic.py",
+        'import a_core\ndef dynamic(x): return getattr(a_core, "render")(x)\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality("a_core.py::render", result_mode="dependents")
+        brief = cm.structure.locality("a_core.py::render", result_mode="member-brief")
+    mentions = assert_object(packet["possible_references"])
+    assert mentions["candidate_bound_reached"] is False
+    assert mentions["candidate_path_count"] == 2
+    omitted = mentions["source_occurrences_not_examined"]
+    assert isinstance(omitted, int) and omitted > 0
+    assert any(
+        row["path"] == "z_dynamic.py" and row["kind"] == "string-literal"
+        for row in assert_records(mentions["shown"])
+    )
+    assert any(
+        row["path"] == "z_dynamic.py" and row["kind"] == "string-literal"
+        for row in assert_records(assert_object(brief["possible_references"])["shown"])
+    )
+
+
+def test_file_nomination_overflow_is_source_only_and_bounded(tmp_path: Path) -> None:
+    _write(tmp_path, "a_core.py", "def render(x): return x\n" + "# render\n" * 300)
+    for i in range(15):
+        _write(tmp_path, f"b_hidden{i:02d}.py", "def f(): return 'render'\n")
+    for i in range(14):
+        _write(tmp_path, f"z_visible{i:02d}.py", "def f(): return 'render'\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="b_hidden*.py"\nvisibility="outline"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality("a_core.py::render", result_mode="dependents")
+        paths = cm.store.lexical_file_candidates(["render"], limit=13, source_only=True)
+    mentions = assert_object(packet["possible_references"])
+    assert mentions["candidate_bound_reached"] is True
+    assert mentions["candidate_path_count"] == 12
+    assert (
+        mentions["candidate_path_nomination"]
+        == "source-visible-file-matches-after-line-bound"
+    )
+    assert len(paths) == 13
+    assert all(row["path"].startswith(("a_core", "z_visible")) for row in paths)
+    assert any(
+        str(row["path"]).startswith("z_visible")
+        for row in assert_records(mentions["shown"])
+    )
+    assert all(
+        not str(row["path"]).startswith("b_hidden")
+        for row in assert_records(mentions["shown"])
+    )

@@ -1,0 +1,91 @@
+File-diverse possible references: two independent truncation boundaries
+2027-01-01. Exact base local 072adffd130a82d03b9d223c6f7d9b0e2521f715,
+tree fce04061ed7e2539730b97d8a843b88aa7e30703, merged as
+6b36dea36649e2b49167730b81105ee80f25d624 (#837).
+
+Follow-up to #834–#837 and public #751 review. The review did not
+identify its search tool. These are separately reproduced Hashmarks
+limitations, not an attribution of the reviewer's zero hits.
+
+Two different failures on independent Python fixtures:
+1. 300 exact local render calls before z_callback.py and z_dynamic.py.
+   The 256 indexed lexical line prefix nominated only a_core.py.
+2. 100 repeated local bare identifier occurrences on one physical line.
+   The lexical line prefix nominated all 3 files, but the canonical
+   scoped literal result's 64-hit prefix retained only local hits.
+   Neither callback assignment nor dynamic getattr string was visible.
+In neither case are these two external references qualified static
+calls or resolved runtime dependencies. The positive witnesses matter
+for change/delete decisions even when a binding cannot be proven.
+
+Correction: where a clipped lexical line prefix nominates fewer than
+12 paths, reuse the existing lexical file ranking query with explicit
+source visibility filtered before LIMIT. Single-token ties retain path
+order. File nominations stay within the same 12-path source scope;
+lookahead 13 detects the bound. The original truncated line bound
+remains explicit. Additional file nomination is disclosed only if
+it actually supplies different candidates. The existing canonical
+scoped source observer can internally balance a truncated set across
+observed paths and literals; each path retains at most the existing
+occurrence limit. Default explicit Source behavior and complete sets
+retain their original ordering/identity. Counts, source-byte budget,
+visibility, freshness and authority are unchanged. Display keeps
+lexical kind and alias spelling diversity and considers additional
+external paths ahead of homogeneous rows. No new cache, parser,
+index, source reader or runtime/binding authority.
+
+3 paired alternating rounds per transport; real native CLI and
+stdio MCP SDK, Python 3.12.16; two allowed CPU cores. Qualified
+receipts: 48 native first answers (24 CLI/24 MCP), 12 actual shell
+followups, exact MCP decoded text/structured semantic equality.
+Other receipt sets retain earlier candidate stages (including
+unchanged no-external output overhead before refinement). Target
+source fixtures and probe are reversible; manifest verifies raw
+receipt SHA-256. Real public #751 reviewed navigation_body_dump.py
+::_render result identical 3,127 bytes before/after, not a claim
+of additional evidence on that target.
+
+o200k_base local response-text token estimates, not provider tokens:
+case                  CLI old/new    MCP old/new    old + rg / new
+crowded local lines    687/669        685/667        729/669 CLI (8.2%)
+                                                     727/667 MCP (8.3%)
+same physical line     545/540        543/538        587/540 CLI (8.0%)
+                                                     585/538 MCP (8.0%)
+small complete         579/579        577/577        no extra query
+no external crowded    687/687        685/685        no extra query
+
+Both large positive fixtures: original answer contains no external
+possible reference; final answer includes a source-observed external
+literal at z_dynamic.py:2 and identifier at z_callback.py:2. The
+conditioned old followup was actual rg -n '\brender\b' --glob '!a_core.py'
+(42 output tokens); oracle-selected exclude path, not a learned agent
+policy or general shell search cost. Conditional 2 observations -> 1
+with fewer output tokens when those possible-reference witnesses are
+the only missing information. No matched unguided agent/host study.
+Small and crowded no-external default native receipts byte-identical.
+The same-line dynamic witness also survives member-brief when no exact
+callers exist. No additional source reads for the same selected scope.
+
+Qualified measured median CLI ms (old/new): crowded 852.51/866.85,
+same-line 647.68/672.28, small 649.68/622.19, no-external
+760.13/885.06; MCP 206.19/188.49, 20.65/19.29, 13.91/15.85,
+142.95/189.39 respectively. Host had concurrent qualification work;
+record timings as observations only, not a controlled speed claim.
+The narrow shell followup is cheap (~4–7 ms). In particular no-tail
+extra nomination can cost work despite identical output; the
+targeted positive decision evidence, not universal time improvement,
+is the reason for the change. Earlier timing samples retained.
+
+Tests include clipped line prefix, clipped occurrence prefix,
+source-visible filtering before LIMIT (outline-only leading paths),
+bounded path count, member-brief, direct source default/balanced
+count conservation and complete-packet equality. Original
+line-prefix regression failed (candidate_path_count 1 instead of 3).
+Wide local suite initial: 763 passed, 1 skipped, 1 daemon-start failure;
+the identical pre-change daemon-start test fails before any source
+observation in this environment (exit 1). Do not weaken the test or
+promote local watcher qualification; full CI required. Focused
+final source/dependents tests 27 passed; final broad integrated suite
+764 passed, 1 skipped, 1 baseline-reproduced watcher test deselected.
+Full lint/format/hygiene/debt zero, ty and
+Pyright clean. No negative-evidence promotion, issue/release forced.

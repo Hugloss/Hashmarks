@@ -1,0 +1,56 @@
+[
+  {
+    "raw_name": "hm-possible-cli.json",
+    "encoded_name": "hm-possible-cli.json.zlib.b64",
+    "bytes": 65390,
+    "sha256": "1f1e331efff400c7bfb9f598975bf74d5d93d7408ec19791704c6a7ae1cb1989"
+  },
+  {
+    "raw_name": "hm-possible-mcp.json",
+    "encoded_name": "hm-possible-mcp.json.zlib.b64",
+    "bytes": 121892,
+    "sha256": "f2d0d0aa067b1cf9f905013b1c0cc5b211e2b38132fcd6ab8e8b6654797fd526"
+  },
+  {
+    "raw_name": "hm-possible-final-cli.json",
+    "encoded_name": "hm-possible-final-cli.json.zlib.b64",
+    "bytes": 65151,
+    "sha256": "ba4cf88e0d11b95a1d7104c0edef633e7992125daffb9139150cfb7baa257411"
+  },
+  {
+    "raw_name": "hm-possible-final-mcp.json",
+    "encoded_name": "hm-possible-final-mcp.json.zlib.b64",
+    "bytes": 121429,
+    "sha256": "b5a5305c6aca34a02a42eeb12c2ffc7a322802325a78743a69faa5abec1bc56a"
+  },
+  {
+    "raw_name": "hm-possible-qualified-cli.json",
+    "encoded_name": "hm-possible-qualified-cli.json.zlib.b64",
+    "bytes": 65150,
+    "sha256": "66e958c2bb8eb3129cbaf84fe20e89ccd8888322380b7aaa68215addc4e42863"
+  },
+  {
+    "raw_name": "hm-possible-qualified-mcp.json",
+    "encoded_name": "hm-possible-qualified-mcp.json.zlib.b64",
+    "bytes": 121431,
+    "sha256": "e0f59784e7a5a6afcad57812b26aba57e9161925fae7c150b5cf87ddb0866ca3"
+  },
+  {
+    "raw_name": "hm-possible-real-old.json",
+    "encoded_name": "hm-possible-real-old.json.zlib.b64",
+    "bytes": 3127,
+    "sha256": "57edc9e4da3b98f3ece56587c39a082e6d7daccf95a8555ff8aa70f9b0f3070b"
+  },
+  {
+    "raw_name": "hm-possible-real-new.json",
+    "encoded_name": "hm-possible-real-new.json.zlib.b64",
+    "bytes": 3127,
+    "sha256": "57edc9e4da3b98f3ece56587c39a082e6d7daccf95a8555ff8aa70f9b0f3070b"
+  },
+  {
+    "raw_name": "fixtures.json",
+    "encoded_name": "fixtures.json.zlib.b64",
+    "bytes": 22584,
+    "sha256": "b081130621b8fd678d316b35a45839d3489ed11377f7b5e35b2796d234809dde"
+  }
+]
