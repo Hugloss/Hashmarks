@@ -1,0 +1,144 @@
+"""Reconcile a --callers replay with the pinned independent source controls."""
+
+import asyncio
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from unittest.mock import patch
+
+from hashmarks import CodeMap
+from hashmarks.codemap.source_member_reuse import SourceMemberReadReuse
+from hashmarks.mcp_sdk_server import close_sdk_server
+from hashmarks.mcp_server import build_server
+
+if not __debug__:
+    raise RuntimeError("Run without Python optimization flags")
+rev, run = [Path(p).resolve() for p in sys.argv[1:]]
+baseline = json.loads(Path(__file__).with_name("measurements.json").read_bytes())
+assert (
+    subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=rev).decode().strip()
+    == baseline["reviewed"]
+)
+assert not subprocess.check_output(["git", "status", "--porcelain"], cwd=rev)
+for path, digest in baseline["witness_sha256"].items():
+    assert hashlib.sha256((rev / path).read_bytes()).hexdigest() == digest
+targets = [baseline["target_module"] + "::" + t["target"] for t in baseline["targets"]]
+state = run / "state"
+if not run.exists():
+    run.mkdir()
+    with (run / "timings.txt").open("w") as timings:
+        for label in ("cold", "warm", "default"):
+            args = [
+                sys.executable,
+                "-m",
+                "hashmarks.cli",
+                "--workspace",
+                str(rev),
+                "--state-dir",
+                str(state),
+                "navigation-profile",
+                *targets,
+            ]
+            if label != "default":
+                args.append("--callers")
+            start = time.time_ns()
+            data = subprocess.check_output(args)
+            elapsed = time.time_ns() - start
+            (run / (label + ".json")).write_bytes(data)
+            print(label, elapsed, len(data), file=timings)
+
+
+def read(label):
+    return json.loads((run / (label + ".json")).read_bytes())
+
+
+work = []
+clear = SourceMemberReadReuse.clear
+
+
+def observe(memo):
+    if memo.misses + memo.hits:
+        work.append(memo.statistics())
+    clear(memo)
+
+
+p = read("warm")
+assert read("cold") == p
+default = read("default")
+assert default["bounds"] == baseline["shared_profile"]["bounds"]
+assert (
+    default["measurement_configuration_identity"]
+    != p["measurement_configuration_identity"]
+)
+assert p["bounds"]["exact_caller_preview_per_target"] == 8
+assert p["negative_evidence_admissible"] is False
+assert p["repository_identity"] == baseline["shared_profile"]["repository_identity"]
+assert p["freshness"]["state"] == "current"
+assert [t["target"] for t in p["targets"]] == targets
+observed = []
+for row, plain, control in zip(
+    p["targets"], default["targets"], baseline["targets"], strict=True
+):
+    assert row["source_identity"] == control["target_source_identity"]
+    assert row == {
+        **plain,
+        "exact_callers": {"shown": control["exact"], "omitted": 0},
+        "negative_evidence_admissible": False,
+    }
+    coverage = row["coverage"]
+    unresolved = coverage["unresolved_caller_candidate_sites"]
+    assert not coverage["unresolved_caller_candidates_omitted"]
+    assert [
+        {k: site[k] for k in ("path", "line", "target", "source")}
+        for site in unresolved
+    ] == control["unresolved"]
+    lines = [
+        (c["path"], line)
+        for c in row["exact_callers"]["shown"]
+        for line in c.get("observed_call_lines", [c["line"]])
+    ]
+    observed.append(
+        {
+            "target": control["target"],
+            "local": sum(path == baseline["target_module"] for path, _ in lines),
+            "external": sum(path != baseline["target_module"] for path, _ in lines),
+            "unresolved": len(unresolved),
+        }
+    )
+
+with (
+    CodeMap(rev, state_dir=state) as cm,
+    patch.object(SourceMemberReadReuse, "clear", observe),
+):
+    assert cm.structure.navigation_profile(targets, callers=True) == p
+tool = "navigation_profile"
+server = build_server(rev, state_dir=state, tool_names=(tool,))
+try:
+    result = asyncio.run(server.call_tool(tool, {"targets": targets, "callers": True}))
+    assert not result.is_error
+    assert result.structured_content == json.loads(result.content[0].text) == p
+finally:
+    close_sdk_server(server)
+timings = {}
+for line in (run / "timings.txt").read_text().splitlines():
+    label, ns, size = line.split()
+    assert int(size) == (run / (label + ".json")).stat().st_size
+    timings[label] = {"elapsed_ns": int(ns), "cli_bytes": int(size)}
+print(
+    json.dumps(
+        {
+            "reviewed": baseline["reviewed"],
+            "cli": timings,
+            "observed": observed,
+            "warm_library_source_reuse": work,
+            "provider_implementation_identity": p["provider_implementation_identity"],
+            "evidence_identity": p["evidence_identity"],
+            "sdk_text_bytes": len(result.content[0].text.encode()),
+            "library_cli_sdk_structured_and_text_equal": True,
+        },
+        indent=2,
+    )
+)

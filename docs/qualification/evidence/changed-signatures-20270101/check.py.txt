@@ -1,0 +1,283 @@
+"""Reconcile #848 captures against public source on #751. No imports from the corpus."""
+
+import ast
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+r, rev = (Path(arg).resolve() for arg in sys.argv[1:])
+names = "_render _call _fields _scalar _sequence try_body_dump".split()
+module = "hashmarks/codemap/navigation_body_dump.py"
+shape = "hashmarks/codemap/navigation_body_shape.py"
+overlap = "hashmarks/codemap/navigation_overlap.py"
+test = "tests/test_navigation_body_shape_reuse.py"
+targets = [module + "::" + name for name in names]
+pattern = r"\b(" + "|".join(names) + r")\b"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=rev)
+
+
+def read(key):
+    return json.loads((r / (key + ".json")).read_bytes())
+
+
+def source_check():
+    data = {}
+    for heat in ("first", "repeat"):
+        readings = []
+        for args in (
+            ["cat", "-n", module],
+            ["git", "grep", "-n", "-E", pattern, "--", "*.py"],
+        ):
+            start = time.perf_counter_ns()
+            response = subprocess.check_output(args, cwd=rev)
+            readings.append(
+                {
+                    "ns": time.perf_counter_ns() - start,
+                    "bytes": len(response),
+                    "lines": len(response.splitlines()),
+                }
+            )
+        data[heat] = readings
+    raw_paths = git("ls-files", "-z", "--", "*.py").decode().split("\0")[:-1]
+    data["tracked_py"] = len(raw_paths)
+    data["tracked_py_bytes"] = sum((rev / p).stat().st_size for p in raw_paths)
+    data["matching_py"] = len(
+        {line.split(b":", 1)[0] for line in response.splitlines()}
+    )
+    hits = {
+        (path, int(line))
+        for path, line, _ in (
+            row.split(":", 2) for row in response.decode().splitlines()
+        )
+    }
+    assert {(module, n) for name in names[:-1] for _, n in direct(module, name)} <= hits
+    assert (shape, 394) in hits and (overlap, 247) in hits
+    assert {(test, n) for n in dotted(test, names[-1])} <= hits
+    return data
+
+
+def syntax(name):
+    return compile((rev / name).read_bytes(), name, "exec", flags=ast.PyCF_ONLY_AST)
+
+
+def direct(name, target):
+    return sorted(
+        (owner.name, call.lineno)
+        for owner in syntax(name).body
+        if isinstance(owner, ast.FunctionDef)
+        for call in ast.walk(owner)
+        if isinstance(call, ast.Call)
+        and isinstance(call.func, ast.Name)
+        and call.func.id == target
+    )
+
+
+def dotted(name, target):
+    return sorted(
+        call.lineno
+        for call in ast.walk(syntax(name))
+        if isinstance(call, ast.Call)
+        and isinstance(call.func, ast.Attribute)
+        and call.func.attr == target
+    )
+
+
+def groups(name, rows):
+    path = module if name != names[-1] else shape
+    assert all(
+        row["path"] == path and row["confidence"] == "static-name" for row in rows
+    )
+    return sorted(
+        (row["source"], line)
+        for row in rows
+        for line in row.get("observed_call_lines", [row["line"]])
+    )
+
+
+def reconcile(i, name):
+    here = name != names[-1]
+    path = module if here else shape
+    truth = direct(path, name)
+    expected = (5, 1, 1, 1, 2, 1)[i]
+    assert len(set(owner for owner, _ in truth)) == expected
+    assert len(truth) == expected + (name == "_sequence")
+    view = profile["targets"][i]
+    detail = read("lib-detail-" + name)
+    node = detail["nodes"][0]
+    dep = read("lib-dependents-" + name)
+    assert view["target"] == dep["target"] == node["symbol_id"] == targets[i]
+    assert (
+        view["source_identity"]
+        == node["symbol_source_identity"]
+        == dep["target_source_identity"]
+    )
+    assert detail["repository_identity"] == profile["repository_identity"]
+    assert detail["freshness"] == dep["freshness"] == profile["freshness"]
+    assert detail["bounds"]["max_depth"] == 0
+    assert (
+        detail["bounds"]["ref_limit_per_symbol"]
+        == dep["limits"]["indexed_call_candidates"]
+        == profile["bounds"]["ref_limit_per_symbol"]
+    )
+    assert (
+        len({(row["path"], row["source"]) for row in node["exact_callers"]}) == expected
+    )
+    assert len(node["exact_callers"]) == expected
+    clipped_groups = dep["exact_callers"]["shown"]
+    assert len(clipped_groups) <= 4
+    assert set(groups(name, clipped_groups)) <= set(truth)
+    assert view["dimensions"]["target_exact_caller_count"] == expected
+    assert (
+        view["coverage"]["caller_reference_bound_complete"]
+        and dep["indexed_call_candidate_bound_complete"]
+    )
+    assert (
+        node["caller_reference_bound_complete"]
+        and not dep["negative_evidence_admissible"]
+    )
+    assert groups(name, node["exact_callers"]) == truth
+    clipped = dep["exact_callers"]
+    missing = sorted(set(truth) - set(groups(name, clipped["shown"])))
+    assert missing == ([("try_body_dump", 172)] if name == "_render" else [])
+    assert clipped["omitted"] == len(missing)
+    unresolved = node["unresolved_caller_candidates"]
+    assert view["coverage"]["unresolved_caller_candidate_sites"] == unresolved
+    assert not view["coverage"]["unresolved_caller_candidates_omitted"]
+    candidates = dep["unresolved_caller_candidates"]
+    assert len(candidates["shown"]) + candidates["omitted"] == len(unresolved)
+    locations = [(u["path"], u["line"]) for u in unresolved]
+    assert all((u["path"], u["line"]) in locations for u in candidates["shown"])
+    source = overlap if name == "_fields" else test
+    expected_lines = (
+        dotted(source, name) if name in ("_fields", "try_body_dump") else []
+    )
+    assert sorted(locations) == [(source, n) for n in expected_lines]
+    assert len(expected_lines) == {"_fields": 1, "try_body_dump": 8}.get(name, 0)
+    possible = dep["possible_references"]
+    return {
+        "target": name,
+        "target_source_identity": view["source_identity"],
+        "target_lines": view["lines"],
+        "detail_identity": detail["evidence_identity"],
+        "exact": node["exact_callers"],
+        "exact_scope": "local" if here else "external",
+        "unresolved": [
+            {k: u[k] for k in ("path", "line", "target", "source")} for u in unresolved
+        ],
+        "dependents": {
+            "identity": dep["evidence_identity"],
+            "omitted_exact_groups": clipped["omitted"],
+            "omitted_unresolved": candidates["omitted"],
+            "shown_unresolved_lines": [u["line"] for u in candidates["shown"]],
+            "possible": {
+                k: possible[k]
+                for k in (
+                    "candidate_bound_reached",
+                    "omitted",
+                    "source_occurrences_not_examined",
+                    "source_freshness",
+                    "source_coverage",
+                    "source_observation_identity",
+                )
+            },
+            "possible_locations": [
+                [u["path"], u["line"], u["column"]] for u in possible["shown"]
+            ],
+        },
+    }
+
+
+def timings():
+    spans = dict(row.split() for row in (r / "timings.txt").read_text().splitlines())
+    output = {}
+    for method in ("profile", "dependents", "detail"):
+        members = read("source-work")[method]
+        heat_data = {}
+        for heat in ("cold", "warm"):
+            prefix = method + "-" + heat
+            keys = (
+                [prefix]
+                if method == "profile"
+                else [prefix + "-" + name for name in names]
+            )
+            totals = []
+            for key, name in zip(keys, names):
+                payload = read(key)
+                reference = (
+                    profile
+                    if method == "profile"
+                    else read("lib-" + method + "-" + name)
+                )
+                assert payload == reference, (
+                    key,
+                    [k for k in payload if payload[k] != reference.get(k)],
+                )
+                totals.append(
+                    {
+                        "ns": int(spans[key]),
+                        "bytes": (r / (key + ".json")).stat().st_size,
+                    }
+                )
+            heat_data[heat] = totals
+        output[method] = {
+            "cli": heat_data,
+            "warm_library_source_reuse": {
+                key: sum(row[key] for row in members)
+                for key in (
+                    "hits",
+                    "misses",
+                    "retained_source_bytes",
+                    "admission_rejections",
+                )
+            },
+        }
+    return output
+
+
+assert (
+    git("rev-parse", "HEAD").decode().strip()
+    == "662009ca7b5fe98d25b05fe7af08d8af7b8720fa"
+)
+assert not git("status", "--porcelain")
+if not __debug__:
+    raise RuntimeError("Run without Python optimization flags")
+if not (r / "shell.json").exists():
+    (r / "shell.json").write_text(json.dumps(source_check()))
+shell = read("shell")
+profile = read("profile-cold")
+assert profile == read("profile-warm") == read("mcp") == read("diagnostic")["profile"]
+assert not profile["negative_evidence_admissible"]
+rows = [reconcile(i, name) for i, name in enumerate(names)]
+assert sum(len(row["unresolved"]) for row in rows) == 9
+report = {
+    "observer": "1afcecf62ea11e561963e93c83856a0001f023bd",
+    "reviewed": git("rev-parse", "HEAD").decode().strip(),
+    "witness_sha256": {
+        name: hashlib.sha256((rev / name).read_bytes()).hexdigest()
+        for name in (module, shape, overlap, test)
+    },
+    "shared_profile": {
+        key: profile[key]
+        for key in (
+            "bounds",
+            "selection",
+            "freshness",
+            "repository_identity",
+            "provider_implementation_identity",
+            "evidence_identity",
+            "negative_evidence_admissible",
+        )
+    },
+    "target_module": module,
+    "targets": rows,
+    "dependents_limits": read("lib-dependents-_render")["limits"],
+    "source_search": shell,
+    "methods": timings(),
+}
+print(json.dumps(report, indent=2))

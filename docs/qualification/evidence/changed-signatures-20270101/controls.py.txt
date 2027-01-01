@@ -1,0 +1,84 @@
+import asyncio
+import json
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from hashmarks.codemap import CodeMap
+from hashmarks.codemap.source_member_reuse import SourceMemberReadReuse
+from hashmarks.mcp_sdk_server import close_sdk_server
+from hashmarks.mcp_server import build_server
+
+if not __debug__:
+    raise RuntimeError("Run without Python optimization flags")
+r = Path(sys.argv[1]).resolve()
+rev = Path(sys.argv[2]).resolve()
+names = "_render _call _fields _scalar _sequence try_body_dump".split()
+targets = ["hashmarks/codemap/navigation_body_dump.py::" + s for s in names]
+work = {}
+clear = SourceMemberReadReuse.clear
+
+
+def inspect(memo):
+    if memo.misses + memo.hits:
+        work.setdefault(method, []).append(memo.statistics())
+    clear(memo)
+
+
+with (
+    CodeMap(rev, state_dir=r / "profile") as cm,
+    patch.object(SourceMemberReadReuse, "clear", inspect),
+):
+    method = "profile"
+    p = cm.structure.navigation_profile(targets)
+    cli = json.loads((r / "profile-warm.json").read_bytes())
+    print("CLI/library", p == cli, [k for k in p if p[k] != cli.get(k)], flush=True)
+    assert p == cli
+    for method in ("dependents", "detail"):
+        for t in targets:
+            kw = (
+                dict(result_mode="dependents")
+                if method == "dependents"
+                else dict(max_depth=0)
+            )
+            item = cm.structure.locality(t, **kw)
+            (r / ("lib-" + method + "-" + t.split("::")[-1] + ".json")).write_text(
+                json.dumps(item)
+            )
+    (r / "source-work.json").write_text(json.dumps(work))
+    print("work", {k: len(v) for k, v in work.items()}, flush=True)
+
+
+tool = "navigation_profile"
+server = build_server(rev, state_dir=r / "profile", tool_names=(tool,))
+try:
+    result = asyncio.run(server.call_tool(tool, {"targets": targets}))
+    assert not result.is_error
+    packet = result.structured_content
+    assert json.loads(result.content[0].text) == packet
+    print(
+        "MCP/library", p == packet, [k for k in p if p[k] != packet.get(k)], flush=True
+    )
+    assert p == packet
+    (r / "mcp.json").write_text(json.dumps(packet))
+finally:
+    close_sdk_server(server)
+
+with tempfile.TemporaryDirectory(dir=r) as d:
+    root = Path(d)
+    sample = [f"f.py::f{i}" for i in range(17)]
+    (root / "f.py").write_text("".join(f"def f{i}(): pass\n" for i in range(17)))
+    with CodeMap(root, state_dir=root / "state") as cm:
+        for n in (1, 16):
+            p = cm.structure.navigation_profile(sample[:n])
+            assert [row["target"] for row in p["targets"]] == sample[:n]
+        for invalid in ([sample[0]] * 2, ["invalid"], sample):
+            with patch.object(cm.index, "sync", wraps=cm.index.sync) as sync:
+                try:
+                    cm.structure.navigation_profile(invalid)
+                    raise AssertionError(invalid)
+                except ValueError as error:
+                    sync.assert_not_called()
+                    print(error)
+print("boundaries OK")

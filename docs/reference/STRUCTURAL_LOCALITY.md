@@ -181,7 +181,7 @@ explicit targets when comparing revisions.
 hashmarks navigation-profile --table
 hashmarks navigation-profile --path src --limit 3 --table
 hashmarks navigation-profile --path src/billing --overlap --table
-hashmarks navigation-profile src/orders.py::total src/tax.py::estimate
+hashmarks navigation-profile src/orders.py::total src/tax.py::estimate --callers
 hashmarks structural-locality src/orders.py::total --max-depth 1 --call-limit 128 --ref-limit 512
 ```
 
@@ -220,6 +220,22 @@ The native `hashmarks.navigation-profile.v1` JSON packet includes provenance,
 freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
 The terminal table displays a subset.
+
+For a signature review, add `--callers` to the JSON command above or pass
+`callers=True` in Python (MCP `"callers": true`). The ordinary profile keeps
+its compact counts. With this option, `targets[i].exact_callers` shows up to
+eight observed groups for each target, using the existing one-hop read.
+Compare a caller's `path` with the target file to distinguish calls in that
+file from external ones. Shared callers remain under each target. See
+`observed_call_lines` for repeated locations and `omitted_call_lines` for
+a clipped list. Group and file omissions are separate. Check
+`coverage.unresolved_caller_candidate_sites` before drawing conclusions.
+
+This option does not scan for literal mentions. Use `structural-locality`
+with `--result-mode dependents` for possible callbacks or dynamic uses of a
+particular target. An empty preview cannot rule out additional callers.
+The CLI rejects `--callers` with `--table` because the summary table would
+hide the locations.
 
 Each target row also previews up to eight outgoing unresolved call sites in
 `coverage.unresolved_call_sites`, counting undisplayed sites separately in

@@ -207,3 +207,102 @@ def test_caller_limit_reasons_survive_cli_and_mcp_without_disclosing_paths(
     assert "[limited: refs]" in navigation_table(packet)
     packet["targets"][0]["coverage"][key] = ["untrusted\n\x1b"]
     assert "untrusted\\n\\u001b" in navigation_table(packet)
+
+
+def test_table_rejects_caller_locations_before_indexing(tmp_path: Path) -> None:
+    with (
+        patch("hashmarks.repository_cli._call_codemap") as read,
+        pytest.raises(SystemExit, match="--callers cannot be combined with --table"),
+    ):
+        main(
+            ["--workspace", str(tmp_path), "navigation-profile", "--callers", "--table"]
+        )
+    read.assert_not_called()
+
+
+@pytest.mark.host_mcp_sdk
+def test_caller_locations_keep_order_and_cli_sdk_json_mirrors(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from mcp.server.mcpserver.exceptions import ToolError
+    from mcp.types import CallToolResult, TextContent
+
+    from hashmarks.mcp_sdk_server import close_sdk_server
+    from hashmarks.mcp_server import build_server
+    from hashmarks.navigation_target_projection import navigation_target_evidence
+
+    workspace = tmp_path / "repo"
+    state = tmp_path / "state"
+    _write(workspace, "lib.py", "def price(): pass\ndef tax(): pass\n")
+    _write(workspace, "a.py", "from lib import price\nprice()\nprice()\n")
+    targets = ["lib.py::tax", "lib.py::price"]
+    args = ["--workspace", str(workspace), "--state-dir", str(state)]
+    assert main([*args, "navigation-profile", *targets, "--callers"]) == 0
+    packet = json.loads(capsys.readouterr().out)
+    first, second = navigation_target_evidence(packet, targets=targets).targets
+    assert assert_object(first["exact_callers"])["shown"] == []
+    (row,) = assert_records(assert_object(second["exact_callers"])["shown"])
+    assert row["path"] == "a.py" and row["observed_call_lines"] == [2, 3]
+    tool = "navigation_profile"
+    server = build_server(workspace, state_dir=state, tool_names=(tool,))
+
+    async def exercise() -> None:
+        result = await server.call_tool(tool, {"targets": targets, "callers": True})
+        assert isinstance(result, CallToolResult) and not result.is_error
+        assert result.structured_content == packet
+        content = result.content[0]
+        assert isinstance(content, TextContent) and json.loads(content.text) == packet
+        for invalid in (1, "true", None):
+            with pytest.raises(ToolError):
+                await server.call_tool(tool, {"targets": targets, "callers": invalid})
+
+    try:
+        asyncio.run(exercise())
+    finally:
+        close_sdk_server(server)
+
+
+@pytest.mark.host_mcp_sdk
+def test_unavailable_caller_target_gives_a_safe_actionable_error(
+    tmp_path: Path,
+) -> None:
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    from hashmarks.mcp_sdk_server import close_sdk_server
+    from hashmarks.mcp_server import build_server
+
+    root = tmp_path / "repo"
+    _write(root, "lib.py", "def price(): pass\n")
+    _write(root, "private.py", "def secret(): pass\n")
+    _write(
+        root,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="private.py"\nvisibility="deny"\n',
+    )
+    tools = ("navigation_profile", "structural_locality")
+    server = build_server(root, state_dir=tmp_path / "state", tool_names=tools)
+
+    async def exercise() -> None:
+        for target in ("lib.py::missing", "private.py::secret"):
+            for mode in (
+                "dependents",
+                "dependents-context",
+                "member",
+                "member-brief",
+                "default",
+            ):
+                with pytest.raises(ToolError, match="invalid-request") as exc:
+                    await server.call_tool(
+                        tools[1], {"target": target, "result_mode": mode}
+                    )
+                assert "path::qualname" in str(exc.value)
+                assert target.split("::")[0] not in str(exc.value)
+            with pytest.raises(ToolError, match="invalid-request") as exc:
+                await server.call_tool(tools[0], {"targets": [target], "callers": True})
+            assert "path::qualname" in str(exc.value)
+            assert target.split("::")[0] not in str(exc.value)
+
+    try:
+        asyncio.run(exercise())
+    finally:
+        close_sdk_server(server)

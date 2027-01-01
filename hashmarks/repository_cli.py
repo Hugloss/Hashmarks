@@ -551,12 +551,15 @@ def _tests_code(args: Namespace) -> int:
 
 
 def _navigation_profile_code(args: Namespace) -> int:
+    if args.callers and args.table:
+        raise RepositoryCliError("--callers cannot be combined with --table")
     value = _call_codemap(
         args,
         lambda codemap: codemap.structure.navigation_profile(
             args.targets or None,
             path=args.path,
             limit=args.limit,
+            callers=args.callers,
             overlap=args.overlap,
             overlap_cursor=args.overlap_cursor,
             overlap_file_limit=args.overlap_file_limit,
@@ -1163,15 +1166,9 @@ def _add_navigation_profile_cli(
     )
     profile.add_argument("--path", help=_help.NAV_PATH_HELP)
     profile.add_argument("--limit", type=int, help=_help.NAV_LIMIT_HELP)
-    profile.add_argument(
-        "--overlap",
-        action="store_true",
-        help=_help.NAV_OVERLAP_HELP,
-    )
-    profile.add_argument(
-        "--overlap-cursor",
-        help=_help.NAV_CURSOR_HELP,
-    )
+    profile.add_argument("--callers", action="store_true", help=_help.NAV_CALLERS_HELP)
+    profile.add_argument("--overlap", action="store_true", help=_help.NAV_OVERLAP_HELP)
+    profile.add_argument("--overlap-cursor", help=_help.NAV_CURSOR_HELP)
     profile.add_argument(
         "--overlap-file-limit",
         type=int,

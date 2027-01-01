@@ -1,0 +1,69 @@
+{
+  "reviewed": "662009ca7b5fe98d25b05fe7af08d8af7b8720fa",
+  "cli": {
+    "cold": {
+      "elapsed_ns": 63288222595,
+      "cli_bytes": 15473
+    },
+    "warm": {
+      "elapsed_ns": 3388001433,
+      "cli_bytes": 15473
+    },
+    "default": {
+      "elapsed_ns": 5606453934,
+      "cli_bytes": 13617
+    }
+  },
+  "observed": [
+    {
+      "target": "_render",
+      "local": 5,
+      "external": 0,
+      "unresolved": 0
+    },
+    {
+      "target": "_call",
+      "local": 1,
+      "external": 0,
+      "unresolved": 0
+    },
+    {
+      "target": "_fields",
+      "local": 1,
+      "external": 0,
+      "unresolved": 1
+    },
+    {
+      "target": "_scalar",
+      "local": 1,
+      "external": 0,
+      "unresolved": 0
+    },
+    {
+      "target": "_sequence",
+      "local": 3,
+      "external": 0,
+      "unresolved": 0
+    },
+    {
+      "target": "try_body_dump",
+      "local": 0,
+      "external": 1,
+      "unresolved": 8
+    }
+  ],
+  "warm_library_source_reuse": [
+    {
+      "hits": 0,
+      "misses": 1,
+      "admission_rejections": 0,
+      "retained_members": 1,
+      "retained_source_bytes": 6191,
+      "active": true
+    }
+  ],
+  "provider_implementation_identity": "sha256:f65522a929a58d73c275f94ed34b6468a4aab5a79e74251dea292dcaa2de4624",
+  "evidence_identity": "sha256:9b2bacb1a9b8e46fd7cc76416af183100854e43bc2036ab9c2514ebf2b37238a",
+  "sdk_text_bytes": 15472,
+  "library_cli_sdk_structured_and_text_equal": true
+}

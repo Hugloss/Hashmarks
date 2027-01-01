@@ -775,6 +775,9 @@ def _register_navigation_profile_tool(
         targets: Annotated[list[str] | None, _SdkHelp(_help.NAV_TARGETS_HELP)] = None,
         path: Annotated[str | None, _SdkHelp(_help.NAV_PATH_HELP)] = None,
         limit: Annotated[_SourceInteger | None, _SdkHelp(_help.NAV_LIMIT_HELP)] = None,
+        callers: Annotated[
+            bool, _StrictSdkBoolean, _SdkHelp(_help.NAV_CALLERS_HELP)
+        ] = False,
         overlap: Annotated[
             bool, _StrictSdkBoolean, _SdkHelp(_help.NAV_OVERLAP_HELP)
         ] = False,
@@ -793,6 +796,7 @@ def _register_navigation_profile_tool(
             tool_error,
             surface.navigation_profile,
             targets,
+            callers=callers,
             overlap=overlap,
             overlap_cursor=overlap_cursor,
             overlap_file_limit=overlap_file_limit,
