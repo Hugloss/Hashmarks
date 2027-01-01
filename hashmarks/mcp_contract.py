@@ -92,8 +92,9 @@ MCP_SERVER_INSTRUCTIONS = (
     "using one stable source read per member, not regex or repository-wide search. "
     "Use native read for "
     "a unique known path, a targeted next-read, or a source body needed for editing. For "
-    "a known exact symbol whose path is unknown, use find. After changed paths exist, "
-    "use change_impact or post_change when relevant. Caller-visible tool failures carry "
+    "a known exact symbol whose path is unknown, use find. After edits, pass a retained "
+    "reference to post_change before any call advances the generation; use change_impact independently. "
+    "Caller-visible tool failures carry "
     "hashmarks.mcp-error.v1 JSON with consumer-owned recovery. Hashmarks does not replace "
     "editing, shell, tests, or git."
 )
@@ -381,7 +382,7 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "post_change",
         operation_description("post_change")
-        + " Same server: retained initial or {source_evidence_identity}. view=agent locators/ref.",
+        + " Same server: retained initial/ref or full v5. view=agent locators/ref.",
         "post_change",
     ),
     McpToolContract(

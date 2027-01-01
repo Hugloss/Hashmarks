@@ -586,3 +586,17 @@ def test_current_catalog_always_closes_server_on_failure(stage: str) -> None:
     ):
         current_contract_summary()
     close.assert_called_once_with(server)
+
+
+def test_retained_post_change_order_is_discoverable_in_selected_catalog() -> None:
+    description = tool_contract("post_change").description
+    assert "before another request advances the retained generation" in description
+    assert "retained initial/ref or full v5" in description
+    assert len(description) < 220
+    assert (
+        "before another request advances the retained generation"
+        in mcp_projection_instructions(("post_change", "change_impact"))
+    )
+    assert (
+        "post_change before any call advances the generation" in MCP_SERVER_INSTRUCTIONS
+    )

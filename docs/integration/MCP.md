@@ -673,7 +673,8 @@ supplies the exact reference to pass unchanged to the next comparison.
 2. Inspect `structuredContent.view`, including `ownership`, `freshness`,
    ambiguity and omitted evidence. Read the indicated source if needed; edit
    using the consumer's own tools.
-3. `post_change({"task":"Inspect normalize_value behavior","changed_paths":["src/formatting.py"],"previous_evidence":<next_reference from step 1>,"view":"agent"})`
+3. Before any other request that advances the CodeMap generation, call
+   `post_change({"task":"Inspect normalize_value behavior","changed_paths":["src/formatting.py"],"previous_evidence":<next_reference from step 1>,"view":"agent"})`.
 4. After the next edit, pass the previous comparison's `next_reference`
    unchanged on the same server. No decoder, text parsing or extra task observation is needed.
 
@@ -689,7 +690,11 @@ itself does not carry the after-packet identity, so validating envelope shape
 and projection is not independent authentication of that identity. The server
 emits the exact after-packet identity and reference from the same observation
 and actual retention decision. References remain subject to native task,
-workspace and generation checks. Never pass the
+workspace and generation checks. For example, a successful `change_impact` after
+an edit can reconcile the changed generation and invalidate an earlier
+retained reference. A stale/foreign-evidence error is not a successful
+comparison: reacquire current task evidence rather than retrying the stale
+reference or assuming the earlier relationship is still current. Never pass the
 new envelope itself as `previous_evidence`; use `next_reference` or the original
 complete full v5 packet within the existing input bound. `view` is descriptive,
 not proof of absent repository facts or execution authority.
