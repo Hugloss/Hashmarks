@@ -497,13 +497,18 @@ class RepositoryImports:
 
     @diagnostic_stage("target.reverse_references")
     def _python_call_reference_candidates(
-        self, row: Mapping[str, object], limit: int
+        self,
+        row: Mapping[str, object],
+        limit: int,
+        *,
+        reexports: list[tuple[str, str]] | None = None,
     ) -> tuple[list[dict[str, object]], list[str]]:
         search = CallReferenceSearch(
             self,
             (str(row["path"]), str(row["qualname"])),
             limit,
             deque([(str(row["name"]), 0)]),
+            reexports=reexports,
         )
         return search.run()
 

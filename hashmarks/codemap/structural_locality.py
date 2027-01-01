@@ -725,10 +725,16 @@ class RepositoryStructure(ReadScopeOwner):
 
     @diagnostic_stage("target.callers")
     def _locality_callers(
-        self, row: Mapping[str, object], *, ref_limit: int
+        self,
+        row: Mapping[str, object],
+        *,
+        ref_limit: int,
+        reexports: list[tuple[str, str]] | None = None,
     ) -> tuple[list[dict[str, object]], list[str], list[dict[str, object]]]:
         target_id = locality_symbol_id(row)
-        refs, reasons = self.imports._python_call_reference_candidates(row, ref_limit)
+        refs, reasons = self.imports._python_call_reference_candidates(
+            row, ref_limit, reexports=reexports
+        )
         self.store.begin_caller_group()
         paths = receiver_groups(refs)
         self.reads.file_rows(paths)
@@ -761,18 +767,14 @@ class RepositoryStructure(ReadScopeOwner):
                     )
                 continue
             callers.add(ref)
-        return (
-            callers.result(),
-            reasons,
-            sorted(
-                unresolved,
-                key=lambda item: (
-                    str(item["path"]),
-                    locality_coordinate(item["line"] or 0),
-                    str(item["source"] or ""),
-                ),
-            ),
+        unresolved.sort(
+            key=lambda item: (
+                str(item["path"]),
+                locality_coordinate(item["line"] or 0),
+                str(item["source"] or ""),
+            )
         )
+        return callers.result(), reasons, unresolved
 
     @staticmethod
     def _python_forwarding_facts(

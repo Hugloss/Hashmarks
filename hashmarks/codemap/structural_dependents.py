@@ -278,6 +278,31 @@ def _direct_alias_spellings(
     return aliases, sorted(reasons)
 
 
+def _include_reexports(
+    name: str,
+    observed: Sequence[tuple[str, str]],
+    paths: list[str],
+    aliases: dict[str, set[str]],
+    gaps: list[str],
+) -> bool:
+    """Add qualified file spellings in unused slots, preserving direct evidence."""
+    clipped = False
+    for path, alias in observed:
+        if alias == name or not alias.isidentifier() or len(alias) > 256:
+            continue
+        if alias not in aliases and len(aliases) >= _ALIAS_LIMIT:
+            if "alias-spelling-limit" not in gaps:
+                gaps.append("alias-spelling-limit")
+            continue
+        if path not in paths:
+            if len(paths) >= _PATH_LIMIT:
+                clipped = True
+                continue
+            paths.append(path)
+        aliases.setdefault(alias, set()).add(path)
+    return clipped
+
+
 def _member_call_sites(
     node: LocalityNode, refs: Sequence[Mapping[str, object]]
 ) -> tuple[list[str], set[tuple[object, object]]]:
@@ -312,7 +337,7 @@ def _preferred_candidate_lines(
     return {path: frozenset(values) for path, values in lines.items()}
 
 
-def bounded_possible_references(
+def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source observation limits
     structure: RepositoryStructure,
     node: LocalityNode,
     ref_limit: int,
@@ -320,6 +345,7 @@ def bounded_possible_references(
     display_limit: int = _DISPLAY_LIMIT,
     context_mode: Literal["none", "match", "call-line"] = "none",
     require_call_sites: bool = False,
+    reexports: Sequence[tuple[str, str]] = (),
 ) -> dict[str, object]:
     """Nominate bounded indexed paths, then reuse the existing source observer."""
     name = node["name"]
@@ -368,6 +394,9 @@ def bounded_possible_references(
     aliases, alias_gaps = _direct_alias_spellings(
         structure, node, selected, ref_limit, refs
     )
+    if reexports and _include_reexports(name, reexports, selected, aliases, alias_gaps):
+        bounded = True
+        alias_gaps.append("alias-path-limit")
     observed = structure.source.scoped_literals(
         selected,
         [name, *aliases],
@@ -414,7 +443,7 @@ def bounded_possible_references(
         ),
         "source_observation_identity": observed["observation_identity"],
         "source_coverage": observed["source_coverage"],
-        **({"alias_gaps": alias_gaps} if alias_gaps else {}),
+        **({"alias_gaps": sorted(alias_gaps)} if alias_gaps else {}),
         **(
             {"other_path_alias_occurrences": len(occurrences) - len(rows)}
             if len(occurrences) != len(rows)
@@ -459,8 +488,12 @@ def structural_dependents(
     """One exact declaration, bounded incoming calls, name mentions and test paths."""
     structure.reads.ready()
     target_row = structure._exact_locality_target(target)
+    reexports: list[tuple[str, str]] = []
     node = structure._locality_node(
-        target_row, navigation_depth=0, ref_limit=ref_limit, reuse=LocalityReadReuse()
+        target_row,
+        navigation_depth=0,
+        ref_limit=ref_limit,
+        reuse=LocalityReadReuse(reexports=reexports),
     )
     verification = structure._locality_verification(node)
     paths = verification.paths()
@@ -477,6 +510,7 @@ def structural_dependents(
         structure,
         node,
         ref_limit,
+        reexports=reexports,
         context_mode="call-line" if result_mode == "dependents-context" else "none",
     )
     exact_callers = caller_preview(
@@ -523,7 +557,7 @@ def structural_dependents(
         "possible_references": mentions,
         "related_tests": _sample(tests),
         "test_basis": "exact-caller-or-file-impact; not sufficient test selection",
-        "reference_basis": "literal matches (name or direct qualified import spelling), possibly substrings or unrelated uses; not calls or binding proof",
+        "reference_basis": "literal matches (name or qualified import spelling), possibly substrings or unrelated uses; not calls or binding proof",
         "full_call_result_mode": "default",
     }
     return {**result, "evidence_identity": locality_identity(result)}

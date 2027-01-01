@@ -38,6 +38,7 @@ class CallReferenceSearch:
     rows: list[dict[str, object]] = field(default_factory=list)
     reasons: set[str] = field(default_factory=set)
     alias_paths: dict[str, set[str]] = field(default_factory=dict)
+    reexports: list[tuple[str, str]] | None = None
     deferred: tuple[str, int, list[dict[str, object]], set[str]] | None = None
 
     def _aliases(
@@ -47,6 +48,11 @@ class CallReferenceSearch:
             path, name, self.target, include_local=local
         )
         self.reasons.update(reasons)
+        # A later hop can import a renamed export in a file containing no
+        # occurrence of the original spelling. Reuse its qualified path even
+        # when this alias has already been visited in another file.
+        if self.reexports is not None and 0 < depth < 8:
+            self.reexports.extend((path, alias) for alias in aliases)
         for alias in aliases:
             if alias in self.visited:
                 continue
