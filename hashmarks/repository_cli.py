@@ -17,7 +17,6 @@ from .codemap.change_impact import (
 from .codemap.context_defaults import REPOSITORY_CONTEXT_DEFAULTS
 from .codemap.evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .codemap.find_engine import FIND_DEFAULT_OPTIONS
-from .codemap.source_line_correspondence import validated_source_lines
 from .codemap.structural_locality_model import DEFAULT_REF_LIMIT
 from .codemap.verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .errors import RepositoryCliError
@@ -46,6 +45,10 @@ from .repository_cli_output import (
 from .repository_retry import (
     is_transient_repository_race,
     retry_transient_repository_race,
+)
+from .repository_source_cli import (
+    add_source_observation_cli,
+    source_observation_request,
 )
 from .repository_test_navigation_cli import (
     add_test_navigation_cli,
@@ -761,55 +764,15 @@ def _post_change_code(args: Namespace) -> int:
 
 
 def _source_observation_code(args: Namespace) -> int:
-    requested = validated_source_lines(args.line or ())
-    mode = args.result_mode
-    options = _source_observation_options(args)
-
-    def observe(codemap: CodeMap) -> object:
-        codemap.index.sync([args.path])
-        if mode == "range":
-            return codemap.source.range_receipt(
-                args.path,
-                start_byte=args.start_byte,
-                end_byte=args.end_byte,
-                **options,
-            )
-        if mode == "ecmascript":
-            return codemap.source.ecmascript(args.path, **options)
-        if mode == "bindings":
-            return codemap.source.bindings(args.path, **options)
-        return codemap.source.observe(
-            args.path,
-            lines=requested,
-            anchor_context_lines=1 if requested else 0,
-        )
-
-    value = _call_codemap(args, observe)
+    value = _call_codemap(args, source_observation_request(args))
     _print_operation(
-        "source_observation", value, mode=mode, presentation=args.presentation
+        "source_observation",
+        value,
+        mode=args.result_mode,
+        presentation=args.presentation,
+        compact=bool(args.literal),
     )
     return 0
-
-
-def _source_observation_options(args: Namespace) -> dict[str, int]:
-    if args.result_mode != "member" and args.line:
-        raise RepositoryCliError("--line requires member mode")
-    if args.result_mode == "range":
-        if args.start_byte is None or args.end_byte is None:
-            raise RepositoryCliError("range mode requires --start-byte and --end-byte")
-    elif args.start_byte is not None or args.end_byte is not None:
-        raise RepositoryCliError("byte coordinates require range mode")
-    if args.limit is not None and args.result_mode not in {"ecmascript", "bindings"}:
-        raise RepositoryCliError("--limit requires ecmascript or bindings mode")
-    if args.max_bytes is not None and args.result_mode == "member":
-        raise RepositoryCliError(
-            "--max-bytes requires range, ecmascript or bindings mode"
-        )
-    return {
-        name: value
-        for name, value in (("max_bytes", args.max_bytes), ("limit", args.limit))
-        if value is not None
-    }
 
 
 def _verification_membership_code(args: Namespace) -> int:
@@ -831,39 +794,6 @@ def _add_evidence_presentation_cli(parser: ArgumentParser) -> None:
         default="none",
         help=_help.CLI_PRESENTATION_HELP,
     )
-
-
-def _add_source_observation_cli(
-    sub: _SubParsersAction[ArgumentParser], *, add_common_arguments: Callable[..., None]
-) -> None:
-    source = sub.add_parser(
-        "source-observation",
-        help="observe one member, byte range, ECMAScript syntax, or source bindings",
-        description=_help.operation_description("source_observation"),
-    )
-    add_common_arguments(source, inherited=True)
-    _add_evidence_presentation_cli(source)
-    source.add_argument("path", help="one explicit repository-relative member")
-    source.add_argument(
-        "--result-mode",
-        choices=("member", "range", "ecmascript", "bindings"),
-        default="member",
-        help=_help.SOURCE_MODE_HELP,
-    )
-    source.add_argument(
-        "--start-byte", type=int, help="zero-based inclusive byte start"
-    )
-    source.add_argument("--end-byte", type=int, help="zero-based exclusive byte end")
-    source.add_argument("--max-bytes", type=int, help=_help.SOURCE_BYTES_HELP)
-    source.add_argument(
-        "--limit",
-        type=int,
-        help=_help.SOURCE_LIMIT_HELP + "; ecmascript and bindings modes only",
-    )
-    source.add_argument(
-        "--line", type=int, action="append", help="1-based source line; repeatable"
-    )
-    source.set_defaults(func=_source_observation_code, automatic_update_check=True)
 
 
 def _add_map_cli(
@@ -1494,7 +1424,12 @@ def add_repository_cli(
     _add_context_cli(sub, add_common_arguments=add_common_arguments)
     _add_task_evidence_cli(sub, add_common_arguments=add_common_arguments)
     _add_change_cli(sub, add_common_arguments=add_common_arguments)
-    _add_source_observation_cli(sub, add_common_arguments=add_common_arguments)
+    add_source_observation_cli(
+        sub,
+        add_common_arguments,
+        _add_evidence_presentation_cli,
+        _source_observation_code,
+    )
     _add_json_observation_cli(sub, add_common_arguments=add_common_arguments)
     declarations = sub.add_parser(
         "repository-declarations",

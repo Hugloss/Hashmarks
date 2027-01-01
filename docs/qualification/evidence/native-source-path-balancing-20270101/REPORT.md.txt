@@ -1,0 +1,66 @@
+Opt-in path-balanced scoped literal previews across native CLI and MCP
+2027-01-01. Implementation baseline f90d244a443c378b4b6c39152485dcaf09f9d506
+(native scoped CLI transport), tree d930161ffdf72b08b4f788ed5ea64e14237ff699.
+Public workload 5a84e142b30b1d2da93695cf71787f5bfdc8e6e3 Git archive.
+
+In the existing source owner, sorted literal-first preview at limit 2
+for "raw: bytes," scans both files and counts 3 exact occurrences.
+Both retained rows belong to source_line_correspondence.py (30,86);
+source_range_receipt.py:27 is counted but not located. Existing internal
+balance_paths=True can show one witness per file with identical scan,
+count, coverage, scope and member revisions. Expose that opt-in using
+--balance-paths (CLI) and balance_paths=true (native MCP), only in
+literals mode. No new selection algorithm, index, authority, default or
+response schema change. Strict boolean and incompatible-mode controls.
+
+54 paired native CLI/MCP observations (three rounds, two cores), plus
+three SDK invalid requests. All packet parity checks pass; default and
+roomy balanced responses unchanged. Local token proxies o200k_base:
+case                           CLI / MCP
+small default                   1348 / 979 (range path not located)
+small balanced                  1358 / 989 (both paths located)
+larger default cap 3            1704 / 1234 (both paths, extra hit)
+Both guided low/high baseline arms needed one additional target
+request (846 tokens); 2194 -> 1358 tokens, -38.1%, 2 -> 1 observations.
+If caller knows larger cap is enough, one cap-3 observation is cheaper
+than the two-call old path, but the explicit small balanced response
+is 20.3% smaller CLI and 19.9% smaller MCP than that roomier response.
+Small first response itself grows by 10 tokens: do not claim universal
+size reduction. Catalog capture: full SDK initialize+list tools stays
+15 tools, changes only the new source_observation optional property,
++165 bytes and +33 o200k tokens (30077/6212 -> 30242/6245).
+Thus the benefit is conditional on a path-diverse task, not model billing,
+discovery or voluntary adoption evidence.
+
+Retain negative multi-literal control: three files, alpha in first two,
+beta in third, cap 2. Default returns alpha+beta, balanced returns
+alpha from two files and no beta location. Counts and scope do not
+change; balanced response also grows 1272 -> 1288 CLI tokens
+(903 -> 919 MCP). This is why balance is explicit opt-in rather than
+a new default or generic accuracy claim. Roomy controls identical.
+No repository negative or runtime completeness evidence.
+
+97 focused CLI/MCP tests passed, including explicit path balance,
+legacy output and invalid selectors. Receipt manifests store exact
+original and sanitized SHA256s; local paths scrubbed. Decode by
+concatenating chunks, base64 decoding then zlib decompressing.
+All experiments and negative controls preserved. No caller,
+source-tests or other agent study code edited.
+Final CLI boundary validation also rejects empty, root and traversal
+paths before opening state for the newly admitted multi-file modes.
+59 final focused tests repassed (including all 17 malformed selector
+cases, native SDK interop and catalog/prose tests). Full ty/Pyright/
+preflight pass, zero complexity debt. No changes to valid observations.
+
+Hosted CI correction, PR #869 run 53169805200, shard 1 job 164649458301:
+test_real_mcp_literal_set_wire_preserves_counts_context_and_edits
+failed its exact input-property set assertion because the intentionally
+added optional balance_paths property was not yet in the wire-schema
+test allowlist (1 failed, 2754 passed on that shard). No source evidence
+failure. Add precisely that field to the existing exact-set assertion,
+assert boolean type/default false/not required, and retain every
+existing check. Strengthen the real native stdio test with an actual
+balanced cross-file query, exact count parity and strict bad boolean
+and wrong-mode requests. No production, scope, or verification gate
+change. 70 focused tests passed and the extracted-helper final wire
+test passed separately; ty and Ruff clean. New exact-head CI required.

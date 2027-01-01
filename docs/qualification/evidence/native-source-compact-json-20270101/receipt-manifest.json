@@ -1,0 +1,35 @@
+[
+  {
+    "source": "hm-compact-native.json",
+    "original_sha256": "b3ffc6089561ac7973393a308b7500e9c9f08893c4fb57122ae5db8b70b2ce76",
+    "sanitized_sha256": "b3ffc6089561ac7973393a308b7500e9c9f08893c4fb57122ae5db8b70b2ce76",
+    "chunks": [
+      "hm-compact-native.json.00.zlib.b64",
+      "hm-compact-native.json.01.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-compact-tests.log",
+    "original_sha256": "6700b501acc5988d6e075cfbc833127489ebc02c600b21b2cbbf93ea85a55b11",
+    "sanitized_sha256": "6700b501acc5988d6e075cfbc833127489ebc02c600b21b2cbbf93ea85a55b11",
+    "chunks": [
+      "hm-compact-tests.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-compact-visual-text.json",
+    "original_sha256": "3520d06fc57f6320fc2306bd8285093134d02b9745022326f2513499b11a00f6",
+    "sanitized_sha256": "3520d06fc57f6320fc2306bd8285093134d02b9745022326f2513499b11a00f6",
+    "chunks": [
+      "hm-compact-visual-text.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-compact-visual-compact.json",
+    "original_sha256": "24a48fbf9c26dc7b80386f73f4534cd607ff85fc39447ec31455a7981f8fbe4e",
+    "sanitized_sha256": "24a48fbf9c26dc7b80386f73f4534cd607ff85fc39447ec31455a7981f8fbe4e",
+    "chunks": [
+      "hm-compact-visual-compact.json.00.zlib.b64"
+    ]
+  }
+]

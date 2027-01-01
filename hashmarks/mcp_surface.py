@@ -877,6 +877,13 @@ class HashmarksMcpSurface:
                 f"{result_mode} mode requires exactly one path and no literals"
             )
 
+    @staticmethod
+    def _validate_source_balance(balance_paths: bool, result_mode: str) -> None:
+        if type(balance_paths) is not bool:
+            raise McpSurfaceError("balance_paths must be a boolean")
+        if balance_paths and result_mode != "literals":
+            raise McpSurfaceError("balance_paths requires literals mode")
+
     def source_observation(  # noqa: PLR0913 - preserve source selectors plus exact byte bounds
         self,
         paths: list[str],
@@ -888,8 +895,10 @@ class HashmarksMcpSurface:
         context_lines: int | dict[str, object] = 0,
         byte_range: dict[str, object] | None = None,
         max_bytes: int = 1_048_576,
+        balance_paths: bool = False,
     ) -> dict[str, object]:
         self._validate_source_request(paths, literal, result_mode, literals)
+        self._validate_source_balance(balance_paths, result_mode)
         if literal is not None:
             _validate_source_literal(literal)
         limit = _source_result_limit(limit, result_mode)
@@ -931,7 +940,11 @@ class HashmarksMcpSurface:
                 if result_mode == "literals":
                     assert literals is not None
                     return self._map.source.scoped_literals(
-                        paths, literals, limit=limit, context_lines=literal_context
+                        paths,
+                        literals,
+                        limit=limit,
+                        context_lines=literal_context,
+                        balance_paths=balance_paths,
                     )
                 assert literal is not None
                 return self._map.source.scoped_occurrences(

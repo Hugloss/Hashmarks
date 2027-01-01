@@ -1,0 +1,12 @@
+"""Public pinned archive native CLI evidence-path trial; capture actual stdout."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+arm,command=sys.argv[1:3]
+old=arm.endswith("-old")
+env={**os.environ,"PATH":"/PATH/CANDIDATE/.venv/bin:"+os.environ.get("PATH",""),"PYTHONPATH":"/PATH/BASE" if old else "/PATH/CANDIDATE","HASHMARKS_TRIAL_STATE":"/PATH/STATE","HASHMARKS_NO_UPDATE_CHECK":"1"}
+start=time.perf_counter_ns()
+p=subprocess.run(["taskset","-c","2,3","/bin/bash","-c",command],cwd="/PATH/PUBLIC_ARCHIVE",env=env,capture_output=True,check=False)
+row={"command":command,"returncode":p.returncode,"ns":time.perf_counter_ns()-start,"stdout":p.stdout.decode("utf-8",errors="replace"),"stderr":p.stderr.decode("utf-8",errors="replace")}
+with Path("/PATH/OUTPUT/balance-agent-"+arm+".jsonl").open("a",encoding="utf-8") as f:f.write(json.dumps(row,separators=(",",":"))+"\n")
+sys.stdout.buffer.write(p.stdout);sys.stderr.buffer.write(p.stderr)
+sys.exit(p.returncode)

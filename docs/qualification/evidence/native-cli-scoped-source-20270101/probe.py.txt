@@ -1,0 +1,54 @@
+"""Actual paired CLI/MCP scoped literal evidence and legacy controls."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,out=map(Path,sys.argv[1:4])
+workspace="/PATH/PUBLIC_ARCHIVE_AND_BASE";state="/PATH/STATE"
+cmd=[str(new/".venv/bin/hashmarks"),"--workspace",workspace,"--state-dir",state]
+range_path="hashmarks/codemap/source_range_receipt.py";line_path="hashmarks/codemap/source_line_correspondence.py"
+cases={
+ "literals":{"paths":[range_path,line_path],"result_mode":"literals","literal":["def source_range_evidence(","def source_line_anchors("],"limit":2,"context_lines":1},
+ "scope":{"paths":[range_path,line_path],"result_mode":"scope","literal":"raw: bytes,","limit":2,"context_lines":1},
+ "member":{"paths":[range_path],"result_mode":"member","literal":"def source_range_evidence(","limit":2,"context_lines":1},
+ "line":{"paths":[range_path],"result_mode":"member","context_lines":{"lines":[26],"radius":1}},
+ "range":{"paths":[range_path],"result_mode":"range","byte_range":{"start_byte":0,"end_byte":40}},
+ "empty":{"paths":[range_path],"result_mode":"scope","literal":"unfindable source unicorn","limit":2},
+}
+rows=[]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def cli(case,arm,i):
+ args=[*cmd,"source-observation",*case["paths"],"--result-mode",case["result_mode"]]
+ literals=case.get("literal")
+ if literals is not None:
+  for literal in literals if isinstance(literals,list) else [literals]:args.extend(["--literal",literal])
+ if "limit" in case:args.extend(["--limit",str(case["limit"])])
+ context=case.get("context_lines",0)
+ if isinstance(context,dict):
+  for line in context["lines"]:args.extend(["--line",str(line)])
+ elif context:args.extend(["--context-lines",str(context)])
+ if "byte_range" in case:
+  args.extend(["--start-byte",str(case["byte_range"]["start_byte"]),"--end-byte",str(case["byte_range"]["end_byte"])])
+ start=time.perf_counter_ns()
+ p=subprocess.run(args,cwd=workspace,env=env(arm),capture_output=True,check=True)
+ return {"transport":"cli","arm":arm,"round":i,"ns":time.perf_counter_ns()-start,"text":p.stdout.decode(),"packet":json.loads(p.stdout)}
+async def mcp(case,arm,i):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","source_observation"],cwd=workspace,env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   assert not (await c.call_tool("source_observation",case)).is_error
+   start=time.perf_counter_ns();reply=await c.call_tool("source_observation",case)
+   assert not reply.is_error
+   assert json.loads(reply.content[0].text)==reply.structured_content
+   return {"transport":"mcp","arm":arm,"round":i,"ns":time.perf_counter_ns()-start,"text":reply.content[0].text,"packet":reply.structured_content}
+for i in range(3):
+ for name,case in cases.items():
+  values=[cli(case,"new",i),asyncio.run(mcp(case,"new",i))]
+  if name in {"line","range"}:values.append(cli(case,"old",i))
+  assert all(row["packet"]==values[0]["packet"] for row in values),(name,i)
+  if name=="literals":
+   assert {x["path"] for x in values[0]["packet"]["occurrences"]}=={range_path,line_path}
+   assert values[0]["packet"]["exact_match_count"]==2
+  for row in values:row["case"]=name;rows.append(row)
+  out.write_text(json.dumps(rows,separators=(",",":"))+"\n")

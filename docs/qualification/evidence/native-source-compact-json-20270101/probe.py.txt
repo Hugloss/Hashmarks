@@ -1,0 +1,33 @@
+"""Actual CLI formatting-only comparison on fixed source evidence packets."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+old,new,out=map(Path,sys.argv[1:4])
+root="/PATH/PUBLIC_ARCHIVE";state="/PATH/STATE"
+p1="hashmarks/codemap/source_range_receipt.py";p2="hashmarks/codemap/source_line_correspondence.py"
+fixture=Path("/PATH/FIXTURE");fixture.mkdir(exist_ok=True)
+(fixture/"å.py").write_text('value = "räksmörgås"\nneighbor = "quote: \\"x\\""\n',encoding="utf-8")
+cases={
+ "literals":(root,state,[p1,p2,"--result-mode","literals","--literal","def source_range_evidence(","--literal","def source_line_anchors(","--limit","2","--context-lines","1"]),
+ "balance":(root,state,[p1,p2,"--result-mode","literals","--literal","raw: bytes,","--limit","2","--context-lines","1","--balance-paths"]),
+ "scope":(root,state,[p1,p2,"--result-mode","scope","--literal","raw: bytes,","--limit","2","--context-lines","1"]),
+ "member":(root,state,[p1,"--literal","def source_range_evidence(","--limit","2","--context-lines","1"]),
+ "unknown":(root,state,[p1,"--result-mode","scope","--literal","unfindable source unicorn","--limit","2"]),
+ "line":(root,state,[p1,"--line","26"]),
+ "range":(root,state,[p1,"--result-mode","range","--start-byte","0","--end-byte","40"]),
+ "unicode":(str(fixture),"/PATH/FIXTURE_STATE",["å.py","--literal","räksmörgås","--context-lines","1"]),
+}
+def command(root,state):return [str(new/".venv/bin/hashmarks"),"--workspace",root,"--state-dir",state]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+rows=[]
+subprocess.run([*command(str(fixture),"/PATH/FIXTURE_STATE"),"map","sync"],cwd=fixture,env=env("new"),capture_output=True,check=True)
+for i in range(3):
+ for name,(root,state,args) in cases.items():
+  values={}
+  for arm in (("old","new") if i%2==0 else ("new","old")):
+   start=time.perf_counter_ns();p=subprocess.run([*command(root,state),"source-observation",*args],cwd=root,env=env(arm),capture_output=True,check=True)
+   values[arm]=p.stdout.decode()
+   rows.append({"case":name,"arm":arm,"round":i,"ns":time.perf_counter_ns()-start,"text":values[arm]})
+   out.write_text(json.dumps(rows,separators=(",",":"))+"\n")
+  assert json.loads(values["old"])==json.loads(values["new"]),name
+  if name in {"line","range"}:assert values["old"]==values["new"]
+  else:assert len(values["new"].splitlines())==1

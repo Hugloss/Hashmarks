@@ -1,0 +1,140 @@
+[
+  {
+    "source": "hm-next-agent-high-new.jsonl",
+    "original_sha256": "e50bd3dbcb1174ae96c11b4f72e72198aff8b61fc21e14adfe382ba62205f0bd",
+    "sanitized_sha256": "e50bd3dbcb1174ae96c11b4f72e72198aff8b61fc21e14adfe382ba62205f0bd",
+    "chunks": [
+      "hm-next-agent-high-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-agent-low-new.jsonl",
+    "original_sha256": "03375dcf62ed199efc92a07ba5f42f0746fae89d2f9a607ff47c99661d46befa",
+    "sanitized_sha256": "03375dcf62ed199efc92a07ba5f42f0746fae89d2f9a607ff47c99661d46befa",
+    "chunks": [
+      "hm-next-agent-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-agent-high-old.jsonl",
+    "original_sha256": "b06aa1c8e36dba1d1accfb57f7ae5ebdc26980f74b2e4d4aa0c87471a9e273aa",
+    "sanitized_sha256": "b06aa1c8e36dba1d1accfb57f7ae5ebdc26980f74b2e4d4aa0c87471a9e273aa",
+    "chunks": [
+      "hm-next-agent-high-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-agent-low-old.jsonl",
+    "original_sha256": "bc7b23af6331e6d5133f319f618c8a45410739fe3e3174fce8a92c1b19f08740",
+    "sanitized_sha256": "bc7b23af6331e6d5133f319f618c8a45410739fe3e3174fce8a92c1b19f08740",
+    "chunks": [
+      "hm-next-agent-low-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-native.json",
+    "original_sha256": "5d645c11151e33f007faf0b8bcb67d9bd384ac78b51f262ab4db81e2e946913a",
+    "sanitized_sha256": "5d645c11151e33f007faf0b8bcb67d9bd384ac78b51f262ab4db81e2e946913a",
+    "chunks": [
+      "hm-next-native.json.00.zlib.b64",
+      "hm-next-native.json.01.zlib.b64",
+      "hm-next-native.json.02.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-old-range.json",
+    "original_sha256": "5877ef0ea1c1252065131855d284d4959862be0ae6ed9e5b40a9cab5cf0489fc",
+    "sanitized_sha256": "5877ef0ea1c1252065131855d284d4959862be0ae6ed9e5b40a9cab5cf0489fc",
+    "chunks": [
+      "hm-next-old-range.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-old-line.json",
+    "original_sha256": "4cd95519cd017dc95dbfa9ad0c20f3df0ddb428da9e31d6b2986eda09aa48964",
+    "sanitized_sha256": "4cd95519cd017dc95dbfa9ad0c20f3df0ddb428da9e31d6b2986eda09aa48964",
+    "chunks": [
+      "hm-next-old-line.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-new.json",
+    "original_sha256": "c300049fd4e52bc232e90f2dcd4f7629dd838ebc4e285faa39119a5b2e75c18f",
+    "sanitized_sha256": "c300049fd4e52bc232e90f2dcd4f7629dd838ebc4e285faa39119a5b2e75c18f",
+    "chunks": [
+      "hm-next-new.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-rg.txt",
+    "original_sha256": "ba637726e4668bb32f0d08f539c16f1a2a6dbdb4027b29b0942e874335d0ee0f",
+    "sanitized_sha256": "ba637726e4668bb32f0d08f539c16f1a2a6dbdb4027b29b0942e874335d0ee0f",
+    "chunks": [
+      "hm-next-rg.txt.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-base-invalid.log",
+    "original_sha256": "30308af05ab7d44fd35de71ce53f459a1dd3913a98884d7f5b470c1f68694c7b",
+    "sanitized_sha256": "30308af05ab7d44fd35de71ce53f459a1dd3913a98884d7f5b470c1f68694c7b",
+    "chunks": [
+      "hm-next-base-invalid.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-integrated.log",
+    "original_sha256": "b1f785ffc66b5a76104f92b60e8c52195262c76aae51d308e5f482bb15ef1e34",
+    "sanitized_sha256": "ff4fc8acc1ee07f6a4aeca0895df19665fc8f6c927982641cab8c8b61f0fbc00",
+    "chunks": [
+      "hm-next-integrated.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-watcher-baseline.log",
+    "original_sha256": "e47745c5d4d410819b9bb83153d46ccc9fedc80a9ba53e98b16f01554963fa45",
+    "sanitized_sha256": "70d540a95d4597e95300f35edef9f39301efda7eb511e30a8887f95c5449d032",
+    "chunks": [
+      "hm-next-watcher-baseline.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-cli-tests.log",
+    "original_sha256": "50013f56091823b16f71c2c0fa84e2440de8c4d06de036e9b1283169b5d855b8",
+    "sanitized_sha256": "50013f56091823b16f71c2c0fa84e2440de8c4d06de036e9b1283169b5d855b8",
+    "chunks": [
+      "hm-next-cli-tests.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-tests-initial.log",
+    "original_sha256": "5ba6196bd87060807c649f5ce4079b247955706c0f377d12cdda136d65895be1",
+    "sanitized_sha256": "5ba6196bd87060807c649f5ce4079b247955706c0f377d12cdda136d65895be1",
+    "chunks": [
+      "hm-next-tests-initial.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-ty.log",
+    "original_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "sanitized_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "chunks": [
+      "hm-next-ty.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-pyright.log",
+    "original_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "sanitized_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "chunks": [
+      "hm-next-pyright.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-preflight.log",
+    "original_sha256": "fb56140a048f6109da46ee6feff047f7506780b477207367387322f8c6d7ec6f",
+    "sanitized_sha256": "f6b21c6af3d2fc29b8748f25b0df7adf5905d53e0133f5a1a21c9497c6a2887a",
+    "chunks": [
+      "hm-next-preflight.log.00.zlib.b64"
+    ]
+  }
+]
