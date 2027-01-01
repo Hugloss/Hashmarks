@@ -64,6 +64,128 @@ def test_dependents_qualifies_calls_but_not_callback_or_string_mentions(
     )
 
 
+def _renamed_uses(
+    cm: CodeMap, target: str
+) -> tuple[set[tuple[object, object]], set[tuple[object, object]]]:
+    packet = cm.structure.locality(target, result_mode="dependents")
+    assert packet["negative_evidence_admissible"] is False
+    assert "private.py" not in str(packet)
+    exact = assert_records(assert_object(packet["exact_callers"])["shown"])
+    mentions = assert_records(assert_object(packet["possible_references"])["shown"])
+    return (
+        {(r["path"], r["line"]) for r in exact},
+        {
+            (r["path"], r["line"])
+            for r in mentions
+            if r.get("import_spelling") == "draw"
+        },
+    )
+
+
+@pytest.mark.parametrize("relative", [False, True])
+def test_renamed_reexport_retains_callback_and_tracks_the_current_export(
+    tmp_path: Path, relative: bool
+) -> None:
+    prefix = "pkg/" if relative else ""
+    dot = "." if relative else ""
+    if relative:
+        _write(tmp_path, "pkg/__init__.py", "")
+    for module in ("core", "decoy"):
+        _write(tmp_path, f"{prefix}{module}.py", "def render(x): return x\n")
+    use = prefix + "use.py"
+    _write(
+        tmp_path,
+        use,
+        f"from {dot}facade import export as draw\n"
+        "def caller(x): return draw(x)\ndef callback(xs): return map(draw, xs)\n"
+        "def shadow(draw): return draw(1)\ndef local():\n    draw = other\n    return draw(2)\n",
+    )
+    target = prefix + "core.py::render"
+    with CodeMap(tmp_path) as cm:
+        for module in ("core", "decoy", "core"):
+            _write(
+                tmp_path,
+                prefix + "facade.py",
+                f"from {dot}{module} import render as export\n",
+            )
+            exact, aliases = _renamed_uses(cm, target)
+            if module == "core":
+                assert exact == {(use, 2)}
+                assert (use, 3) in aliases
+            else:
+                assert not exact and not aliases
+
+
+def test_reexport_callback_without_direct_call_respects_reference_and_visibility_bounds(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "core.py", "def render(x): return x\n")
+    _write(tmp_path, "facade.py", "from core import render as export\n")
+    _write(
+        tmp_path,
+        "use.py",
+        "from facade import export as draw\ndef callback(xs): return map(draw, xs)\n",
+    )
+    _write(tmp_path, "other.py", "def render(x): return x\n")
+    _write(
+        tmp_path,
+        "private.py",
+        "from facade import export as hidden\nregistry.add(hidden)\n",
+    )
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="private.py"\nvisibility="outline"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        exact, aliases = _renamed_uses(cm, "core.py::render")
+        assert not exact and ("use.py", 2) in aliases
+        limited = cm.structure.locality(
+            "core.py::render", result_mode="dependents", ref_limit_per_symbol=1
+        )
+        assert limited["indexed_call_candidate_bound_complete"] is False
+        assert limited["negative_evidence_admissible"] is False
+        assert not any(
+            r.get("import_spelling") == "draw"
+            for r in assert_records(
+                assert_object(limited["possible_references"])["shown"]
+            )
+        )
+        _write(
+            tmp_path,
+            "facade.py",
+            "if choice:\n    from core import render as export\nelse:\n    from other import render as export\n",
+        )
+        assert _renamed_uses(cm, "core.py::render") == (set(), set())
+
+
+@pytest.mark.parametrize(
+    ("same_spelling", "reason"),
+    [(False, "alias-spelling-limit"), (True, "alias-path-limit")],
+)
+def test_reexport_callback_obeys_existing_source_and_spelling_limits(
+    tmp_path: Path, same_spelling: bool, reason: str
+) -> None:
+    _write(tmp_path, "core.py", "def render(x): return x\n")
+    _write(tmp_path, "facade.py", "from core import render as export\n")
+    for idx in range(14):
+        spelling = "draw" if same_spelling else f"draw{idx}"
+        _write(
+            tmp_path,
+            f"use{idx:02d}.py",
+            f"from facade import export as {spelling}\ndef callback(xs): return map({spelling}, xs)\n",
+        )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality("core.py::render", result_mode="dependents")
+    group = assert_object(packet["possible_references"])
+    assert group["alias_gaps"] == [reason]
+    assert group["candidate_path_count"] == (12 if same_spelling else 8)
+    if same_spelling:
+        assert group["candidate_bound_reached"] is True
+    assert not assert_records(assert_object(packet["exact_callers"])["shown"])
+    assert packet["negative_evidence_admissible"] is False
+
+
 def test_same_line_string_is_not_discarded_as_confirmed_call(tmp_path: Path) -> None:
     _write(tmp_path, "pricing.py", "def price(x): return x\n")
     _write(

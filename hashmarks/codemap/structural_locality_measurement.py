@@ -118,6 +118,7 @@ class LocalityReadReuse:
 
     require_parsed_source: bool = False
     root_callers_only: bool = False
+    reexports: list[tuple[str, str]] | None = None
     caller_sources: Mapping[str, PythonSourceSnapshot] = field(
         default_factory=dict, repr=False
     )
@@ -137,7 +138,9 @@ class LocalityReadReuse:
         # traversals have their own reuse scope and publish every node.
         if self.root_callers_only and depth > 0:
             return [], ["callers-not-scanned"], []
-        return structure._locality_callers(row, ref_limit=ref_limit)
+        return structure._locality_callers(
+            row, ref_limit=ref_limit, reexports=self.reexports if depth == 0 else None
+        )
 
     def forwarding_only(
         self, path: str, *, start_line: int, name: str
