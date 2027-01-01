@@ -1,0 +1,6 @@
+from click.testing import CliRunner
+from src.cli import greet
+
+def test_paired_option():
+    assert CliRunner().invoke(greet, ["--enabled"]).output == "ON\n"
+    assert CliRunner().invoke(greet, ["--no-enabled"]).output == "OFF\n"

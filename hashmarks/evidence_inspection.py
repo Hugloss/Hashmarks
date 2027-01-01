@@ -311,7 +311,7 @@ def _task_first_look_data(data: Mapping[str, Any], identity: str) -> dict[str, o
 
 _BRIEF_DETAIL_BYTES = 768
 _BRIEF_SOURCE_BYTES = 2048
-_BRIEF_OPTION_BYTES = 3072
+_BRIEF_OPTION_BYTES = 3584  # retain two source/test pairs with syntax context
 
 
 def _brief_bounded_detail(

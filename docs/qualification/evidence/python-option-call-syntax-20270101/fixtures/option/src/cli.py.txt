@@ -1,0 +1,6 @@
+import click
+
+@click.command()
+@click.option("--shout/--no-shout", default=False)
+def greet(shout):
+    click.echo("HELLO" if shout else "hello")

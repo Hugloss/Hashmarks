@@ -40,7 +40,11 @@ from .signature_preview import (
 )
 from .source_bindings import SourceBindingsMixin
 from .source_content import source_content_observation
-from .source_coordinates import indexed_line_count, indexed_python_line_basis
+from .source_coordinates import (
+    indexed_line_count,
+    indexed_python_line_basis,
+    literal_source_lines,
+)
 from .source_ecmascript import SourceEcmascriptMixin
 from .source_line_correspondence import (
     source_line_anchors,
@@ -95,28 +99,6 @@ def _indexed_source_byte_lines(
     if line_basis == "python-universal":
         return python_source_byte_lines(raw)
     return raw.replace(b"\r\n", b"\n").split(b"\n")
-
-
-def _literal_source_lines(
-    text: str, python: bool
-) -> Iterator[tuple[int, int, int, str]]:
-    """Yield syntax lines with their physical LF line and codepoint offset."""
-    physical_line, offset = 1, 0
-    for syntax_line, raw in enumerate(
-        io.StringIO(text, newline="" if python else "\n"), 1
-    ):
-        line = raw.removesuffix("\n")
-        yield (
-            syntax_line,
-            physical_line,
-            offset,
-            line.removesuffix("\r") if python else line,
-        )
-        if raw.endswith("\n"):
-            physical_line += 1
-            offset = 0
-        else:
-            offset += len(raw)
 
 
 def _python_token_kind(token: tokenize.TokenInfo, previous: str) -> str | None:
@@ -629,7 +611,7 @@ class RepositorySource(
         hits: list[dict[str, object]] = []
         count = 0
         python = source_grammar(str(member["path"])) == "python"
-        for syntax_line, line_number, offset, line in _literal_source_lines(
+        for syntax_line, line_number, offset, line in literal_source_lines(
             text, python
         ):
             cursor = byte_cursor = 0

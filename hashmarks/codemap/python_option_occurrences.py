@@ -124,6 +124,11 @@ def _witness_row(row: Mapping[str, Any], *, quoted: bool) -> dict[str, object]:
         "evidence_identity": row["evidence_identity"],
         "occurrence_kind": row["occurrence_kind"],
         "quoted_spelling": quoted,
+        **(
+            {"option_call_context": row["option_call_context"]}
+            if "option_call_context" in row
+            else {}
+        ),
         "path_role": "test-path" if _test_path(row["path"]) else "non-test-path",
         "context_excerpt": excerpts,
         "context_rows_omitted": len(row["context_excerpt"]) - len(excerpts),
@@ -156,6 +161,7 @@ def _ordered_witnesses(
     ranked = sorted(
         rows,
         key=lambda row: (
+            row["path_role"] == "non-test-path" and "option_call_context" not in row,
             not row["quoted_spelling"],
             not _near_option_call(row),
             -exact_test_counts[(str(row["literal"]), str(row["path"]))],
@@ -222,6 +228,7 @@ def observe_python_options(
             max_total_bytes=1_048_576,
             max_member_bytes=262144,
             context_lines=1,
+            python_option_call_context=True,
         )
         if paths
         else None

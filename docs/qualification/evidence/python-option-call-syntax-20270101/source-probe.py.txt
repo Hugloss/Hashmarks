@@ -1,0 +1,17 @@
+"""Preserve default scoped literals and measure same-capture syntax context."""
+import json,sys
+from pathlib import Path
+from unittest.mock import patch
+from hashmarks.codemap import CodeMap
+root,state,out=map(Path,sys.argv[1:4])
+context=sys.argv[4]=="context"
+with CodeMap(root,state_dir=state) as code:
+ code.index.sync()
+ with patch.object(code.source,"member",wraps=code.source.member) as calls:
+  result=code.source.scoped_literals(
+   ["src/cli.py","src/decoy.py","tests/test_cli.py"],
+   ["--shout","--no-shout"],limit=16,context_lines=1,
+   **({"python_option_call_context":True} if context else {})
+  )
+  reads=[call.args[0] for call in calls.call_args_list if call.kwargs.get("include_bytes")]
+out.write_text(json.dumps({"reads":reads,"packet":result},separators=(",",":"))+"\n")

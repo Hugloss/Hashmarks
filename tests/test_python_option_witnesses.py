@@ -254,3 +254,200 @@ def test_two_requested_options_preserve_bounded_positive_locators(
     assert (
         group["ownership_authority"] is group["negative_evidence_admissible"] is False
     )
+
+
+def test_two_option_syntax_witnesses_keep_both_test_paths_under_brief_bound(
+    tmp_path: Path,
+) -> None:
+    from contract_assertions import assert_object, assert_records
+
+    from hashmarks.evidence_inspection import encode_record
+
+    root = tmp_path / "repo"
+    (root / "src").mkdir(parents=True)
+    (root / "tests").mkdir()
+    (root / "src/repository_command_line_interface.py").write_text(
+        "def configure_repository_command_line_parser(parser):\n"
+        '    parser.add_argument("--result-mode")\n'
+        '    parser.add_argument("--per-role")\n'
+    )
+    for option in ("result-mode", "per-role"):
+        name = option.replace("-", "_")
+        (root / f"tests/test_repository_cli_{name}_help_meanings.py").write_text(
+            f"def test_repository_cli_{name}_selection_and_identity():\n"
+            f'    assert "--{option}" in ["--{option}"]\n'
+        )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        brief = task_brief_projection(
+            code.tasks.evidence("Where are --result-mode and --per-role accepted?")
+        )
+    group = assert_object(assert_object(brief["details"])["option_witnesses"])
+    rows = assert_records(group["shown"])
+    assert len(rows) == 4
+    assert sum("option_call_context" in row for row in rows) == 2
+    assert {row["path_role"] for row in rows} == {"test-path", "non-test-path"}
+    assert len(encode_record(group).encode("utf-8")) <= 3584
+
+
+def _paired_option_fixture(root: Path) -> None:
+    (root / "src").mkdir(parents=True)
+    (root / "tests").mkdir()
+    (root / "src/cli.py").write_text(
+        "import click\n\n"
+        "@click.command()\n"
+        '@click.option("--shout/--no-shout", default=False)\n'
+        "def greet(shout):\n"
+        '    return "HELLO" if shout else "hello"\n'
+    )
+    (root / "src/decoy.py").write_text(
+        'EXAMPLE = "--shout"\n'
+        'NO_EXAMPLE = "--no-shout"\n'
+        '# click.option("--shout") is text, not an actual call.\n'
+    )
+    (root / "tests/test_cli.py").write_text(
+        "def test_paired_option():\n"
+        '    assert "--shout" in ["--shout"]\n'
+        '    assert "--no-shout" in ["--no-shout"]\n'
+    )
+
+
+def test_direct_option_syntax_beats_quoted_decoy_for_paired_flags(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "repo"
+    _paired_option_fixture(root)
+    args = [
+        "--workspace",
+        str(root),
+        "--state-dir",
+        str(tmp_path / "state"),
+        "find",
+        "--limit",
+        "2",
+        "--",
+    ]
+    for flag in ("--shout", "--no-shout"):
+        assert main([*args, flag]) == 0
+        packet = json.loads(capsys.readouterr().out)
+        source, test = packet["results"]
+        assert source["path"] == "src/cli.py" and source["line"] == 4
+        assert test["path"] == "tests/test_cli.py"
+        assert source["quoted_spelling"] is False
+        syntax = source["option_call_context"]
+        assert syntax["option_spellings"] == ["--shout", "--no-shout"]
+        assert syntax["argument_value"] == "--shout/--no-shout"
+        assert syntax["callee_name"] == "option" and syntax["argument_index"] == 0
+        assert syntax["runtime_binding"] == "unestablished"
+        assert (
+            packet["negative_evidence"]
+            == packet["uniqueness_evidence"]
+            == "not-admissible"
+        )
+
+
+def test_option_call_syntax_context_uses_utf8_coordinates_and_bare_cr(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    # Python AST byte columns differ from the source observer's codepoint
+    # positions, and bare CR lines differ from physical LF lines.
+    (root / "cli.py").write_bytes(
+        '\ufefflabel = "é"; parser.add_argument("--target")\r'
+        'parser.add_argument("--target-extra")\r'.encode("utf-8")
+    )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        packet = code.search.packet("--target")
+        from contract_assertions import assert_object, assert_records
+
+        only = assert_records(packet["results"])[0]
+        syntax = assert_object(only["option_call_context"])
+        assert syntax["callee_name"] == "add_argument"
+        assert syntax["argument_value"] == "--target"
+        assert syntax["option_spellings"] == ["--target"]
+        assert syntax["runtime_binding"] == "unestablished"
+
+
+def test_lexical_option_decoy_does_not_get_direct_call_syntax(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "cli.py").write_text(
+        'EXAMPLE = "--target"\n'
+        '# parser.add_argument("--target")\n'
+        'parser.add_argument("documentation --target")\n'
+        'parser.add_argument("--target")\n'
+    )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        result = code.search.packet("--target")
+    from contract_assertions import assert_records
+
+    rows = assert_records(result["results"])
+    assert rows[0]["line"] == 4 and "option_call_context" in rows[0]
+    assert all("option_call_context" not in row for row in rows if row["line"] != 4)
+
+
+def test_option_call_alias_uses_ordered_module_syntax_not_local_shadowing(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repo"
+    _paired_option_fixture(root)
+    cli = root / "src/cli.py"
+    cli.write_text(
+        cli.read_text()
+        .replace("import click\n", "import click\nfrom click import option as flag\n")
+        .replace("@click.option(", "@flag(")
+    )
+    (root / "src/shadow.py").write_text(
+        "from click import option as flag\n"
+        "def local(flag):\n"
+        '    return flag("--shout/--no-shout")\n'
+    )
+    (root / "src/rebound.py").write_text(
+        "from click import option as flag\n"
+        "flag = lambda value: value\n"
+        'value = flag("--shout/--no-shout")\n'
+    )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        result = code.search.packet("--shout", limit=8)
+    from contract_assertions import assert_object, assert_records
+
+    rows = assert_records(result["results"])
+    assert rows[0]["path"] == "src/cli.py"
+    syntax = assert_object(rows[0]["option_call_context"])
+    assert syntax["direct_import_alias"] == {
+        "basis": "ordered-source-module-import-syntax",
+        "import_target": "click.option",
+        "local_spelling": "flag",
+    }
+    assert syntax["runtime_binding"] == "unestablished"
+    assert all(
+        "option_call_context" not in row
+        for row in rows
+        if row["path"] in {"src/shadow.py", "src/rebound.py", "src/decoy.py"}
+    )
+
+
+def test_option_call_context_validator_cannot_promote_runtime_binding(
+    tmp_path: Path,
+) -> None:
+    from copy import deepcopy
+
+    from contract_assertions import assert_object, assert_records
+
+    from hashmarks.codemap.option_literals import validate_option_witnesses
+
+    root = tmp_path / "repo"
+    _paired_option_fixture(root)
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        task = code.tasks.evidence("Where is --shout accepted?")
+        assert "option_witnesses" in task["retrieval"]
+        witnesses = deepcopy(task["retrieval"]["option_witnesses"])
+    validate_option_witnesses(witnesses)
+    row = next(
+        item
+        for item in assert_records(witnesses["shown"])
+        if "option_call_context" in item
+    )
+    assert_object(row["option_call_context"])["runtime_binding"] = "confirmed"
+    with pytest.raises(RuntimeError, match="syntax authority"):
+        validate_option_witnesses(witnesses)

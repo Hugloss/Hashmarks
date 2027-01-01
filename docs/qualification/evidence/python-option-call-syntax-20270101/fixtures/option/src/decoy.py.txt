@@ -1,0 +1,2 @@
+EXAMPLE = "--shout"
+NO_EXAMPLE = "--no-shout"

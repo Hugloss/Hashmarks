@@ -1,0 +1,27 @@
+"""Native warm exact option lookup versus older find and ordinary rg."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+producer,old_source,corpus,old_state,new_state,oracle,out=(Path(x).resolve() for x in sys.argv[1:8])
+gold=json.loads(oracle.read_text())
+limit=int(sys.argv[8]) if len(sys.argv)>8 else 4
+records=[]
+def call(label,flag,round,args,env):
+    start=time.perf_counter_ns()
+    run=subprocess.run(args,cwd=corpus,env=env,capture_output=True,check=False)
+    ns=time.perf_counter_ns()-start
+    assert run.returncode in ((0,1) if label=="rg" else (0,)),run.stderr.decode()
+    body=run.stdout.decode()
+    rows={"label":label,"flag":flag,"round":round,"limit":limit,"ns":ns,"text":body,"exit":run.returncode}
+    records.append(rows)
+    out.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+for i in range(3):
+    for j,flag in enumerate(gold):
+        for label in ("old","new") if (i+j)%2==0 else ("new","old"):
+            state=old_state if label=="old" else new_state
+            env={**base_env,"PYTHONPATH":str(old_source)} if label=="old" else base_env
+            call(label,flag,i,[str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state),"find","--limit",str(limit),"--",flag],env)
+        if i==0:
+            call("rg",flag,i,["rg","-n","--fixed-strings","--glob","*.py","--",flag],base_env)
+        print(i,flag,flush=True)

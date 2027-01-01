@@ -1,0 +1,7 @@
+import click
+from click import option as flag
+
+@click.command()
+@flag("--enabled/--no-enabled", default=False)
+def greet(enabled):
+    click.echo("ON" if enabled else "OFF")
