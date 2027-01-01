@@ -1,0 +1,25 @@
+{
+  "es": {
+    "brief_bytes": 2808,
+    "call_bytes": 3167,
+    "full_bytes": 3961,
+    "guard_bytes": 3634,
+    "line_bytes": 3247,
+    "multiline_spans": [],
+    "sites": 7
+  },
+  "life": {
+    "brief_bytes": 2586,
+    "call_bytes": 3012,
+    "full_bytes": 4143,
+    "guard_bytes": 3280,
+    "line_bytes": 2808,
+    "multiline_spans": [
+      [
+        700,
+        709
+      ]
+    ],
+    "sites": 3
+  }
+}

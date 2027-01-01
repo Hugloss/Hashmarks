@@ -218,6 +218,21 @@ def test_table_rejects_caller_locations_before_indexing(tmp_path: Path) -> None:
             ["--workspace", str(tmp_path), "navigation-profile", "--callers", "--table"]
         )
     read.assert_not_called()
+    with (
+        patch("hashmarks.repository_cli._call_codemap") as read,
+        pytest.raises(SystemExit, match="caller-brief cannot be combined with --table"),
+    ):
+        main(
+            [
+                "--workspace",
+                str(tmp_path),
+                "navigation-profile",
+                "--result-mode",
+                "caller-brief",
+                "--table",
+            ]
+        )
+    read.assert_not_called()
 
 
 @pytest.mark.host_mcp_sdk
@@ -239,6 +254,12 @@ def test_caller_locations_keep_order_and_cli_sdk_json_mirrors(
     args = ["--workspace", str(workspace), "--state-dir", str(state)]
     assert main([*args, "navigation-profile", *targets, "--callers"]) == 0
     packet = json.loads(capsys.readouterr().out)
+    assert (
+        main([*args, "navigation-profile", *targets, "--result-mode", "caller-brief"])
+        == 0
+    )
+    brief = json.loads(capsys.readouterr().out)
+    assert brief["profile_evidence_identity"] == packet["evidence_identity"]
     first, second = navigation_target_evidence(packet, targets=targets).targets
     assert assert_object(first["exact_callers"])["shown"] == []
     (row,) = assert_records(assert_object(second["exact_callers"])["shown"])
@@ -252,6 +273,13 @@ def test_caller_locations_keep_order_and_cli_sdk_json_mirrors(
         assert result.structured_content == packet
         content = result.content[0]
         assert isinstance(content, TextContent) and json.loads(content.text) == packet
+        compact = await server.call_tool(
+            tool, {"targets": targets, "result_mode": "caller-brief"}
+        )
+        assert isinstance(compact, CallToolResult) and not compact.is_error
+        assert compact.structured_content == brief
+        text = compact.content[0]
+        assert isinstance(text, TextContent) and json.loads(text.text) == brief
         for invalid in (1, "true", None):
             with pytest.raises(ToolError):
                 await server.call_tool(tool, {"targets": targets, "callers": invalid})

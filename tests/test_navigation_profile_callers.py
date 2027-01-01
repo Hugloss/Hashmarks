@@ -52,7 +52,10 @@ def test_same_count_replacement_refreshes_only_the_opt_in_locations(
         assert _shown(tax) == []
 
 
-def test_shared_callers_and_ambiguous_sites_stay_per_target(tmp_path: Path) -> None:
+@pytest.mark.parametrize("mode", ["default", "caller-brief"])
+def test_shared_callers_and_ambiguous_sites_stay_per_target(
+    tmp_path: Path, mode: str
+) -> None:
     _write(tmp_path, "core.py", _CORE)
     _write(
         tmp_path,
@@ -68,7 +71,9 @@ def test_shared_callers_and_ambiguous_sites_stay_per_target(tmp_path: Path) -> N
         _codemap(tmp_path) as cm,
         patch.object(cm.index, "sync", wraps=cm.index.sync) as sync,
     ):
-        packet = cm.structure.navigation_profile(_TARGETS, callers=True)
+        packet = cm.structure.navigation_profile(
+            _TARGETS, callers=mode == "default", result_mode=mode
+        )
         sync.assert_called_once_with(include_base_snapshot=False)
         for target, row in zip(
             _TARGETS, assert_records(packet["targets"]), strict=True
@@ -88,7 +93,8 @@ def test_shared_callers_and_ambiguous_sites_stay_per_target(tmp_path: Path) -> N
             )
 
 
-def test_line_and_file_omissions_are_independent(tmp_path: Path) -> None:
+@pytest.mark.parametrize("mode", ["default", "caller-brief"])
+def test_line_and_file_omissions_are_independent(tmp_path: Path, mode: str) -> None:
     _write(tmp_path, "core.py", _CORE)
     for i in range(18):
         _write(
@@ -97,7 +103,9 @@ def test_line_and_file_omissions_are_independent(tmp_path: Path) -> None:
             "from core import price\ndef run():\n" + "    price(1)\n" * 10,
         )
     with _codemap(tmp_path) as cm:
-        packet = cm.structure.navigation_profile(_TARGETS[:1], callers=True)
+        packet = cm.structure.navigation_profile(
+            _TARGETS[:1], callers=mode == "default", result_mode=mode
+        )
         detail = cm.structure.locality(_TARGETS[0], max_depth=0, refresh=False)
     (row,) = assert_records(packet["targets"])
     root = assert_records(detail["nodes"])[0]
@@ -135,8 +143,10 @@ def test_explicit_caller_selection_keeps_existing_limits(tmp_path: Path) -> None
                 cm.structure.navigation_profile(invalid, callers=True)
 
 
+@pytest.mark.parametrize("mode", ["default", "caller-brief"])
 def test_hidden_caller_withholds_paths_and_preserves_partial_coverage(
     tmp_path: Path,
+    mode: str,
 ) -> None:
     _write(tmp_path, "core.py", _CORE)
     _write(
@@ -150,10 +160,66 @@ def test_hidden_caller_withholds_paths_and_preserves_partial_coverage(
         '[[rule]]\npattern="private.py"\nvisibility="deny"\n',
     )
     with _codemap(tmp_path) as cm:
-        packet = cm.structure.navigation_profile(_TARGETS[:1], callers=True)
+        packet = cm.structure.navigation_profile(
+            _TARGETS[:1], callers=mode == "default", result_mode=mode
+        )
     (row,) = assert_records(packet["targets"])
     assert _shown(row) == []
     coverage = assert_object(row["coverage"])
     assert coverage["caller_reference_bound_complete"] is False
     assert coverage["caller_reference_incomplete_reasons"] == ["source-unavailable"]
     assert "private.py" not in json.dumps(packet)
+
+
+def test_brief_keeps_aliased_callers_and_binds_the_original_profile(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.codemap.structural_locality_model import locality_identity
+
+    _write(tmp_path, "core.py", _CORE)
+    _write(
+        tmp_path,
+        "shop.py",
+        "from core import price as cost\nclass Cart:\n    def total(self): return cost(1)\n",
+    )
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile
+        full = profile(_TARGETS, callers=True)
+        brief = profile(_TARGETS, result_mode="caller-brief")
+        assert profile(_TARGETS, callers=True) == full
+        assert profile(_TARGETS, callers=True, result_mode="caller-brief") == brief
+        assert brief["schema"] == "hashmarks.navigation-callers.v1"
+        assert brief["profile_evidence_identity"] == full["evidence_identity"]
+        assert brief["evidence_identity"] == locality_identity(
+            {k: v for k, v in brief.items() if k != "evidence_identity"}
+        )
+        assert brief["negative_evidence_admissible"] is False
+        assert "summary" not in brief
+        assert len(json.dumps(brief)) < len(json.dumps(full))
+        price, tax = assert_records(brief["targets"])
+        assert "dimensions" not in price and "verification_paths" not in price
+        (site,) = _shown(price)
+        assert site["source"] == "Cart.total" and site["line"] == 3
+        assert _shown(tax) == []
+        _write(
+            tmp_path,
+            "shop.py",
+            "from core import tax as cost\nclass Cart:\n    def total(self): return cost(1)\n",
+        )
+        changed = profile(_TARGETS, result_mode="caller-brief")
+        assert changed["repository_identity"] != brief["repository_identity"]
+        price, tax = assert_records(changed["targets"])
+        assert _shown(price) == [] and _shown(tax) == [site]
+
+
+def test_brief_rejects_automatic_or_overlapping_requests_before_sync(
+    tmp_path: Path,
+) -> None:
+    with _codemap(tmp_path) as cm, patch.object(cm.index, "sync") as sync:
+        with pytest.raises(ValueError, match="explicit targets"):
+            cm.structure.navigation_profile(result_mode="caller-brief")
+        with pytest.raises(ValueError, match="without overlap"):
+            cm.structure.navigation_profile(
+                _TARGETS, overlap=True, result_mode="caller-brief"
+            )
+        sync.assert_not_called()

@@ -237,8 +237,31 @@ freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
 The terminal table displays a subset.
 
-For a signature review, add `--callers` to the JSON command above or pass
-`callers=True` in Python (MCP `"callers": true`). The ordinary profile keeps
+For incoming calls to known symbols, request a smaller JSON response.
+
+```sh
+hashmarks navigation-profile src/shop.py::Cart.total --result-mode caller-brief
+```
+
+In Python or MCP, pass `result_mode="caller-brief"` and explicit targets.
+This implies `callers=True`. The `hashmarks.navigation-callers.v1` response
+keeps the same caller groups, enclosing names, line previews, unresolved
+candidates, omission counts and reference limits as `--callers`. It includes
+target identities, coverage, freshness and the full observation's digest
+in `profile_evidence_identity`. Its own `evidence_identity` binds the smaller
+response. It omits outbound sites, dimensions, language statistics and
+verification paths. Use the full profile for those details. Table output,
+automatic selection and overlap are unavailable in this mode.
+
+A caller location helps you find the argument. Read that code before
+deciding whether a proposed signature or input check is compatible.
+`candidate_search_bounded` retains the full graph's warning and may also
+reflect an outbound lookup. Coverage counts refer to selected target
+files. Empty groups cannot prove absence.
+
+For the full profile with caller locations, replace `--result-mode caller-brief`
+with `--callers` or use the default mode with `callers=True` in Python
+(MCP `"callers": true`). The ordinary profile keeps
 its compact counts. With this option, `targets[i].exact_callers` shows up to
 eight observed groups for each target, using the existing one-hop read.
 Compare a caller's `path` with the target file to distinguish calls in that
@@ -253,7 +276,8 @@ particular target. An empty preview cannot rule out additional callers.
 The CLI rejects `--callers` with `--table` because the summary table would
 hide the locations.
 
-Each target row also previews up to eight outgoing unresolved call sites in
+In the full profile, each target also previews up to eight outgoing unresolved
+call sites in
 `coverage.unresolved_call_sites`, counting undisplayed sites separately in
 `unresolved_call_sites_omitted`. Their candidate symbol IDs are navigation
 locators, not resolved call targets. The table shows up to three candidate IDs
@@ -270,7 +294,8 @@ Each target row reports up to eight unresolved caller sites in
 line, source, target, `candidate_symbol_ids` and `candidate_search`
 qualifications. The total and omitted counts appear in
 `unresolved_caller_candidates` and `unresolved_caller_candidates_omitted`.
-When `call_limit_reached` is true, `call_limit_truncated_rows` counts the
+In the full profile, when `call_limit_reached` is true,
+`call_limit_truncated_rows` counts the
 outgoing call rows beyond the target's one-hop call limit.
 
 An overlap sample reports `files_eligible` (every file the sample could

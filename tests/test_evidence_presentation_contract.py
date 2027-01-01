@@ -320,6 +320,13 @@ def native_packets(
             ),
             (
                 "navigation_profile",
+                "caller-brief",
+                codemap.structure.navigation_profile(
+                    ["src/owner.py::widget"], result_mode="caller-brief"
+                ),
+            ),
+            (
+                "navigation_profile",
                 "diagnostics",
                 codemap.structure.navigation_profile(
                     ["src/owner.py::widget"], result_mode="diagnostics"

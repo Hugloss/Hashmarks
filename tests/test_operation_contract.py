@@ -128,6 +128,7 @@ _EXPECTED = {
     "navigation_profile": {
         "default": "hashmarks.navigation-profile.v1",
         "diagnostics": "hashmarks.navigation-profile-diagnostics.v1",
+        "caller-brief": "hashmarks.navigation-callers.v1",
     },
     "structural_locality_delta": {
         "default": "hashmarks.structural-locality-delta.v1",
