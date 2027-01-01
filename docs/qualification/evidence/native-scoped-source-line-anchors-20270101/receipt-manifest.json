@@ -193,5 +193,13 @@
     "chunks": [
       "hm-anchor-preflight-verified.log.00.zlib.b64"
     ]
+  },
+  {
+    "source": "hm-anchor-owner-fix.log",
+    "original_sha256": "36ee6b0d89e14feb9a98ba5ea57728d81b7165104e9b0bd59ee0f80a46d9003a",
+    "sanitized_sha256": "36ee6b0d89e14feb9a98ba5ea57728d81b7165104e9b0bd59ee0f80a46d9003a",
+    "chunks": [
+      "hm-anchor-owner-fix.log.00.zlib.b64"
+    ]
   }
 ]

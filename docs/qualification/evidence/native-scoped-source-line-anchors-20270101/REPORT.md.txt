@@ -86,3 +86,14 @@ complexity/size debt). Fewer observations here means agent/native tool
 requests, not fewer required canonical member reads: one stable read per
 requested member is retained. The final source projection is a grouped
 transport shape, not independent freshness authority.
+
+Hosted CI correction, PR #870 run 53174901750 shard 0 job 164665708356:
+two exact coverage assertions in test_operation_owner_map.py failed because
+the new anchors mode was intentionally registered but the static test owner
+table did not yet identify its canonical producer. Shard 0: 2 failed,
+2958 passed, 10 skipped; other full shards passed. Add the precise existing
+producer locator scoped_source_anchors:scoped_anchors, retaining the exact
+mode set, unique schema ownership, callable existence and route checks.
+Update the public API and CLI/MCP source-mode documentation readback.
+No production behavior/verification gate changes. 130 local focused owner,
+contract, anchor and presentation tests pass; require new exact-head CI.

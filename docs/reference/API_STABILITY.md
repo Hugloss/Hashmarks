@@ -84,8 +84,8 @@ and do not measure caller preparation outside `observe()`. See
 for timing scope and use with fixed-generation sessions.
 
 Source operations use `CodeMap.source.outline()`, `.symbol()`, `.read()`, `.grep()`,
-`.observe()`, `.range_receipt()`, `.ecmascript()`, `.bindings()`, `.scoped_occurrences()` and
-`.scoped_literals()`. The source component
+`.observe()`, `.range_receipt()`, `.ecmascript()`, `.bindings()`, `.scoped_occurrences()`,
+`.scoped_literals()` and `.scoped_anchors()`. The source component
 owns qualified member/range reads and returns detached public outline symbols.
 Its instruction-scope primitive consumes explicit paths. Query-based instruction
 seed selection remains Context composition, above Source and retrieval.

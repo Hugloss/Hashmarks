@@ -57,6 +57,7 @@ _MODE_OWNERS = {
         "member": "repository_source:observe",
         "scope": "repository_source:scoped_occurrences",
         "literals": "scoped_source_literals:scoped_literals",
+        "anchors": "scoped_source_anchors:scoped_anchors",
         "range": "repository_source:range_receipt",
         "ecmascript": "source_ecmascript:ecmascript",
         "bindings": "source_bindings:bindings",
