@@ -62,5 +62,29 @@
     "parts": [
       "hm-routing-self-paired.json.00.zlib.b64"
     ]
+  },
+  "hm-routing-wheel-cli.json": {
+    "bytes": 3765,
+    "sha256": "279ef3a175e41b5fd18f8973f1968651cdf2e702b12bce27bb8851f2a0c6703c",
+    "original_sha256": "279ef3a175e41b5fd18f8973f1968651cdf2e702b12bce27bb8851f2a0c6703c",
+    "parts": [
+      "hm-routing-wheel-cli.json.00.zlib.b64"
+    ]
+  },
+  "hm-routing-wheel-mcp.json": {
+    "bytes": 3765,
+    "sha256": "279ef3a175e41b5fd18f8973f1968651cdf2e702b12bce27bb8851f2a0c6703c",
+    "original_sha256": "279ef3a175e41b5fd18f8973f1968651cdf2e702b12bce27bb8851f2a0c6703c",
+    "parts": [
+      "hm-routing-wheel-mcp.json.00.zlib.b64"
+    ]
+  },
+  "hm-routing-wheel-sha.txt": {
+    "bytes": 121,
+    "sha256": "3a0b90bf4f410802b2b178ee7dcecd8b942c84e47a0d77961fa5f262be7ea96e",
+    "original_sha256": "def420ddab463ecbd9f7bcd83cc47334756ecdcc24484e2c3b76373b3789910e",
+    "parts": [
+      "hm-routing-wheel-sha.txt.00.zlib.b64"
+    ]
   }
 }

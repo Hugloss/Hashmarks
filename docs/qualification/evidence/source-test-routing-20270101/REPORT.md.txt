@@ -75,3 +75,17 @@ caller to form a misleading mode/schema combination. CLI/MCP already
 validate their explicit modes. Regression proves neither invalid request
 reaches Find. Focused owner-map, Find, docs, sdist and agent hygiene
 suite passed 28/28; focused ty/Ruff clean.
+
+Local installed-artifact check on the exact candidate before this
+evidence-only addendum (2c34bde3b44888b387788b1d67fa8fa2a19a38b7,
+tree 6bf1d92947fb53a521e42fa41b82ec75212c668a). Built wheel offline
+without publication. Offline clean dependency resolution lacked the
+node-semver registry cache, so copied the already installed locked
+dependency packages into a separate venv, excluding editable Hashmarks
+and .pth files, then installed the built wheel with no dependencies.
+Isolated interpreter imports Hashmarks from installed site-packages,
+not the source checkout. Installed native CLI and SDK MCP source-tests
+responses on the oversized synthetic test are exactly equal and contain
+the assertion witness. Artifact hash and both receipts retained.
+This is isolated wheel code verification, not a clean dependency
+installation or published release, and not a registered ChatGPT host.
