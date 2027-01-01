@@ -17,6 +17,7 @@ from .option_literals import long_option_spellings
 from .python_option_occurrences import observe_python_options
 from .repository_domains import is_test_path
 from .source_member_reuse import source_member_once
+from .structural_caller_preview import caller_preview
 from .structural_dependents import bounded_possible_references
 from .structural_direct_calls import LocalityDirectCalls, observe_direct_calls
 from .structural_locality_measurement import LocalityReadReuse
@@ -46,12 +47,6 @@ _MEMBER_RELATION_DISPLAY = 4
 _TEST_SOURCE_TOKENS = 384
 _TEST_SOURCE_BYTES = 3072
 _TEST_MEMBER_BYTES = 262144
-
-
-def _sample(
-    rows: Sequence[object], limit: int = _MEMBER_RELATION_DISPLAY
-) -> dict[str, object]:
-    return {"shown": list(rows[:limit]), "omitted": max(0, len(rows) - limit)}
 
 
 def _member_definition(
@@ -325,7 +320,9 @@ def _member_tests(
     )
     test_definition = _member_test_definition(structure, test_callers, mentions)
     return {
-        "exact_test_callers": _sample(test_callers),
+        "exact_test_callers": caller_preview(
+            test_callers, node["path"], limit=_MEMBER_RELATION_DISPLAY
+        ),
         **({"test_definition": test_definition} if test_definition is not None else {}),
         **(
             {"definition_option_test_mentions": mentions}
@@ -392,8 +389,14 @@ def structural_member(
         ),
         "definition": definition,
         "direct_calls": _member_direct_calls(direct),
-        "exact_callers": _sample(node["exact_callers"]),
-        "unresolved_caller_candidates": _sample(node["unresolved_caller_candidates"]),
+        "exact_callers": caller_preview(
+            node["exact_callers"], node["path"], limit=_MEMBER_RELATION_DISPLAY
+        ),
+        "unresolved_caller_candidates": caller_preview(
+            node["unresolved_caller_candidates"],
+            node["path"],
+            limit=_MEMBER_RELATION_DISPLAY,
+        ),
         "caller_reference_bound_complete": node["caller_reference_bound_complete"],
         "caller_reference_incomplete_reasons": node.get(
             "caller_reference_incomplete_reasons", []

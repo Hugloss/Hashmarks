@@ -171,14 +171,20 @@ For a signature change, preview callers across files first. Check confirmed
 callers and unresolved candidates separately. If a group omits rows,
 `omitted_from_other_files` counts the hidden rows outside the target file.
 Use the second command to expand both groups within the same search bounds.
-An empty preview cannot rule out other uses.
+If other files are not represented in the preview, `unshown_other_files`
+names up to four of those observed paths and counts their rows;
+`unshown_other_files_omitted` counts additional paths. Both counts are
+bounded by the observed evidence, not the whole repository. An empty preview
+cannot rule out other uses.
 
 ```bash
 hashmarks structural-locality prices.py::total --result-mode dependents
 hashmarks structural-locality prices.py::total --max-depth 0
 ```
 
-These commands also show outgoing calls and file dependencies.
+These commands focus incoming callers. Use `member-brief` for direct
+outgoing calls and callers together, or a nonzero depth for wider
+structural evidence. The same file-diverse preview applies to member-brief.
 
 ```bash
 hashmarks structural-locality prices.py::total --max-depth 1 --call-limit 16 --ref-limit 32

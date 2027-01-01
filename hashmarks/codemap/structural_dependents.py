@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED
 from hashmarks.operation_contract import operation_schema
 
+from .structural_caller_preview import caller_preview
 from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import locality_freshness, locality_identity
 
@@ -27,34 +28,6 @@ _ALIAS_LIMIT = 7
 
 def _sample(rows: Sequence[object], limit: int = _DISPLAY_LIMIT) -> dict[str, object]:
     return {"shown": list(rows[:limit]), "omitted": max(0, len(rows) - limit)}
-
-
-def _caller_preview(
-    rows: Sequence[Mapping[str, object]], target_path: str
-) -> dict[str, object]:
-    """Reserve one row per observed path before filling repeat slots."""
-    if len(rows) <= _DISPLAY_LIMIT:
-        return _sample(rows)
-    first: dict[str, int] = {}
-    for index, row in enumerate(rows):
-        first.setdefault(str(row["path"]), index)
-        if len(first) == _DISPLAY_LIMIT:
-            break
-    # Keep the native order among selected rows, including repeated paths.
-    selected = set(first.values())
-    for index in range(_DISPLAY_LIMIT):
-        if len(selected) == _DISPLAY_LIMIT:
-            break
-        selected.add(index)
-    return {
-        "shown": [rows[index] for index in sorted(selected)],
-        "omitted": len(rows) - len(selected),
-        "omitted_from_other_files": sum(
-            row["path"] != target_path
-            for index, row in enumerate(rows)
-            if index not in selected
-        ),
-    }
 
 
 def _mention_context(row: Mapping[str, object]) -> dict[str, object]:
@@ -292,9 +265,11 @@ def structural_dependents(
             if node.get("caller_reference_incomplete_reasons")
             else {}
         ),
-        "exact_callers": _caller_preview(node["exact_callers"], node["path"]),
-        "unresolved_caller_candidates": _caller_preview(
-            _unresolved_rows(node), node["path"]
+        "exact_callers": caller_preview(
+            node["exact_callers"], node["path"], limit=_DISPLAY_LIMIT
+        ),
+        "unresolved_caller_candidates": caller_preview(
+            _unresolved_rows(node), node["path"], limit=_DISPLAY_LIMIT
         ),
         "possible_references": mentions,
         "related_tests": _sample(tests),

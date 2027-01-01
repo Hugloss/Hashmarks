@@ -1,0 +1,46 @@
+{
+  "alias": {
+    "core.py": {
+      "source": "def render(x): return x\ndef local0(): return render(0)\ndef local1(): return render(1)\ndef local2(): return render(2)\ndef local3(): return render(3)\ndef local4(): return render(4)\n",
+      "sha256": "488c503a768c1cefb77a78a172cadbcbabb4a6572b7a9b737bcfdfef4be62687"
+    },
+    "view.py": {
+      "source": "from core import render as draw\ndef show(): return draw(1)\n",
+      "sha256": "b422fdd55276c06c4678d01df2549f0ebc786cc99665cb484a54d99d8061fc4f"
+    }
+  },
+  "fanout": {
+    "core.py": {
+      "source": "def render(x): return x\ndef local0(): return render(0)\ndef local1(): return render(1)\ndef local2(): return render(2)\ndef local3(): return render(3)\n",
+      "sha256": "f3f82d02940523890da6c4c3c3761103900c39df5deca49a15aeef3ed43738dc"
+    },
+    "view0.py": {
+      "source": "from core import render as draw\ndef show(): return draw(0)\n",
+      "sha256": "2c89e2dec2d4ea89dd6e2ece84c7f16b32b7677038ebf08265c8d5599669d804"
+    },
+    "view1.py": {
+      "source": "from core import render as draw\ndef show(): return draw(1)\n",
+      "sha256": "b422fdd55276c06c4678d01df2549f0ebc786cc99665cb484a54d99d8061fc4f"
+    },
+    "view2.py": {
+      "source": "from core import render as draw\ndef show(): return draw(2)\n",
+      "sha256": "047a2771d2b1eec80fb46b2d8647fd469553496203f40a6196419671120c9c40"
+    },
+    "view3.py": {
+      "source": "from core import render as draw\ndef show(): return draw(3)\n",
+      "sha256": "08fb59d754094a28096b83b6faac05126067f0f3ee847eebea2dd2a6ad222ef8"
+    },
+    "view4.py": {
+      "source": "from core import render as draw\ndef show(): return draw(4)\n",
+      "sha256": "5f8abe1925ba13eebab96a3a7f28b6abb579ce1ba48d8b6d2755f08aa820103b"
+    },
+    "view5.py": {
+      "source": "from core import render as draw\ndef show(): return draw(5)\n",
+      "sha256": "2f561b9a2303276db64624df2b1ce1aeb1e5ce1df63fa52ed4ab99e26f3ae121"
+    },
+    "view6.py": {
+      "source": "from core import render as draw\ndef show(): return draw(6)\n",
+      "sha256": "02d4979ef44cae50ab27199d94d90b5b38d849233c1953b906ca026e407a5146"
+    }
+  }
+}
