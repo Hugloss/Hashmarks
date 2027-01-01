@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import tokenize
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -19,6 +20,29 @@ if TYPE_CHECKING:
 
 
 @dataclass(slots=True)
+class _AliasSample:
+    """Sample syntax lines during tokenization, without inferring a call.
+
+    Keep the first two lines and the last per spelling. This leaves room
+    for the original name in a four-row preview with one import alias.
+    Ignore comments and non-terminating newlines between delimiter and name.
+    """
+
+    lines: dict[str, set[int]]
+    after_delimiter: bool = False
+
+    def observe(self, token: tokenize.TokenInfo, kind: str | None) -> None:
+        if token.type in (tokenize.NL, tokenize.COMMENT):
+            return
+        if self.after_delimiter and kind == "identifier" and token.string in self.lines:
+            selected = self.lines[token.string]
+            if len(selected) == 3:
+                selected.remove(max(selected))
+            selected.add(token.start[0])
+        self.after_delimiter = token.type == tokenize.OP and token.string in ("(", ",")
+
+
+@dataclass(slots=True)
 class _LiteralSetState:
     """Request-scoped aggregation; never an independent source/index owner."""
 
@@ -33,6 +57,7 @@ class _LiteralSetState:
     reuse_member: bool = False
     balance_paths: bool = False
     preferred_lines: Mapping[str, frozenset[int]] = field(default_factory=dict)
+    alias_paths: Mapping[str, set[str]] = field(default_factory=dict)
     members: list[dict[str, object]] = field(default_factory=list)
     observed_bytes: int = 0
     complete: bool = True
@@ -156,7 +181,20 @@ class ScopedSourceLiteralsMixin:
             self = cast("RepositorySource", self)
         empty: dict[str, list[dict[str, object]]] = {}
         ranges = self._literal_symbol_ranges(member, raw)
-        token_kinds = self._python_source_token_kinds(text, path)
+        # Do not let the spelling from one import change the sample in
+        # another member. A tokenizer failure discards partial nominations.
+        samples: dict[str, set[int]] = (
+            {
+                name: set()
+                for name in state.literals
+                if path in state.alias_paths.get(name, ())
+            }
+            if state.alias_paths
+            else {}
+        )
+        token_kinds = self._python_source_token_kinds(
+            text, path, sample=_AliasSample(samples) if samples else None
+        )
         counts: dict[str, int] = {}
         for literal in state.literals:
             hits, count = self._source_occurrences(
@@ -167,6 +205,7 @@ class ScopedSourceLiteralsMixin:
                 ranges=ranges,
                 token_kinds=token_kinds,
                 preferred_lines=state.preferred_lines.get(path, frozenset()),
+                sampled_lines=samples.get(literal) if token_kinds else None,
             )
             empty[literal] = hits
             counts[literal] = count
@@ -303,6 +342,8 @@ class ScopedSourceLiteralsMixin:
             "selection_order": (
                 "indexed-line-priority-then-round-robin"
                 if state.preferred_lines
+                else "delimited-identifier-sample-then-round-robin"
+                if state.alias_paths
                 else "round-robin-by-path-and-literal"
                 if state.path_balanced()
                 else "round-robin-by-literal"
@@ -346,6 +387,7 @@ class ScopedSourceLiteralsMixin:
         reuse_member: bool = False,
         balance_paths: bool = False,
         preferred_lines: Mapping[str, frozenset[int]] | None = None,
+        alias_paths: Mapping[str, set[str]] | None = None,
     ) -> dict[str, object]:
         """One stable source read per member, with qualified per-literal counts."""
         if type(balance_paths) is not bool:
@@ -383,6 +425,7 @@ class ScopedSourceLiteralsMixin:
             reuse_member=reuse_member,
             balance_paths=balance_paths,
             preferred_lines=preferred_lines or {},
+            alias_paths=alias_paths or {},
         )
         for path in state.paths:
             record, hits, consumed = self._scoped_literal_set_member(path, state)

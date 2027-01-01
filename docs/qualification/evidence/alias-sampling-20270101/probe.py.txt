@@ -1,0 +1,119 @@
+"""Replay #846's three interfaces and add a same-length removal for #855."""
+
+import asyncio
+import io
+import json
+import runpy
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from hashmarks.codemap.repository_source import RepositorySource
+from hashmarks.codemap.structural_locality import RepositoryStructure
+
+earlier = Path(__file__).resolve().parents[1] / "indirect-uses-20270101"
+probe = runpy.run_path(str(earlier / "probe.py.txt"))
+cases = probe["CASES"]
+body = cases["crowded_alias"][0]
+before = "".join(f"item{i} = draw\n" for i in range(300))
+after = "".join(f"item{i} = draw\n" for i in range(300, 400))
+moved = body.replace("def demo", before + "def demo") + after
+removed = moved.replace("registry.add(draw)", "registry.add(noop)")
+assert moved != removed and len(moved) == len(removed)
+cases.update(
+    moved=(moved, 302, "100 more assignments follow the registration."),
+    removed=(removed, 302, "The alias is no longer passed on this line."),
+    unrelated_calls=(
+        body.replace("def demo", before + "ping()\n" * 40 + "def demo"),
+        342,
+        "An indexed call prefix may fill before the relevant site.",
+    ),
+    split=(
+        body.replace("def demo", before + "def demo").replace(
+            ": registry.add(draw)", ":\n    registry.add(\n        draw\n    )"
+        ),
+        304,
+        "The name is on a different physical line than the callee.",
+    ),
+    module=(
+        body.replace("def demo(registry): ", before),
+        302,
+        "An unscoped registration follows 300 named bindings.",
+    ),
+    interior=(
+        body.replace("def demo", before + "first(draw)\ndef demo") + "last(draw)\n",
+        303,
+        "There is another delimited alias on each side of the labelled use.",
+    ),
+)
+
+# Keep the original calls, excerpt checks, exact/possible distinction, access
+# checks and byte accounting. Record work and locations before serialization.
+scans = []
+packets = []
+scoped = RepositorySource.scoped_literals
+locality = RepositoryStructure.locality
+
+
+def observe(self, *args, **kwargs):
+    result = scoped(self, *args, **kwargs)
+    scans.append((result["observed_source_bytes"], result["observed_match_count"]))
+    return result
+
+
+def query(self, *args, **kwargs):
+    result = locality(self, *args, **kwargs)
+    packets.append(result)
+    return result
+
+
+def main():
+    out = io.StringIO()
+    with (
+        patch.object(RepositorySource, "scoped_literals", observe),
+        patch.object(RepositoryStructure, "locality", query),
+        redirect_stdout(out),
+    ):
+        asyncio.run(probe["exercise"]())
+    records = [json.loads(line) for line in out.getvalue().splitlines()]
+    assert sorted(r["case"] for r in records) == sorted(cases)
+    assert len(scans) == len(packets) == len(cases) * len(probe["MODES"]) * 3, (
+        len(scans),
+        len(packets),
+    )
+    previous = {}
+    for record in records:
+        for mode in probe["MODES"]:
+            row = record[mode]
+            group = [packets.pop(0) for _ in range(3)]
+            work = [scans.pop(0) for _ in group]
+            assert work[0] == work[1] == work[2]
+            mentions = [p["possible_references"]["shown"] for p in group]
+            assert mentions[0] == mentions[1] == mentions[2]
+            for p in group:
+                assert p["target"] == probe["TARGET"]
+                assert p["limits"]["literal_occurrences"] == 64
+                assert p["limits"]["per_group"] == 4
+                assert p["limits"]["source_bytes"] == 524288
+                assert p["limits"]["member_bytes"] == 131072
+            shown = mentions[0]
+            row["shown_mentions"] = len(shown)
+            row["observed_source_bytes"], total = work[0]
+            assert (
+                len(shown) + row["omitted_mentions"] + row["unexamined_occurrences"]
+                == total
+            )
+            row["locations"] = sorted({f"{r['path']}:{r['line']}" for r in shown})
+            del row["other_mention_lines"]
+            ids = [p["evidence_identity"] for p in group]
+            if record["case"] == "removed":
+                assert previous["case"] == "moved" and not row["hits"]
+                assert all(a != b for a, b in zip(previous[mode], ids, strict=True))
+                assert "registry.add(draw)" not in json.dumps(group)
+            previous[mode] = ids
+        previous["case"] = record["case"]
+        print(json.dumps(record, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

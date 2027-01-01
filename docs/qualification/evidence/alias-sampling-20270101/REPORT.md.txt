@@ -1,0 +1,113 @@
+# A late Python alias use in a bounded caller preview
+
+1 January 2027 · Hashmarks #855, #846 and #702
+
+A lookup from the definition now returns the line where an importer passes
+the alias to a registry, even after 300 assignments. The caller supplies
+only the target.
+
+    hashmarks structural-locality core.py::render --result-mode dependents-context
+
+Read `possible_references.shown` for `use.py` line 302. Its excerpt is
+`def demo(registry): registry.add(draw)`. The lookup establishes an
+identifier mention. The meaning of `add`, the binding of `draw` at runtime
+and whether the registration executes remain unknown.
+
+## What changed
+
+The same Python tokenizer pass records the first two and last syntax lines
+where a qualified import spelling follows an opening parenthesis or comma.
+The scoped literal observer samples those lines before filling its ordinary
+prefix. Nominations apply only to the same spelling and admitted path.
+The preview keeps module-level uses alongside matches in named symbols.
+Indexed method-candidate priority takes precedence when present.
+
+No file, read, parser pass or index query was added. The tokenizer performs
+extra comparisons and keeps at most three line numbers per spelling per
+member. The scan still counts matches in admitted sources. A four-row
+preview can omit another useful mention, even a different mention on a
+sampled line. The selector can also nominate a parameter or tuple element.
+It cannot prove absence, and provides no guarantee about interior uses.
+
+## Model-free replay
+
+The 17 original #846 fixtures and six additional cases use both incoming
+modes through the library, CLI and native MCP SDK. That gives 138 responses
+per implementation. In each mode the three interfaces agreed on the shown
+mentions, labelled locations, counts and scoped source work. Each request
+starts with `core.py::render`. No case supplies the importer's path, alias
+or line number to the query. A separate known-line library read checks the
+label after both modes. It contributes no discovery evidence.
+
+There are 20 visible positive locations, one removal and two restricted
+sources. The original revision and the parent found 13/20 per mode.
+The candidate found 19/20, including every previous hit. Across the original
+15 visible cases alone the change was 13/15 to 14/15. The computed lookup
+`"ren" + "der"` still has no contiguous spelling. These are selected
+engineering cases. No agent decisions, speedup or token savings were measured.
+
+| Case | Label in use.py | Parent | Candidate | Shown / omitted / outside sample | Source bytes | CLI parent → candidate with context |
+| --- | ---: | --- | --- | --- | ---: | ---: |
+| crowded_paths | 2 | hit | hit | 4 / 60 / 240 | 5,681 | 2,780 → 2,780 |
+| crowded_member | 302 | hit | hit | 4 / 60 / 240 | 5,685 | 2,610 → 2,610 |
+| crowded_alias | 302 | miss | hit | 4 / 60 / 240 | 4,485 | 2,716 → 2,746 |
+| moved, 100 later assignments | 302 | miss | hit | 4 / 60 / 340 | 5,985 | 2,716 → 2,746 |
+| removed, same byte length | 302 | clear | clear | 4 / 60 / 339 | 5,985 | 2,716 → 2,716 |
+| unrelated_calls, 40 calls before use | 342 | miss | hit | 4 / 60 / 240 | 4,765 | 2,716 → 2,746 |
+| split across lines | 304 | miss | hit | 4 / 60 / 240 | 4,503 | 2,716 → 2,719 |
+| module level | 302 | miss | hit | 4 / 60 / 240 | 4,465 | 2,716 → 2,724 |
+| interior, between two uses | 303 | miss | hit | 4 / 60 / 242 | 4,508 | 2,716 → 2,745 |
+
+For crowded_alias, the four distinct lines changed from 1, 2, 3, 4 to
+1, 2, 3, 302. The same 64 sampled rows out of 304 counted matches leave
+60 omitted and 240 outside the sample. The path bound was never reached.
+The context view exposed the full registration in one request. Plain
+dependents exposed its location for two extra CLI bytes (2,043 → 2,045).
+The optional known-line check cost 2,187 compact JSON bytes. On split,
+the excerpt contains only `draw`. Inspect surrounding lines to see the callee.
+
+All 23 cases retained the same scoped source bytes, use.py byte requests,
+shown counts, omissions and unsampled counts as the parent. Each of the
+nine rows above used one use.py byte request per mode. Aggregate compact
+library sizes for all 23 cases grew from 45,862 to 45,869 bytes for
+dependents and 56,004 to 56,134 for dependents-context. JSONL byte triples
+are compact library JSON, CLI stdout and MCP text, all UTF-8. CLI includes
+a newline. MCP structured content matches the text. Protocol framing,
+operating-system reads and elapsed time are outside these measurements.
+
+Only the direct call was exact. Shadowing and an inert string stayed
+lexical. The direct-to-list edit and moved-to-removed edit changed evidence
+identity and retired the previous witness. Neither restricted file exposed
+its source. Source freshness was unknown and negative evidence inadmissible
+throughout.
+
+## Alternatives and reproduction
+
+- baseline.jsonl uses 6bb411e1bcc7f206ef71b4952d4f5a09662891ca.
+  The original cases reproduced the earlier #846 results.
+- parent.jsonl uses 297c9cac186353d9e66e5a543c8e618f96dfc797. Compare
+  costs against this revision to exclude intervening excerpt changes.
+- indexed.jsonl records a discarded variant of the parent. It nominated call
+  lines from the first 32 indexed edges in each alias file via
+  `edges_for_paths_many` when no method sites were selected. It found 16/20,
+  missed unrelated_calls, split and module, and required an additional
+  index lookup.
+- Sampling just the first and last delimited lines found 18/20. The only
+  difference from candidate.jsonl was the miss in two-line-interior.jsonl.
+  Keeping a second early example recovered line 303 within the same limits.
+- candidate.jsonl records the implementation in this change. The probe
+  reuses ../indirect-uses-20270101/probe.py.txt and its original fixtures.
+
+Run from the candidate checkout with the locked test and MCP environment
+(`make init`). Python 3.12.16 and MCP 2.2.0 were used within a two-CPU
+allocation. Each replay ran serially. Keep Python assertions enabled.
+
+    d=docs/qualification/evidence/alias-sampling-20270101
+    export HASHMARKS_NO_UPDATE_CHECK=1
+    PYTHONPATH="$PWD" .venv/bin/python "$d/probe.py.txt" > /tmp/alias-candidate.jsonl
+    diff -u "$d/candidate.jsonl" /tmp/alias-candidate.jsonl
+    .venv/bin/python -m pytest -q tests/test_structural_alias_sampling.py
+
+For either historical revision, point PYTHONPATH at a clean checkout of
+that revision while using the same candidate probe and interpreter.
+Compare the output with baseline.jsonl or parent.jsonl respectively.

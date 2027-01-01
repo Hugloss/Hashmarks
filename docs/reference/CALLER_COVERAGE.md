@@ -25,6 +25,28 @@ Even an empty preview leaves other uses possible.
   path and line. A second spelling on that line adds no new location.
   If a member view omits the group, request `dependents`.
 
+## Find a callback behind repeated assignments
+
+For `from core import render as draw`, start with the exported name. No
+alias, consumer path or line number is required.
+
+```bash
+hashmarks structural-locality core.py::render --result-mode dependents-context
+```
+
+With a resolved Python import spelling, the literal observer samples the
+first two and last syntax lines where that identifier follows `(` or `,`.
+It reuses the admitted file's token stream. This can surface
+`registry.add(draw)` even after hundreds of `item = draw` assignments.
+Indexed method-candidate lines retain their existing priority.
+
+Read these as possible mentions. A parameter, a shadowed name and a tuple
+can have the same spelling. A multiline excerpt may show only the name.
+Other uses can still fall between the sampled lines or outside the preview.
+For example, four rows shown, 60 omitted and 240 occurrences outside the
+sample account for 304 matches in the [dense alias example](../qualification/evidence/alias-sampling-20270101/REPORT.md.txt).
+The path nomination limit was never reached in that example.
+
 ## Find the missing evidence
 
 | What the result says | What to check next |

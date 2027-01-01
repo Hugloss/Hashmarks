@@ -98,6 +98,13 @@ def _mention_rows(
         for line in displayed_caller_lines(row)
     }
     declaration = (node["path"], node["lines"][0])
+    # A module-level use may have no enclosing symbol, while each of
+    # hundreds of simple assignments may have its own indexed binding.
+    sampled = {
+        (row["path"], row["line"], row["literal"])
+        for row in occurrences
+        if row.get("sampled_alias_line")
+    }
     rows = []
     for row in occurrences:
         literal = str(row["literal"])
@@ -159,7 +166,8 @@ def _mention_rows(
         key=lambda row: (
             "location_relation" in row,
             row.get("source_spelling") != "dotted-call-spelling",
-            row["enclosing_symbol"] is None,
+            row["enclosing_symbol"] is None
+            and (row["path"], row["line"], row.get("import_spelling")) not in sampled,
         )
     )
     first: dict[object, int] = {}
@@ -459,6 +467,9 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         reuse_member=context_mode == "call-line" or require_call_sites,
         balance_paths=True,
         preferred_lines=_preferred_candidate_lines(sites),
+        # The alias sample is purely lexical. Keep indexed method line
+        # priority intact and never add alias mentions to caller sites.
+        alias_paths=aliases if not sites else None,
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
     rows = _mention_rows(
