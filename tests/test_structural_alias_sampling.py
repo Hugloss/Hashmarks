@@ -136,3 +136,22 @@ def test_repeated_delimiters_keep_earlier_and_later_examples(tmp_path: Path) -> 
     assert group["omitted"] == 60
     assert group["source_occurrences_not_examined"] == 321
     assert packet["negative_evidence_admissible"] is False
+
+
+@pytest.mark.parametrize("mode", ["dependents", "dependents-context"])
+@pytest.mark.parametrize(
+    "arguments",
+    ["factory=draw", "event, handler = draw", "factory=  # callback\n    draw"],
+)
+def test_keyword_alias_survives_assignments_without_binding(
+    tmp_path: Path, mode: str, arguments: str
+) -> None:
+    _write(tmp_path, f"def demo(provider): return provider({arguments})\n" + _PREFIX)
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode=mode)
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    assert 302 + arguments.count("\n") in {row["line"] for row in shown}
+    assert group["source_occurrences_not_examined"] == 540
+    assert assert_object(packet["exact_callers"])["shown"] == []
+    assert packet["negative_evidence_admissible"] is False

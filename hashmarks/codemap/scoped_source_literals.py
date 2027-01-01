@@ -30,15 +30,25 @@ class _AliasSample:
 
     lines: dict[str, set[int]]
     after_delimiter: bool = False
+    keyword_name: bool = False
+    keyword_value: bool = False
 
     def observe(self, token: tokenize.TokenInfo, kind: str | None) -> None:
         if token.type in (tokenize.NL, tokenize.COMMENT):
             return
-        if self.after_delimiter and kind == "identifier" and token.string in self.lines:
+        if (
+            (self.after_delimiter or self.keyword_value)
+            and kind == "identifier"
+            and token.string in self.lines
+        ):
             selected = self.lines[token.string]
             if len(selected) == 3:
                 selected.remove(max(selected))
             selected.add(token.start[0])
+        # Only a delimited NAME followed by a single '=' introduces a
+        # keyword-shaped value. Ordinary assignments must not fill the sample.
+        self.keyword_value = self.keyword_name and token.string == "="
+        self.keyword_name = self.after_delimiter and kind == "identifier"
         self.after_delimiter = token.type == tokenize.OP and token.string in ("(", ",")
 
 
