@@ -586,6 +586,12 @@ def _navigation_profile_code(args: Namespace) -> int:
 
 
 def _structural_locality_code(args: Namespace) -> int:
+    if args.plain and (
+        args.result_mode != "dependents-witnesses" or args.presentation != "none"
+    ):
+        raise RepositoryCliError(
+            "--plain requires --result-mode dependents-witnesses and no presentation"
+        )
     supplied = _supplied_relationship_observations(args)
     value = _call_codemap(
         args,
@@ -598,13 +604,18 @@ def _structural_locality_code(args: Namespace) -> int:
             supplied_observations=supplied,
         ),
     )
-    _print_operation(
-        "structural_locality",
-        value,
-        mode=args.result_mode,
-        presentation=args.presentation,
-        compact=True,
-    )
+    if args.plain:
+        from .caller_witness_text import caller_witness_text
+
+        log_command_output(logger, caller_witness_text(value))
+    else:
+        _print_operation(
+            "structural_locality",
+            value,
+            mode=args.result_mode,
+            presentation=args.presentation,
+            compact=True,
+        )
     return 0
 
 
@@ -1165,12 +1176,18 @@ def _add_structural_locality_cli(
             "relationships",
             "dependents",
             "dependents-context",
+            "dependents-witnesses",
             "member",
             "member-brief",
             "source-tests",
         ),
         default="default",
         help=_help.LOCALITY_MODE_HELP,
+    )
+    locality.add_argument(
+        "--plain",
+        action="store_true",
+        help="readable grouped source-witness view; requires dependents-witnesses",
     )
     locality.add_argument(
         "--supplied-observations", help=_help.CLI_SUPPLIED_OBSERVATIONS_HELP

@@ -1,0 +1,24 @@
+"""Verify retained evidence byte identities without launching an agent."""
+import base64
+import hashlib
+import json
+import zlib
+from pathlib import Path
+
+root = Path(__file__).parent
+count = 0
+for manifest_path in sorted(root.glob("*receipt-manifest.json")):
+    manifest = json.loads(manifest_path.read_text())
+    raw = zlib.decompress(b"".join(base64.b64decode((root / name).read_bytes()) for name in manifest["chunks"]))
+    assert len(raw) == manifest["bundle_bytes"]
+    assert hashlib.sha256(raw).hexdigest() == manifest["bundle_sha256"]
+    position = 0
+    for row in manifest["receipts"]:
+        assert row["offset"] == position
+        value = raw[position : position + row["bytes"]]
+        assert len(value) == row["bytes"]
+        assert hashlib.sha256(value).hexdigest() == row["sha256"]
+        position += len(value)
+        count += 1
+    assert position == len(raw)
+print(f"Verified {count} retained receipts")

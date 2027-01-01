@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Literal, cast
 
 from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED
@@ -10,6 +11,7 @@ from hashmarks.operation_contract import operation_schema
 
 from .structural_caller_context import attach_external_caller_context
 from .structural_caller_preview import caller_preview, displayed_caller_lines
+from .structural_caller_witnesses import grouped_caller_witnesses
 from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import locality_freshness, locality_identity
 
@@ -17,6 +19,8 @@ if TYPE_CHECKING:
     from .model import SyncResult
     from .structural_locality import RepositoryStructure
     from .structural_locality_model import LocalityNode
+
+DEPENDENTS_MODES = ("dependents", "dependents-context", "dependents-witnesses")
 
 _PATH_LIMIT = 12
 _CANDIDATE_LIMIT = 256
@@ -417,7 +421,7 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
     ref_limit: int,
     *,
     display_limit: int = _DISPLAY_LIMIT,
-    context_mode: Literal["none", "match", "call-line"] = "none",
+    context_mode: Literal["none", "match", "call-line", "witnesses"] = "none",
     require_call_sites: bool = False,
     reexports: Sequence[tuple[str, str]] = (),
 ) -> dict[str, object]:
@@ -444,12 +448,20 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         else []
     )
     call_paths, sites, method_coverage = (
-        _method_nomination(node, refs, ref_limit, expand=context_mode == "call-line")
+        _method_nomination(
+            node, refs, ref_limit, expand=context_mode in {"call-line", "witnesses"}
+        )
         if bounded
         else ([], set(), {})
     )
     if require_call_sites and not sites:
         return {}
+    if context_mode == "witnesses" and bounded:
+        paths.sort(
+            key=lambda path: (
+                PurePosixPath(path).suffix != PurePosixPath(node["path"]).suffix
+            )
+        )
     selected = list(dict.fromkeys([*call_paths, *paths]))[:_PATH_LIMIT]
     aliases, alias_gaps = _direct_alias_spellings(
         structure, node, selected, ref_limit, refs
@@ -463,8 +475,8 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         limit=_OCCURRENCE_LIMIT,
         max_total_bytes=_TOTAL_BYTES,
         max_member_bytes=_MEMBER_BYTES,
-        context_lines=1 if context_mode != "none" else 0,
-        reuse_member=context_mode == "call-line" or require_call_sites,
+        context_lines=1 if context_mode in {"match", "call-line"} else 0,
+        reuse_member=context_mode in {"call-line", "witnesses"} or require_call_sites,
         balance_paths=True,
         preferred_lines=_preferred_candidate_lines(sites),
         # The alias sample is purely lexical. Keep indexed method line
@@ -490,6 +502,11 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         ),
         "candidate_bound_reached": bounded,
         "candidate_path_count": len(selected),
+        **(
+            {"source_path_order": "same-suffix-candidates-first"}
+            if context_mode == "witnesses" and bounded
+            else {}
+        ),
         **(
             {
                 "candidate_path_nomination": "source-visible-file-matches-after-line-bound"
@@ -569,7 +586,16 @@ def structural_dependents(
         node,
         ref_limit,
         reexports=reexports,
-        context_mode="call-line" if result_mode == "dependents-context" else "none",
+        display_limit=_OCCURRENCE_LIMIT
+        if result_mode == "dependents-witnesses"
+        else _DISPLAY_LIMIT,
+        context_mode=(
+            "witnesses"
+            if result_mode == "dependents-witnesses"
+            else "call-line"
+            if result_mode == "dependents-context"
+            else "none"
+        ),
     )
     exact_callers = caller_preview(
         node["exact_callers"], node["path"], limit=_DISPLAY_LIMIT
@@ -618,4 +644,12 @@ def structural_dependents(
         "reference_basis": "literal matches (name or qualified import spelling), possibly substrings or unrelated uses; not calls or binding proof",
         "full_call_result_mode": "default",
     }
+    if result_mode == "dependents-witnesses":
+        result = grouped_caller_witnesses(
+            structure.source,
+            result,
+            target_path=node["path"],
+            exact=node["exact_callers"],
+            unresolved=_unresolved_rows(node),
+        )
     return {**result, "evidence_identity": locality_identity(result)}

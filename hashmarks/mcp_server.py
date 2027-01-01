@@ -323,6 +323,8 @@ def _call_surface(
             presentation = "none"
         if view in {"source", "calls"}:
             kwargs["result_mode"] = response_mode = "default"
+        elif view == "witnesses" and contract.operation == "structural_locality":
+            kwargs["result_mode"] = response_mode = "dependents-witnesses"
         if contract.operation == "repository_intelligence_query":
             kwargs["presentation"] = presentation
         result = dict(operation(*args, **kwargs))
@@ -738,6 +740,7 @@ def _register_agent_evidence_tools(
                 "relationships",
                 "dependents",
                 "dependents-context",
+                "dependents-witnesses",
                 "member",
                 "member-brief",
                 "source-tests",
@@ -746,9 +749,9 @@ def _register_agent_evidence_tools(
         ] = "default",
         supplied_observations: _SuppliedObservations = None,
         view: Annotated[
-            Literal["normal", "calls"],
+            Literal["normal", "calls", "witnesses"],
             _SdkHelp(
-                "calls forces default result mode and narrows text to direct calls; native structured result remains"
+                "calls forces default mode and narrows text to direct calls; witnesses selects dependents-witnesses and readable grouped source lines. Native structured result remains."
             ),
         ] = "normal",
     ) -> CallToolResult:
@@ -767,6 +770,15 @@ def _register_agent_evidence_tools(
             presentation=presentation,
             view=view,
         )
+        if view == "witnesses":
+            from mcp.types import CallToolResult, TextContent
+
+            from .caller_witness_text import caller_witness_text
+
+            return CallToolResult(
+                content=[TextContent(type="text", text=caller_witness_text(result))],
+                structured_content=result,
+            )
         return _compact_json_tool_result(
             result, display=call_view(result) if view == "calls" else None
         )

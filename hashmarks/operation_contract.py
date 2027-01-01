@@ -44,7 +44,7 @@ SUPPLIED_OBSERVATIONS_HELP = (
 )
 LOCALITY_MODE_HELP = (
     "default includes bounded calls and references; relationships selects explicit "
-    "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests; dependents-context adds selected caller and name-match source lines; "
+    "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests; dependents-context adds selected caller and name-match source lines; dependents-witnesses groups bounded source lines by caller/reference kind; "
     "member returns exact bounded source, direct calls and test-path witnesses without callee traversal; "
     "member-brief retains source and positive coding locators; source-tests omits call graphs for source/test focus"
 )
@@ -102,6 +102,7 @@ CLI_SUPPLIED_OBSERVATIONS_HELP = "JSON file of " + SUPPLIED_OBSERVATIONS_HELP
 CLI_LOCALITY_EXAMPLES = (
     "Preview callers across files. Dynamic calls can be missing.\n"
     "  hashmarks structural-locality prices.py::total --result-mode dependents\n"
+    "Use --result-mode dependents-witnesses --plain for grouped source witnesses.\n"
     "Expand omitted caller rows within the same reference limit.\n"
     "  hashmarks structural-locality prices.py::total --max-depth 0"
 )
@@ -370,6 +371,7 @@ OPERATION_CONTRACTS = (
             ("relationships", "hashmarks.semantic-relationship-observation.v1"),
             ("dependents", "hashmarks.structural-dependents.v1"),
             ("dependents-context", "hashmarks.structural-dependents-context.v1"),
+            ("dependents-witnesses", "hashmarks.structural-dependents-witnesses.v1"),
             ("member", "hashmarks.structural-member.v1"),
             ("member-brief", "hashmarks.structural-member-brief.v1"),
             ("source-tests", "hashmarks.structural-source-tests.v1"),
