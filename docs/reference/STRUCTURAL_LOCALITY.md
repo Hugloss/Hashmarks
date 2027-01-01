@@ -39,7 +39,14 @@ callers have been found. The possible name mentions are source-revalidated
 literal occurrences, including identifier, string and other lexical witnesses;
 even a qualified import spelling does not prove binding at each use. A
 callback or dynamic attribute spelling is not promoted to a call. A same-name
-decoy or an overlapping call line can still be a textual mention. Related
+decoy or an overlapping call line can still be a textual mention. For a
+Python method without exact callers and a clipped lexical scope, up to four
+source-visible paths with same-spelling indexed call candidates may enter
+the same 12-path literal scope. Up to three observed candidate paths take
+preview priority before independent lexical kinds. If another observed candidate
+path has no represented candidate line, `unshown_call_candidate_locations`
+retains its first observed name-match line as a compact locator. It is not
+a new call or a count of all possible paths. Related
 tests retain their exact-caller/file-impact basis and are not sufficient test
 selection. Negative evidence is never admissible in this combined view.
 

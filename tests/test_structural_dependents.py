@@ -532,3 +532,75 @@ def test_dependents_context_independent_literals_keep_truncation_and_no_exact_bi
         in {"shares-confirmed-call-line", "shares-target-declaration-line"}
     )
     assert packet["negative_evidence_admissible"] is False
+
+
+def test_unshown_source_observed_call_candidate_path_is_not_lost(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "core.py", "class Engine:\n    def render(self, x): return x\n")
+    for idx in range(16):
+        _write(tmp_path, f"a_note{idx:02d}.md", "render\n")
+    _write(
+        tmp_path,
+        "a_dynamic.py",
+        'def dynamic(engine, x): return getattr(engine, "render")(x)\n',
+    )
+    for idx in range(4):
+        _write(
+            tmp_path,
+            f"z_entry{idx}.py",
+            "def public(engine, value): return engine.render(value)\n",
+        )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(
+            "core.py::Engine.render", result_mode="dependents"
+        )
+        brief = cm.structure.locality(
+            "core.py::Engine.render", result_mode="member-brief"
+        )
+        _write(tmp_path, "z_entry3.py", "def public(engine, value): return 'render'\n")
+        after = cm.structure.locality(
+            "core.py::Engine.render", result_mode="dependents"
+        )
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    assert any(
+        row["path"] == "a_dynamic.py" and row["kind"] == "string-literal"
+        for row in shown
+    )
+    candidate_paths = {
+        row["path"]
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    }
+    omitted = assert_records(group["unshown_call_candidate_locations"])
+    candidate_paths.update(row["path"] for row in omitted)
+    assert candidate_paths == {f"z_entry{idx}.py" for idx in range(4)}
+    assert all(row["line"] == 1 for row in omitted)
+    assert assert_records(assert_object(packet["exact_callers"])["shown"]) == []
+    assert packet["negative_evidence_admissible"] is False
+
+    brief_group = assert_object(brief["possible_references"])
+    brief_paths = {
+        row["path"]
+        for row in assert_records(brief_group["shown"])
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    }
+    brief_paths.update(
+        row["path"]
+        for row in assert_records(brief_group["unshown_call_candidate_locations"])
+    )
+    assert brief_paths == candidate_paths
+    after_group = assert_object(after["possible_references"])
+    after_paths = {
+        row["path"]
+        for row in assert_records(after_group["shown"])
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    }
+    after_paths.update(
+        row["path"]
+        for row in assert_records(
+            after_group.get("unshown_call_candidate_locations", [])
+        )
+    )
+    assert after_paths == candidate_paths - {"z_entry3.py"}
