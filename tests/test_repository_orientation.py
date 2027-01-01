@@ -676,3 +676,78 @@ def test_toc_fragment_scope_does_not_cross_hidden_or_oversized_boundary(
                 cm.context.orient(toc_query="receipt offsets")["documentation_toc"]
             )
             assert assert_object(toc["section_followthrough"])["entries"] == []
+
+
+def test_toc_natural_question_does_not_rank_interrogative_filler_over_topic(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n- [Semantic state owners](owners.md) — canonical state families\n",
+    )
+    _write(tmp_path, "docs/owners.md", "# Semantic state owners\n")
+    _write(
+        tmp_path,
+        "AGENTS.md",
+        "".join(f"## Where do I find unrelated item {i}?\n" for i in range(12)),
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.context.orient(
+                toc_query="Where do I find semantic state owners?"
+            )
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["docs/README.md", "AGENTS.md"]
+        plain = cm.context.orient(toc_query="semantic state owners")
+        missing = cm.context.orient(toc_query="Where do I find unfindable term?")
+    toc = assert_object(result["documentation_toc"])
+    assert toc["selection"] == "all-topic-terms"
+    assert toc["topic_terms"] == ["owners", "semantic", "state"]
+    assert [row["target"] for row in assert_records(toc["entries"])] == [
+        "docs/owners.md"
+    ]
+    assert assert_object(plain["documentation_toc"])["entries"] == toc["entries"]
+    assert assert_object(missing["documentation_toc"])["entries"] == []
+    assert toc["negative_evidence_admissible"] is False
+
+
+def test_toc_one_hop_keeps_meaningful_task_words_and_explicit_find_topic(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n- [Impact](impact.md) — impact evidence\n- [Find tool](find.md) — literal search\n",
+    )
+    _write(
+        tmp_path,
+        "docs/impact.md",
+        "# Impact\n## Scope\nChange file evidence remains local.\n",
+    )
+    _write(tmp_path, "docs/find.md", "# Find tool\n")
+    with CodeMap(tmp_path) as cm:
+        result = cm.context.orient(
+            toc_query=[
+                "change impact",
+                "Where do I find information about change impact?",
+                "Where do I find find tool?",
+            ]
+        )
+    topics = assert_records(assert_object(result["documentation_toc"])["topics"])
+    for topic in topics[:2]:
+        section = assert_records(
+            assert_object(topic["section_followthrough"])["entries"]
+        )[0]
+        assert section["path"] == "docs/impact.md"
+        assert section["additional_literal_terms"] == ["change"]
+        assert section["authored_excerpt"] == "Change file evidence remains local."
+    assert topics[1]["topic_terms"] == ["change", "impact"]
+    assert topics[2]["topic_terms"] == ["find", "tool"]
+    assert [row["target"] for row in assert_records(topics[2]["entries"])] == [
+        "docs/find.md"
+    ]

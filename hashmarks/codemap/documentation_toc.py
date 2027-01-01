@@ -10,7 +10,6 @@ from urllib.parse import urlsplit
 from hashmarks.records import EvidenceVisibility
 
 from .asset_reference_syntax import _INLINE_LINK, _markdown_lines, _relative_destination
-from .query_primitives import _TASK_STOPWORDS
 
 if TYPE_CHECKING:
     from .repository_source import RepositorySource
@@ -31,6 +30,54 @@ _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
 def _words(text: str) -> set[str]:
     return set(_WORD.findall(text.casefold()))
+
+
+# Strip only explicit question scaffolding. A concise literal topic, including
+# meaningful repository words such as "change", "local" and "file", stays exact.
+_QUESTION_PREFIXES = (
+    ("where", "do", "i", "find"),
+    ("where", "can", "i", "find"),
+    ("where", "should", "i", "look"),
+    ("how", "do", "i", "find"),
+    ("how", "can", "i", "find"),
+    ("where", "do", "i"),
+    ("where", "can", "i"),
+    ("how", "do", "i"),
+    ("how", "can", "i"),
+    ("where", "is"),
+    ("where", "are"),
+    ("what", "is"),
+    ("what", "are"),
+    ("how", "to"),
+    ("why", "is"),
+)
+_QUESTION_FILLERS = frozenset(
+    {"a", "an", "the", "of", "for", "about", "to", "in", "on", "and", "please"}
+)
+_QUESTION_WRAPPERS = (
+    ("documentation", "for"),
+    ("documentation", "about"),
+    ("information", "about"),
+    ("instructions", "for"),
+)
+
+
+def _topic_terms(query: str) -> set[str]:
+    words = _WORD.findall(query.casefold())
+    for prefix in _QUESTION_PREFIXES:
+        if tuple(words[: len(prefix)]) != prefix:
+            continue
+        rest = words[len(prefix) :]
+        if rest and rest[0] == "the":
+            rest = rest[1:]
+        for wrapper in _QUESTION_WRAPPERS:
+            if tuple(rest[: len(wrapper)]) == wrapper:
+                rest = rest[len(wrapper) :]
+                break
+        terms = set(rest) - _QUESTION_FILLERS
+        if terms:
+            return terms
+    return set(words)
 
 
 def _visible(source: RepositorySource, path: str) -> bool:
@@ -149,7 +196,7 @@ def _topic_entries(
     query: str, rows_by_doc: list[list[dict[str, object]]], limit: int
 ) -> dict[str, object]:
     matches: list[tuple[int, int, int, int, dict[str, object]]] = []
-    terms = _words(query)
+    terms = _topic_terms(query)
     for position, rows in enumerate(rows_by_doc):
         for row in rows:
             title_terms = _words(str(row["label"]) + " " + str(row.get("target", "")))
@@ -172,7 +219,10 @@ def _topic_entries(
     selected = (complete or matches)[:limit]
     return {
         "query": query,
-        "selection": "all-literal-terms"
+        **({"topic_terms": sorted(terms)} if terms != _words(query) else {}),
+        "selection": (
+            "all-topic-terms" if terms != _words(query) else "all-literal-terms"
+        )
         if complete
         else ("bounded-partial" if terms else "heading-overview"),
         "entries": [item[4] for item in selected],
@@ -251,7 +301,7 @@ class _SectionProjection:
     def topic(self, group: dict[str, object]) -> None:
         if group["selection"] != "bounded-partial":
             return
-        terms = _words(str(group["query"])) - _TASK_STOPWORDS
+        terms = _topic_terms(str(group["query"]))
         candidates = _section_candidates(group)
         best: tuple[int, dict[str, object]] = (0, {})
         examined = 0

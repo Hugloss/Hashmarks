@@ -1,0 +1,75 @@
+Documentation TOC: literal topic words instead of question scaffolding
+2027-01-01. Exact public main base 1afcecf62ea11e561963e93c83856a0001f023bd,
+tree f84246318697fefd31e541be2fd1fb2ac27cf4ab (#853).
+Separate documentation orientation surface; active CALLER-001–009
+and PRs #854/#856/#857 untouched. No release or issue closure.
+
+Actual public checkout: grouped natural questions "Where do I find
+byte range receipts?", "Where do I find semantic state owners?",
+"Where is the private secure MCP tunnel?". Baseline literal ranking
+includes interrogative scaffolding; first two real authored links
+are mixed with irrelevant headings and unnecessary one-hop reads.
+Third has no useful MCP document locator in its four rows. Candidate
+normalizes only explicit leading question wrappers and small grammatical
+fillers; leaves concise literal topics unchanged (including substantive
+repository terms such as change/local/file). Explicit topic_terms
+and all-topic-terms distinguish the normalized word set from complete
+raw literal matching. Use the same literal terms in one-hop projection
+instead of the broader task retrieval stopword set, which discarded
+meaningful words such as "change". No semantic intent, ownership or
+negative authority is inferred. Existing read/row/section limits and
+source-visible admission unchanged.
+
+Exact checkout candidate: authored docs/README.md:31 ->
+docs/reference/SOURCE_RANGE_RECEIPTS.md, :32 ->
+docs/reference/STATE_AND_SEMANTIC_OWNERS.md; one exact topic link each.
+Third now gives docs/README.md:39 -> docs/integration/MCP.md first,
+but only partial literal locator; destination 111188 bytes exceeds
+existing 98304-byte source bound, no tunnel section observed.
+Actual baseline agents used additional grep to find README:16 and
+:652 exact authored link with declared tunnel fragment. Candidate first
+path sufficient for the scoped locator task, but fragment specificity
+is weaker; do NOT claim identical section evidence.
+Actual git archive of same commit excludes docs/README.md (export-ignore);
+raw natural questions returned irrelevant question headings, candidate
+byte-range question returns zero matches. This is a genuine negative
+catalog-absent control, not absence of documentation. Direct named
+documentation paths still exist. Separate next root: inline prose links
+not yet admitted by the list-item-only TOC and archive catalog fallback.
+
+48 actual paired native CLI/MCP first responses, 3 alternating rounds,
+two CPU cores, decoded MCP semantic parity. Synthetic distractor
+headings reproduce lost semantic-state link, missing meaningful
+"change" one-hop term and a genuine Find tool name. Existing concise
+"byte range receipts" result byte-identical.
+Local o200k_base response-text estimates, NOT provider/host usage:
+case                 CLI old/new       MCP old/new
+public checkout      1666/1004         1656/990
+exported archive     736/652           735/651
+synthetic grouped    686/686           685/677
+plain                437/437           434/434
+Actual median ms, concurrent qualification (not a speed claim):
+CLI checkout 548.76/497.92, archive 536.63/530.05,
+synthetic 463.98/452.37, plain 489.16/528.47;
+MCP checkout 43.03/26.21, archive 19.22/15.05,
+synthetic 3.20/3.29, plain 19.46/18.38.
+Synthetic may read new useful target source and response size does
+not always shrink. No unconditional latency or token claim.
+
+Actual four independent guided low/high workers, exact checkout:
+find the three documentation FILE locators, distinguish exact authored
+topic links vs partial document candidate and no unobserved content.
+Both baseline arms two wrapped observations (1666 + actual rg 88 low /
+215 high = 1754/1881). Both candidate arms one (1004); all correct
+for path task. 42.8% / 46.6% lower estimated output; candidate tunnel
+is partial document locator only, baseline follow-up had exact authored
+fragment. Not unguided adoption or provider accounting.
+Original response SHA-256, token estimates and command outputs retained;
+workspace paths labeled in public receipts, no machine/user-specific
+paths exposed. Compressed normalized datasets reversible, SHA-256
+manifest, synthetic fixture and probe included.
+
+319 integrated tests, 21 focused, original natural-question
+regression fails on base. Full lint/format/hygiene/debt, types and
+full CI required. Preserve negative catalog-absent and source-size
+controls; do not broaden read limits by default.
