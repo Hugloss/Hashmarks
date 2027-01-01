@@ -44,7 +44,7 @@ Read these as possible mentions. A parameter, a shadowed name and a tuple
 can have the same spelling. A multiline excerpt may show only the name.
 Other uses can still fall between the sampled lines or outside the preview.
 For example, four rows shown, 60 omitted and 240 occurrences outside the
-sample account for 304 matches in the [dense alias example](../qualification/evidence/alias-sampling-20270101/REPORT.md.txt).
+sample account for 304 matches in the [dense alias example](https://github.com/Hugloss/Hashmarks/blob/2c93858c1c646d843a0034f719431403ae0e64f1/docs/qualification/evidence/alias-sampling-20270101/REPORT.md.txt).
 The path nomination limit was never reached in that example.
 
 ## Find the missing evidence
