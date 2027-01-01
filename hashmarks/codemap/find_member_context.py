@@ -106,6 +106,8 @@ def find_member_context(
     result_mode: str = "member-brief",
 ) -> dict[str, object]:
     """Reuse Find's locator proof and Structure's exact member without new authority."""
+    if result_mode not in ("member-brief", "source-tests"):
+        raise ValueError("find member context requires member-brief or source-tests")
     lookup = context.search.packet(query, limit=limit)
     target, state = _member_locator(lookup)
     if target is None:

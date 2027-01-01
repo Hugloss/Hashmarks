@@ -1,0 +1,77 @@
+Short native source/test routing hint: guided coding trial — 2027-01-01
+
+Baseline a45f7d5e62a8869451cc73171d0c64529097aa33
+(source-tests without oversized witness context). Candidate
+041e3e14f233b9efcace68ea8cbcfbeb0f31eb11,
+tree 275794da1b7f4319ddaa612a44af94b6546bcce1 (PR #831).
+Frozen fixture and exact expected edits as retained in
+../oversized-test-witness-20270101/fixture-sha256.json and previous
+four-agent end-to-end benchmark. New isolated copies, 2 CPU cores each.
+Both prior low-reasoning agents chose shell and dumped the full oversized
+test despite optional mode availability; both consumed 4092 estimated
+output tokens over 3 calls.
+
+Two new low-reasoning agents with no inherited task transcript got the
+same editing task and same short optional routing hint:
+"For a known Python symbol plus source/test edits, prefer hashmarks
+find NAME --result-mode source-tests before broad file reads; use
+targeted shell when the evidence is insufficient."
+Both selected native Find first. Old needed a further source read and
+made an erroneous git diff in this nongit fixture, exit 1, before
+running pytest separately; new used the first focused response and
+one guarded edit+pytest command. Both exact edits and 2/2 tests passed,
+independently verified expected byte-level hashes and independent 2/2
+pytest. Actual outcome:
+arm             | native find | calls | local output tokens | command wall ms
+guided-low-old  | 1           | 4     | 5629                | 1026.34
+guided-low-new  | 1           | 2     | 1000                | 1101.80
+Old per-call output: 873 + 131 + 4610 (erroneous diff) + 15.
+New: 985 + 15. Do not attribute the erroneous diff's output to Hashmarks
+or claim 82% product-only improvement. The old evidence-only first two
+calls totaled 1004; new first answer 985, with no follow-up.
+Compared with the prior optional-mode low-new pilot (4092 output tokens,
+3 calls, shell only), this guided-low-new pilot used 1000 tokens and 2
+calls, but this is a fresh-agent observation, not randomized population
+evidence. Both arms were explicitly nudged, not proof of voluntary
+native preference or of native ChatGPT/Claude MCP registration.
+
+Docs-only action: keep this short routing hint in the Hashmarks repo
+AGENTS.md and quick-start; do not make a consumer policy or add another
+tool. Source-only known paths still favor direct read; full member-brief
+when relationship evidence matters; target shell if bounded evidence
+is insufficient. Candidate source-tests catalog still 15 tools, native
+SDK canonical tools+instructions 29100->29157 bytes, 5985->6002 local
+o200k_base proxy tokens (+17). No global host settings changed.
+
+Raw observations (including failed diff), verification receipts, and
+SDK catalog retained with normalized and original SHA256. Concatenate
+listed base64 parts in order, decode and zlib-decompress.
+
+Table-of-contents self-dogfood: the original authored docs index entry
+for AGENT_QUICK_START.md only named owner discovery, callers, moves,
+change checks and cycle limits. The newly implemented source/tests and
+oversized test witness capabilities were not discoverable from typical
+literal topic wording. Native grouped orient --toc queries "known
+Python symbol source tests" and "oversized test witness line" first
+ranked unrelated reference/qualification documents. Corrected the
+existing authored catalog entry (not a generated semantic index), which
+now accurately describes the documented source/test workflow.
+
+Paired 3 rounds CLI and native SDK MCP, same repo, producer and state;
+alternate old and new exact docs/README.md bytes with scoped sync
+before each measurement and restore the intended new bytes. On old
+catalog both wrong first targets; on candidate 12/12 topic comparisons
+first target docs/AGENT_QUICK_START.md, complete literal-match scope,
+no extra target-source reads needed for navigation. Actual local output
+token proxy: CLI 1405->548, MCP 1392->543, ~61% lower. Median warm wall
+CLI 531.51->708.15ms (slower), MCP 70.10->37.25ms. No broad semantic
+retrieval or unconditional latency claim. Raw paired observations and
+early negative dogfood receipt retained. Accurate authored descriptions
+make the table of contents itself useful to agents.
+
+Final direct Python API review: reject default or unknown modes on
+find_member_context before lookup, rather than allowing a Python-only
+caller to form a misleading mode/schema combination. CLI/MCP already
+validate their explicit modes. Regression proves neither invalid request
+reaches Find. Focused owner-map, Find, docs, sdist and agent hygiene
+suite passed 28/28; focused ty/Ruff clean.

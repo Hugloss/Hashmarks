@@ -1,0 +1,66 @@
+{
+  "hm-witness-edit-agent-guided-low-old.jsonl": {
+    "bytes": 19033,
+    "sha256": "207c51a1e9245849b27374761de5774367c8ec73b81e40c182b12561b1e63470",
+    "original_sha256": "207c51a1e9245849b27374761de5774367c8ec73b81e40c182b12561b1e63470",
+    "parts": [
+      "hm-witness-edit-agent-guided-low-old.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-edit-agent-guided-low-new.jsonl": {
+    "bytes": 4911,
+    "sha256": "de1fc4858c37a80e3389cf71e7965e3a815ac5d230a569f971a77103ca411b68",
+    "original_sha256": "de1fc4858c37a80e3389cf71e7965e3a815ac5d230a569f971a77103ca411b68",
+    "parts": [
+      "hm-witness-edit-agent-guided-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-edit-guided-verification.json": {
+    "bytes": 1188,
+    "sha256": "39d8c5ba1c8ba1035838b08968f31cb40ec872946615b72b1c5923f89b9b4788",
+    "original_sha256": "39d8c5ba1c8ba1035838b08968f31cb40ec872946615b72b1c5923f89b9b4788",
+    "parts": [
+      "hm-witness-edit-guided-verification.json.00.zlib.b64"
+    ]
+  },
+  "hm-source-tests-catalog-old.json": {
+    "bytes": 29100,
+    "sha256": "212adbbfacb27b37791634d219081d1aab05ab827a99cdcca53d6b1164a5b1ff",
+    "original_sha256": "212adbbfacb27b37791634d219081d1aab05ab827a99cdcca53d6b1164a5b1ff",
+    "parts": [
+      "hm-source-tests-catalog-old.json.00.zlib.b64"
+    ]
+  },
+  "hm-source-tests-catalog-new.json": {
+    "bytes": 29157,
+    "sha256": "423145ab0688c79a86a6c37fd16936a95f93d2cc20d78ea61ef7ed0a3c3bd912",
+    "original_sha256": "423145ab0688c79a86a6c37fd16936a95f93d2cc20d78ea61ef7ed0a3c3bd912",
+    "parts": [
+      "hm-source-tests-catalog-new.json.00.zlib.b64"
+    ]
+  },
+  "hm-routing-toc-self.json": {
+    "bytes": 5476,
+    "sha256": "f3bfd9819afe6a87d0e8196991ef1c868c32986976b6ce3623180851c47cf6e6",
+    "original_sha256": "48acc9016cb4e4255e06857cae674bfd0cf34b2629ca38a7e012e4a1499817dc",
+    "parts": [
+      "hm-routing-toc-self.json.00.zlib.b64"
+    ]
+  },
+  "hm-routing-toc-self-after.json": {
+    "bytes": 1932,
+    "sha256": "597788985337faa0568a1653b339340af153fc080e01fbe21cdccc0658133f99",
+    "original_sha256": "4d56bf0d6fc92259cc1ae38510bd612ed938dc0bc34158205619021d0392f95f",
+    "parts": [
+      "hm-routing-toc-self-after.json.00.zlib.b64"
+    ]
+  },
+  "hm-routing-self-paired.json": {
+    "bytes": 68628,
+    "sha256": "2879bce6af471b812e4933ee91b888cd80eb7f0749b33aa3c323144f482e5f14",
+    "original_sha256": "7319eeabbe4b01405477180af5ec1d2e83297e29a6e6404bcf88e68e9a906709",
+    "parts": [
+      "hm-routing-self-paired.json.00.zlib.b64"
+    ]
+  }
+}
