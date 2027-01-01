@@ -73,3 +73,16 @@ three source-read paths. Native output token estimates use
 per stdout or MCP text field, never an estimate of actual model usage.
 The source and native test fixture controls do not establish host-delivered
 MCP behavior or uncoached model preference.
+
+## Mandatory CI correction, 2027-01-01
+
+Initial PR #822 head 76466e15c6dbc107c09e6f1a0d5bf453680d3000
+run 53121511243: static and three native full-suite shards passed;
+shard 1 failed only test_docs_readme_is_the_single_complete_docs_catalog
+(2,421 passed, six skips). The two repository-only raw evidence reports
+incorrectly used .md rather than the established .md.txt receipt format,
+so the complete shipped Markdown catalog lacked entries. Both reports
+are now .md.txt, retaining the documents as repository-only evidence
+without creating unshipped local Markdown links. No product code or
+qualification gate changed. Local watcher daemon-start failure was also
+reproduced on the unchanged parent; native CI is mandatory.
