@@ -1,0 +1,44 @@
+[
+  {
+    "raw_name": "hm-context-real-initial-negative.json",
+    "encoded_name": "hm-context-real-initial-negative.json.zlib.b64",
+    "bytes": 3177,
+    "sha256": "0314da127dd1c25cc90500e3e1e59558962caae55140ead33fd06b350e25d912"
+  },
+  {
+    "raw_name": "hm-context-cli.json",
+    "encoded_name": "hm-context-cli.json.zlib.b64",
+    "bytes": 76484,
+    "sha256": "4261b95e86dbd3075a71885fd7156062fb1f7988bb74b238c79546fa9b3a2527"
+  },
+  {
+    "raw_name": "hm-context-mcp.json",
+    "encoded_name": "hm-context-mcp.json.zlib.b64",
+    "bytes": 141770,
+    "sha256": "6a206dbc5beb45d5ad11c5874615bbbb34c446809b5bd660cbe0560d6806f306"
+  },
+  {
+    "raw_name": "hm-context-final-cli.json",
+    "encoded_name": "hm-context-final-cli.json.zlib.b64",
+    "bytes": 75131,
+    "sha256": "de0ead07f6d08d74d602b2e0bf73d8b61fea20787040eb417d88e9f3746e41f5"
+  },
+  {
+    "raw_name": "hm-context-final-mcp.json",
+    "encoded_name": "hm-context-final-mcp.json.zlib.b64",
+    "bytes": 140029,
+    "sha256": "d7933dcb595bed8bd6997d29574dc820e78fa132ed7855c2c00d5c71920aa39c"
+  },
+  {
+    "raw_name": "hm-context-native-fallback.json",
+    "encoded_name": "hm-context-native-fallback.json.zlib.b64",
+    "bytes": 25467,
+    "sha256": "6eee752b0bbc996ebcd000d99c9801bee3d470181a772909a11f5b29f2c6120b"
+  },
+  {
+    "raw_name": "fixtures.json",
+    "encoded_name": "fixtures.json.zlib.b64",
+    "bytes": 628,
+    "sha256": "ec6789a753ddbe121e92a31e77d02f52d486099ca9291f7bde9329fb87fc00c1"
+  }
+]

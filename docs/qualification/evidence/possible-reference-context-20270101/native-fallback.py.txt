@@ -1,0 +1,33 @@
+"""Actual old native-source fallback for two already observed locators."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,out=map(Path,sys.argv[1:4])
+cases={"real":(str(old),"/tmp/hm-next-real-state","locality",{"hashmarks/codemap/find_member_context.py":95,"hashmarks/mcp_surface.py":1155}),
+       "crowded":("/tmp/hm-context-crowded","/tmp/hm-context-crowded-state","render",{"z_api.py":2,"z_cli.py":1})}
+env={**os.environ,"PYTHONPATH":str(old),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+rows=[]
+def record(case,transport,start,text,structured=None,path=None):
+ row={"case":case,"transport":transport,"ns":time.perf_counter_ns()-start,"text":text}
+ if path:row["path"]=path
+ if structured is not None:row["structured"]=structured
+ rows.append(row);out.write_text(json.dumps(rows,separators=(",",":"))+"\n")
+ return json.loads(text)
+async def mcp(case,cmd,corpus,name,paths):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","source_observation"],cwd=corpus,env=env)
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   start=time.perf_counter_ns();reply=await c.call_tool("source_observation",{"paths":list(paths),"literal":"."+name+"(","result_mode":"scope","limit":4,"context_lines":1})
+   assert not reply.is_error,reply
+   p=record(case,"mcp",start,reply.content[0].text,reply.structured_content)
+   assert p==reply.structured_content
+   assert set(paths)<={r["path"] for r in p["occurrences"]},p
+for case,(corpus,state,name,paths) in cases.items():
+ cmd=[str(new/".venv/bin/hashmarks"),"--workspace",corpus,"--state-dir",state]
+ for path,line in paths.items():
+  start=time.perf_counter_ns();r=subprocess.run([*cmd,"source-observation",path,"--line",str(line)],cwd=corpus,env=env,capture_output=True,check=True)
+  p=record(case,"cli",start,r.stdout.decode(),path=path)
+  assert p["line_anchors"][0]["line"]==line
+ asyncio.run(mcp(case,cmd,corpus,name,paths))

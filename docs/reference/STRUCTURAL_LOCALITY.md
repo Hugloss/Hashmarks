@@ -82,8 +82,14 @@ files and four observed lines, reserving room for both files and
 prioritizing repeated lines. It retains the member revision and explicit
 display truncation; full line receipts are available via Source. This
 is context, not a complete call expression or proof of argument binding.
-The ordinary dependents preview adds only repeated line locators, not
-source text or additional member reads.
+The same explicit mode adds revision-bound `line_context` to up to four
+shown independent possible references, using the existing scoped literal
+source capture (no additional member read). Each includes the matched
+physical line, and an indexed call-candidate match visibly ending in an open
+parenthesis may include the next physical line. These are literal-context witnesses, not resolved call
+syntax, complete arguments, or receiver binding. The ordinary dependents
+preview adds only repeated line locators, not source text or additional
+member reads.
 
 To inspect all observed caller rows, use the same target and `--ref-limit`
 in default mode at depth zero. Inspect `nodes[0].exact_callers` and

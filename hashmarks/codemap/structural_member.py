@@ -375,7 +375,7 @@ def structural_member(
     tests = _member_tests(structure, node, definition)
     mentions = (
         bounded_possible_references(
-            structure, node, ref_bound, display_limit=2, include_context=True
+            structure, node, ref_bound, display_limit=2, context_mode="match"
         )
         if not node["exact_callers"]
         else None
