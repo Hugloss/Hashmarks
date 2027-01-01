@@ -765,6 +765,45 @@ async def _literal_wire_reply(
     return assert_object(reply.structured_content)
 
 
+async def _assert_literal_path_balance(
+    session: ClientSession, arguments: dict[str, object]
+) -> None:
+    path_request = {**arguments, "literal": ["archive"]}
+    path_default = await _literal_wire_reply(session, path_request)
+    path_balanced = await _literal_wire_reply(
+        session, {**path_request, "balance_paths": True}
+    )
+    assert path_balanced["exact_match_count"] == path_default["exact_match_count"]
+    assert {row["path"] for row in assert_records(path_balanced["occurrences"])} == {
+        "src/archive.py",
+        "tests/test_archive.py",
+    }
+    assert path_balanced["selection_order"] == "round-robin-by-path-and-literal"
+    assert_literal_returned_counts(path_balanced)
+
+
+async def _assert_literal_wire_invalid(
+    session: ClientSession, arguments: dict[str, object]
+) -> None:
+    for invalid in (
+        {"paths": ["src/archive.py"], "result_mode": "member"},
+        {"result_mode": "scope"},
+        {"literal": "ZipInfo"},
+        {"literal": ["ZipInfo", "ZipInfo"]},
+        {"literal": [f"term{index}" for index in range(9)]},
+        {"balance_paths": "true"},
+        {"balance_paths": 1},
+        {
+            "paths": ["src/archive.py"],
+            "result_mode": "member",
+            "literal": "ZipInfo",
+            "balance_paths": True,
+        },
+    ):
+        reply = await session.call_tool("source_observation", {**arguments, **invalid})
+        assert reply.is_error is True
+
+
 def _assert_literal_wire_schema(tool: Tool) -> None:
     properties = assert_object(tool.input_schema["properties"])
     assert set(properties) == {
@@ -776,7 +815,12 @@ def _assert_literal_wire_schema(tool: Tool) -> None:
         "presentation",
         "byte_range",
         "max_bytes",
+        "balance_paths",
     }
+    balance = assert_object(properties["balance_paths"])
+    assert balance["type"] == "boolean"
+    assert balance["default"] is False
+    assert "balance_paths" not in assert_array(tool.input_schema["required"])
     assert assert_object(properties["result_mode"])["enum"] == [
         "member",
         "scope",
@@ -904,17 +948,8 @@ def test_real_mcp_literal_set_wire_preserves_counts_context_and_edits(
                         baseline = native
                     assert native == baseline
                 assert baseline is not None
-                for invalid in (
-                    {"paths": ["src/archive.py"], "result_mode": "member"},
-                    {"result_mode": "scope"},
-                    {"literal": "ZipInfo"},
-                    {"literal": ["ZipInfo", "ZipInfo"]},
-                    {"literal": [f"term{index}" for index in range(9)]},
-                ):
-                    reply = await session.call_tool(
-                        "source_observation", {**arguments, **invalid}
-                    )
-                    assert reply.is_error is True
+                await _assert_literal_path_balance(session, arguments)
+                await _assert_literal_wire_invalid(session, arguments)
                 source.write_text(
                     "def archive():\n    return 'café ZipInfo.zip'\n", encoding="utf-8"
                 )

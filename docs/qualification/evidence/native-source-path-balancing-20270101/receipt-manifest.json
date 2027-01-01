@@ -135,5 +135,29 @@
     "chunks": [
       "hm-balance-preflight.log.00.zlib.b64"
     ]
+  },
+  {
+    "source": "hm-next-ci-fix-tests.log",
+    "original_sha256": "585be1a0d036455f5e638f21ba9918683becc86f46f2ce6db26adf30e9c8d052",
+    "sanitized_sha256": "585be1a0d036455f5e638f21ba9918683becc86f46f2ce6db26adf30e9c8d052",
+    "chunks": [
+      "hm-next-ci-fix-tests.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-ci-fix-final2.log",
+    "original_sha256": "40b1a9e81b96e3578a098c8d8aa087995cbc03e6567c4c66a553f57df27e39da",
+    "sanitized_sha256": "40b1a9e81b96e3578a098c8d8aa087995cbc03e6567c4c66a553f57df27e39da",
+    "chunks": [
+      "hm-next-ci-fix-final2.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-next-ci-fix-ty.log",
+    "original_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "sanitized_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "chunks": [
+      "hm-next-ci-fix-ty.log.00.zlib.b64"
+    ]
   }
 ]

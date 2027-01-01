@@ -51,3 +51,16 @@ paths before opening state for the newly admitted multi-file modes.
 59 final focused tests repassed (including all 17 malformed selector
 cases, native SDK interop and catalog/prose tests). Full ty/Pyright/
 preflight pass, zero complexity debt. No changes to valid observations.
+
+Hosted CI correction, PR #869 run 53169805200, shard 1 job 164649458301:
+test_real_mcp_literal_set_wire_preserves_counts_context_and_edits
+failed its exact input-property set assertion because the intentionally
+added optional balance_paths property was not yet in the wire-schema
+test allowlist (1 failed, 2754 passed on that shard). No source evidence
+failure. Add precisely that field to the existing exact-set assertion,
+assert boolean type/default false/not required, and retain every
+existing check. Strengthen the real native stdio test with an actual
+balanced cross-file query, exact count parity and strict bad boolean
+and wrong-mode requests. No production, scope, or verification gate
+change. 70 focused tests passed and the extracted-helper final wire
+test passed separately; ty and Ruff clean. New exact-head CI required.
