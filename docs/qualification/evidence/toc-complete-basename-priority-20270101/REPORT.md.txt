@@ -1,0 +1,55 @@
+Exact literal indexed Markdown basename candidates before partial links
+2027-01-01. Local implementation base 8b0c8dccd411899179638a5a0a800b39adcdd47d,
+tree 447a8ef3b33dd097aa7c216dab200ac6328dcfa8 (PR #866).
+Public workload 1afcecf62ea11e561963e93c83856a0001f023bd Git source archive,
+whose curated docs/README.md catalog is excluded by export-ignore.
+
+Three real dedicated documents were not returned by the existing TOC
+fallback because a generic partial authored link to DEPENDENCY_EVIDENCE
+prevented indexed basename fallback:
+- docs/reference/PYTHON_UV_MANIFEST_EVIDENCE.md
+- docs/reference/FILESYSTEM_LIFECYCLE_EVIDENCE.md
+- docs/reference/DEPENDENCY_PROJECTION.md
+
+All requested terms occur in the indexed basename, yet unrelated
+partial rows crowded the result and one irrelevant target read occurred.
+For partial authored groups with displayed links, check the existing
+bounded visible indexed Markdown basename projection for complete
+literal term coverage only. At least two terms. If found, present up to
+two complete path candidates, omit partial authored rows explicitly
+(counted), and skip their unrelated target reads. Complete authored
+matches retain precedence. No inferred authored link, section content,
+rendered anchor, semantic match or completeness claim. Path ambiguity,
+visibility, candidate cap and negative-evidence status retained.
+No new index/cache/source owner, or default surface change.
+
+48 paired native observations (three alternating rounds, two CPU cores).
+Decoded MCP text and structured content equality verified.
+Local token proxy, NOT provider billing:
+case              CLI O old/new   MCP O old/new  CLI cl old/new  MCP cl old/new
+3 exact paths      1279/656        1280/654        1259/636       1258/632
+fragment control   539/539         538/538        529/529        527/527
+partial control    590/590         589/589        572/572        570/570
+unknown control    325/325         325/325        317/317        316/316
+First-answer reduction 48.7% CLI, 48.9% MCP o200k.
+Median CLI wall ms 692.14/568.33; warm MCP 51.64/29.13.
+Neutral/negative latency controls retained: partial CLI 647.26/648.72,
+partial MCP 24.56/35.17, unknown CLI 581.99/608.87. No general speed claim.
+
+Guided independent low/high agents: old first response lacked all
+three paths, followed by one targeted filesystem listing of 37 output
+tokens; candidate first native answer contained all paths without followup.
+Both 2→1 observations, 1316→656 local o200k output tokens (-50.2%).
+Narrow shell file listing alone was still only 37 tokens: cheaper when
+one already knows a filename pattern. Preserve that negative comparison.
+No voluntary use/real registered host claim.
+
+Two new baseline regressions fail against the correct pinned source
+and pass candidate; initial baseline test invocation accidentally
+loaded candidate via pytest root and is retained as invalid setup result.
+200 integrated tests passed. Type-check environment setup failure
+retained (worktree did not have venv; rerun explicitly selects existing
+Python environment and passes). Raw receipts, logs, SHA256 identities,
+and scripts with role placeholder paths retained. Reconstruct sanitized
+receipt by concatenating chunks, base64 decode, then zlib decompress.
+This work does not edit caller, source-test or parallel agent surfaces.

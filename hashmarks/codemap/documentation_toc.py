@@ -68,6 +68,14 @@ _QUESTION_WRAPPERS = (
 )
 
 
+def _locator_question(query: str) -> bool:
+    words = _WORD.findall(query.casefold())
+    return any(
+        prefix[0] == "where" and tuple(words[: len(prefix)]) == prefix
+        for prefix in _QUESTION_PREFIXES
+    )
+
+
 def _topic_terms(query: str) -> set[str]:
     words = _WORD.findall(query.casefold())
     for prefix in _QUESTION_PREFIXES:
@@ -298,11 +306,15 @@ def _topic_entries(
 
 
 def _indexed_document_paths(
-    source: RepositorySource, indexed: set[str], terms: set[str]
+    source: RepositorySource,
+    indexed: set[str],
+    terms: set[str],
+    *,
+    complete_only: bool = False,
 ) -> dict[str, object]:
     """Bounded literal basename locators, not an authored link or content claim."""
     # Require at least two meaningful literal terms and half the topic words.
-    threshold = max(2, (len(terms) + 1) // 2)
+    threshold = len(terms) if complete_only else max(2, (len(terms) + 1) // 2)
     ranked = []
     for path in indexed:
         if not path.lower().endswith((".md", ".markdown")):
@@ -353,7 +365,7 @@ class _SectionProjection:
         return observed
 
     def _candidate(
-        self, row: dict[str, object], terms: set[str]
+        self, row: dict[str, object], terms: set[str], *, locator_only: bool
     ) -> tuple[int, dict[str, object], bool] | None:
         path = str(row["target"])
         covered = _locator_terms(row) | _words(str(row.get("description", "")))
@@ -376,7 +388,10 @@ class _SectionProjection:
                 "declared_fragment": fragment,
                 "fragment_heading_line": heading_line,
             }
-        hit = _section_match(lines, missing, terms)
+        heading_hit = (
+            _complete_path_heading(lines, missing, missing) if locator_only else None
+        )
+        hit = heading_hit or _section_match(lines, missing, terms)
         if hit is None:
             return (0, {}, False)
         count, evidence = hit
@@ -388,6 +403,7 @@ class _SectionProjection:
                 "via_document": row["document"],
                 "via_line": row["line"],
                 **scope,
+                **({"locator_heading_only": True} if heading_hit else {}),
                 **evidence,
             },
             count == len(missing),
@@ -396,13 +412,15 @@ class _SectionProjection:
     def topic(self, group: dict[str, object]) -> None:
         if group["selection"] != "bounded-partial":
             return
-        terms = _topic_terms(str(group["query"]))
+        query = str(group["query"])
+        terms = _topic_terms(query)
+        locator_only = _locator_question(query)
         candidates = _section_candidates(group)
         best: tuple[int, dict[str, object]] = (0, {})
         examined = 0
         unqualified_fragments = 0
         for row in list(candidates.values())[:_SECTION_TOPIC_LIMIT]:
-            result = self._candidate(row, terms)
+            result = self._candidate(row, terms, locator_only=locator_only)
             if result is None:
                 continue
             examined += 1
@@ -411,6 +429,7 @@ class _SectionProjection:
             if count > best[0]:
                 best = (count, evidence)
             if complete:
+                _retain_heading_locator(group, row, evidence)
                 break
         if candidates:
             group["section_followthrough"] = {
@@ -428,11 +447,37 @@ class _SectionProjection:
                 ),
             }
 
-    def path_topic(self, group: dict[str, object], indexed: set[str]) -> None:
-        """Fallback only when the authored topic projection gives no link."""
-        if group["selection"] != "bounded-partial" or any(
+    def exact_path_topic(self, group: dict[str, object], indexed: set[str]) -> None:
+        """Prefer complete indexed basename locators over partial authored links."""
+        if group["selection"] != "bounded-partial" or not any(
             row["kind"] == "declared-local-link"
             for row in cast("list[dict[str, object]]", group["entries"])
+        ):
+            return
+        terms = _topic_terms(str(group["query"]))
+        if len(terms) < 2:
+            return
+        paths = _indexed_document_paths(self.source, indexed, terms, complete_only=True)
+        if not paths["shown"]:
+            return
+        # The complete path locator is not a content match or authored link.
+        # Preserve the count of omitted partial matches, not a false absence.
+        paths["selection"] = "all-literal-basename-terms"
+        group["path_candidates"] = paths
+        group["omitted_matching_entries"] = cast(
+            "int", group["omitted_matching_entries"]
+        ) + len(cast("list[dict[str, object]]", group["entries"]))
+        group["entries"] = []
+
+    def path_topic(self, group: dict[str, object], indexed: set[str]) -> None:
+        """Fallback only when the authored topic projection gives no link."""
+        if (
+            "path_candidates" in group
+            or group["selection"] != "bounded-partial"
+            or any(
+                row["kind"] == "declared-local-link"
+                for row in cast("list[dict[str, object]]", group["entries"])
+            )
         ):
             return
         terms = _topic_terms(str(group["query"]))
@@ -490,6 +535,21 @@ class _SectionProjection:
             "entries": [best[1]] if best[0] else [],
             "negative_evidence_admissible": False,
         }
+
+
+def _retain_heading_locator(
+    group: dict[str, object], row: dict[str, object], evidence: dict[str, object]
+) -> None:
+    if evidence.get("locator_heading_only") is not True:
+        return
+    # One joint literal link+heading locator covers every topic term.
+    # Unexamined alternatives remain counted, not asserted absent.
+    group["omitted_matching_entries"] = (
+        cast("int", group["omitted_matching_entries"])
+        + len(cast("list[dict[str, object]]", group["entries"]))
+        - 1
+    )
+    group["entries"] = [row]
 
 
 def _section_candidates(
@@ -566,7 +626,7 @@ def _section_windows(
 def _complete_path_heading(
     lines: list[tuple[int, str]], missing: set[str], terms: set[str]
 ) -> tuple[int, dict[str, object]] | None:
-    """A complete authored heading is sufficient literal path-context evidence."""
+    """An authored heading covering all required literal terms, not body evidence."""
     for line, text in lines:
         if (marker := _HEADING.match(text)) is None:
             continue
@@ -668,7 +728,9 @@ def documentation_toc(
     ]
     expansion = _SectionProjection(source, known)
     for group in groups:
-        expansion.topic(group)
+        expansion.exact_path_topic(group, indexed)
+        if "path_candidates" not in group:
+            expansion.topic(group)
     for group in groups:
         expansion.path_topic(group, indexed)
     return {
