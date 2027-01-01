@@ -1,0 +1,9 @@
+# Receipt
+
+## Current
+
+Receipt offsets are zero-based.
+
+## Archive
+
+Receipt offsets are one-based.

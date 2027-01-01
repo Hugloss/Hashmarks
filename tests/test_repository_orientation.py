@@ -584,3 +584,95 @@ def test_toc_section_ranking_counts_link_and_excerpt_coverage(tmp_path: Path) ->
     evidence = assert_records(assert_object(toc["section_followthrough"])["entries"])[0]
     assert evidence["path"] == "docs/receipt.md"
     assert evidence["additional_literal_terms"] == ["coordinates"]
+
+
+def test_toc_fragment_links_keep_distinct_section_provenance_and_shared_read(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n- [Receipt current](receipt.md#current)\n- [Receipt archive](receipt.md#archive)\n",
+    )
+    _write(
+        tmp_path,
+        "docs/receipt.md",
+        "# Receipt\n## Current\nReceipt offsets are zero-based.\n## Archive\nReceipt offsets are one-based.\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.context.orient(
+                toc_query=["receipt current offsets", "receipt archive offsets"]
+            )
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["docs/README.md", "docs/receipt.md"]
+        topics = assert_records(assert_object(result["documentation_toc"])["topics"])
+        for group, fragment, clause, via in zip(
+            topics,
+            ["current", "archive"],
+            ["zero-based", "one-based"],
+            [2, 3],
+            strict=True,
+        ):
+            hit = assert_records(
+                assert_object(group["section_followthrough"])["entries"]
+            )[0]
+            assert hit["declared_fragment"] == fragment
+            assert hit["via_line"] == via
+            assert hit["target_scope"] == "literal-heading-section-not-rendered-anchor"
+            assert clause in str(hit["authored_excerpt"])
+        both = assert_object(
+            cm.context.orient(toc_query="receipt offsets")["documentation_toc"]
+        )
+        hit = assert_records(assert_object(both["section_followthrough"])["entries"])[0]
+        assert hit["via_line"] == 2 and hit["heading"] == "Current"
+        assert "zero-based" in str(hit["authored_excerpt"])
+
+
+def test_toc_unverified_or_duplicate_fragment_does_not_scan_other_sections(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "docs/README.md", "# Topics\n- [Receipt](receipt.md#current)\n")
+    _write(
+        tmp_path,
+        "docs/receipt.md",
+        "# Receipt\n## Other\nReceipt offsets are one-based.\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        for text in (
+            "# Receipt\n## Other\nReceipt offsets are one-based.\n",
+            "# Receipt\n## Current\nReceipt offsets are zero-based.\n## Current\nReceipt offsets are one-based.\n",
+        ):
+            _write(tmp_path, "docs/receipt.md", text)
+            cm.index.sync()
+            toc = assert_object(
+                cm.context.orient(toc_query="receipt offsets")["documentation_toc"]
+            )
+            group = assert_object(toc["section_followthrough"])
+            assert group["entries"] == []
+            assert group["unqualified_fragment_link_targets"] == 1
+            assert group["negative_evidence_admissible"] is False
+
+
+def test_toc_fragment_scope_does_not_cross_hidden_or_oversized_boundary(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "docs/README.md", "# Topics\n- [Receipt](receipt.md#current)\n")
+    with CodeMap(tmp_path) as cm:
+        for boundary in ("## " + "x" * 250 + "\n", "```\n## Hidden\n```\n"):
+            _write(
+                tmp_path,
+                "docs/receipt.md",
+                "# Receipt\n## Current\nNo data here.\n"
+                + boundary
+                + "Receipt offsets are one-based.\n",
+            )
+            cm.index.sync()
+            toc = assert_object(
+                cm.context.orient(toc_query="receipt offsets")["documentation_toc"]
+            )
+            assert assert_object(toc["section_followthrough"])["entries"] == []

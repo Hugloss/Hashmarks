@@ -1,0 +1,52 @@
+Authored fragment provenance: do not quote an archive through a current link
+2027-01-01
+
+Baseline c646fc7ebb2647c4802a1faf784f3ba11bce03a9,
+tree 287324f8a9d0d9c7f7fda33bd9207573dac10a0f (PR #832 prospective).
+The original one-hop projection from #829 deduplicated local Markdown
+links by target file only, and scanned the whole file even if the
+chosen link declared a fragment. Two authored links in the retained
+synthetic fixture point to the same receipt.md: #current and #archive.
+The query "receipt offsets" contains neither version. Old native CLI
+and SDK MCP both associated an Archive clause ("Receipt offsets are
+one-based.") with the Current link's via_line 3. The bytes were real;
+the link provenance was misleading. This was an actual reproduced
+native failure, not a rendered-anchor claim.
+
+Correction: preserve path + declared fragment candidate identity, while
+the existing shared read dictionary stays keyed by member path. When
+a fragment is present, only a unique observed ATX heading's authored
+label matching the literal fragment case-insensitively may qualify a
+bounded lexical section. Do not generate renderer slugs or assert the
+link is rendered correctly. Stop at a heading of equal/higher rank
+(including one with an oversized label) or at a gap in admitted source
+lines. Unmatched/duplicate fragment targets count as unqualified and
+withhold the context; other visible candidate locators remain. Non-
+fragment links still have the existing one-hop file-wide lexical context
+and all negative/ownership/rendered-anchor authority remains inadmissible.
+No new cache or extra source read: grouped Current/Archive test proves
+one catalog + one target member capture; each selected source excerpt
+carries the declared fragment and its literal heading line.
+
+Actual native pair (same code corpus and state, 2 CPU cores, Python
+3.11.18, MCP SDK 2.2.0) single query + grouped current/archive queries,
+CLI and MCP. Old unqualified association reproduced; candidate returned
+Current zero-based via current line and Archive one-based via archive line
+with the correct literal heading scope. All exact excerpt line spans
+match fixture bytes, SDK JSON mirrors structured content.
+Local tiktoken o200k_base proxy:
+single CLI 477->505; single MCP 476->504;
+grouped CLI 744->795; grouped MCP 744->795.
+Small additional output cost for explicit correct provenance; not a
+token- or wall-time-saving claim. Narrow shell heading/line search
+of the known file costs only 26 estimated tokens. Actual agent
+confusion/host preference not tested. No universal savings claim.
+
+Three new regressions fail pinned baseline; all pass candidate. Controls:
+duplicate/unmatched fragment, oversized or opaque-boundary gap, shared
+member reads, preserved file-wide real public source range receipt and
+state-axis clauses with no fragment. Local 19 orientation tests and
+75 integrated tests passed; type/Ruff clean. Raw before, intermediate,
+final, no-fragment, negative baseline test and shell receipts retained
+plus exact fixture and SHA256. Concatenate manifest-listed compressed
+base64 parts in order, decode and zlib-decompress to reproduce hashes.

@@ -272,7 +272,10 @@ matching excerpt from a linked Markdown document, with its source revision,
 heading and exact physical lines. Include the distinguishing concept in your
 topic (for example `source range receipts coordinates`) when you need more
 than a locator. The bounded one-hop excerpt is not a synthesized answer or
-proof of absence; use Source or direct reading if it is insufficient.
+proof of absence; use Source or direct reading if it is insufficient. When a link declares a fragment, the excerpt is restricted to a unique
+literal heading match among observed Markdown headings, not a rendered
+anchor. Unmatched, duplicate or interrupted section evidence is withheld
+rather than quoting another version of a rule through that fragment.
 Each entry names its source document and physical line; source revisions,
 omissions, unavailable documents and any declared (not verified) fragment are
 separate. Links only nominate indexed, policy-visible repository paths and

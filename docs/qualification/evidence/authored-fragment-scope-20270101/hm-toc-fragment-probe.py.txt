@@ -1,0 +1,42 @@
+"""Reproduce the file-wide quote associated with a different fragment."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,corpus,state,out=map(Path,sys.argv[1:6])
+queries=[["receipt offsets"],["receipt current offsets","receipt archive offsets"]]
+records=[];cmd=[str(new/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state)]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def record(arm,tr,i,start,text,structured=None):
+ row={"arm":arm,"transport":tr,"query_case":i,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row);out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+ p=json.loads(text)["documentation_toc"]
+ topics=p["topics"] if i else [p]
+ for j,t in enumerate(topics):
+  hit=t["section_followthrough"]["entries"][0]
+  source=(corpus/hit["path"]).read_text().splitlines()
+  assert "\n".join(source[hit["start_line"]-1:hit["end_line"]])==hit["authored_excerpt"]
+  if arm=="new":
+   assert hit["target_scope"]=="literal-heading-section-not-rendered-anchor"
+   assert hit["declared_fragment"]==("archive" if j else "current")
+   assert ("one-based" if j else "zero-based") in hit["authored_excerpt"]
+   assert hit["via_line"]==4 if j else hit["via_line"]==3
+  elif i==0:
+   assert hit["via_line"]==3 and hit["heading"]=="Archive"
+def cli(i,arm):
+ args=[a for q in queries[i] for a in ("--toc",q)]
+ start=time.perf_counter_ns();r=subprocess.run([*cmd,"orient",*args],cwd=corpus,env=env(arm),capture_output=True,check=True)
+ record(arm,"cli",i,start,r.stdout.decode())
+async def mcp(i,arm):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","repository_context"],cwd=str(corpus),env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   start=time.perf_counter_ns();reply=await c.call_tool("repository_context",{"result_mode":"toc","toc_query":queries[i][0] if not i else queries[i]})
+   assert not reply.is_error,reply
+   assert json.loads(reply.content[0].text)==reply.structured_content
+   record(arm,"mcp",i,start,reply.content[0].text,reply.structured_content)
+for i in range(2):
+ for arm in (("old","new") if i==0 else ("new","old")):
+  cli(i,arm);asyncio.run(mcp(i,arm))
