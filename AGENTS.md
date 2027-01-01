@@ -33,7 +33,7 @@ for the measurement required before a structural change.
 repository commands. `hashmarks/codemap/` implements indexing and queries.
 
 - Read a known path directly. For an exact symbol, try `hashmarks find git_overlay_paths`; for an explicit Python CLI flag, use `hashmarks find --limit 2 -- --plain` (positive source/test spelling witnesses, not runtime ownership).
-- For a known exact symbol when you need its body, direct call destinations and test witnesses together, try `hashmarks structural-locality path.py::qualname --result-mode member` (or native MCP with the same mode). Use direct read for source-only questions.
+- For a known Python symbol plus source/test edits, prefer `hashmarks find SYMBOL --result-mode source-tests` before broad file reads (or native MCP `find` with that mode). Use targeted shell if the bounded evidence is insufficient. With an exact path::qualname use `structural-locality` with the same mode. Choose `member-brief` when callers, callees or registration sites matter; use a direct read for source-only questions.
 - For an unknown owner or relevant test question, try `hashmarks task-evidence "why is Git status missing?" --brief` or MCP `task_evidence` with that question and `view="brief"`. A CLI `--save-full PATH` exports the same observation's portable baseline; in MCP pass its retained `next_reference` unchanged to `post_change(view="brief")` on the same server. Read targeted source when evidence remains incomplete or ambiguous.
 - Use `make init` for setup. Check the affected behavior with focused tests or
   `make dev-check-batch DEV_BATCH=N`.

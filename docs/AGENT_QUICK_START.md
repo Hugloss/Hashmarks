@@ -1,7 +1,10 @@
 # Agent quick-start
 
-Use a direct read when you know the file. If you know the symbol but not its
-path, use `hashmarks find total` or MCP `find` with `query="total"`.
+Use a direct read when you know the file and only need source. If you know
+the symbol but not its path, use `hashmarks find total` or MCP `find` with
+`query="total"`. For a known Python symbol plus source/test edits, prefer
+`find SYMBOL --result-mode source-tests` before broad file reads; use targeted
+shell when the bounded evidence is insufficient.
 The examples below use illustrative public fixture paths; substitute your own
 repository's paths, symbols and questions. Run from that repository or select
 it with `--workspace`.

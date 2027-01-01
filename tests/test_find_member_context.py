@@ -195,3 +195,23 @@ def test_find_member_brief_rejects_its_own_schema_drift(
         pytest.raises(RuntimeError, match="operation response schema drift"),
     ):
         cm.context.find_member_brief("price_total", limit=20)
+
+
+def test_find_member_context_rejects_nonmember_modes_before_lookup(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    import pytest
+
+    _fixture(tmp_path)
+    with (
+        CodeMap(tmp_path) as cm,
+        patch.object(cm.search, "packet", wraps=cm.search.packet) as lookup,
+    ):
+        for mode in ("default", "unknown"):
+            with pytest.raises(
+                ValueError, match="requires member-brief or source-tests"
+            ):
+                cm.context.find_member_brief("price_total", limit=20, result_mode=mode)
+        lookup.assert_not_called()
