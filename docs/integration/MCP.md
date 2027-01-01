@@ -1128,7 +1128,15 @@ and three new member reads across the request may contribute one exact
 excerpt per topic (up to three physical lines, 512 UTF-8 bytes). Excerpts
 identify the source revision, nearest observed ATX heading, physical lines
 and originating local link. Only literal matching is scored; no completeness,
-semantic authority, recursive links or negative evidence is inferred.
+semantic authority, recursive links or negative evidence is inferred. For
+a link with a declared fragment, follow-through requires one observed ATX
+heading whose label exactly matches the literal fragment case-insensitively;
+no generated slug or rendered-anchor inference. Section context stops at
+the next heading of equal/higher rank or excluded source-line gap. Ambiguous
+or unmatched fragment links withhold excerpts and are counted explicitly.
+Different fragments of one target preserve link provenance and share the
+same member byte capture. A link without a fragment uses file-wide literal
+context, not section or governing-rule authority.
 
 Tool selection is intentionally phase-specific rather than interchangeable: use `repository_context` for broad orientation, `find` when an exact path/symbol/name is already known, `task_evidence` when a behavior/task needs semantic localization or ownership evidence, and `change_impact` after explicit changed paths exist. `task_evidence` is deliberately stronger than raw text search for that semantic case: one bounded packet separates supporting retrieval from ownership authority, preserves ambiguity, carries source evidence or an exact next-read, selects verification evidence/plan, and reports freshness. These descriptions are exposed through the native MCP catalog so hosts can choose the existing semantic owner without a Hashmarks-owned planner or workflow layer.
 

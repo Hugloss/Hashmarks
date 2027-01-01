@@ -1,0 +1,58 @@
+{
+  "hm-toc-fragment-before.json": {
+    "bytes": 1694,
+    "sha256": "a34ae6465ff0a04737054be78ca9f676b365ccd7b0e76641d0f1d003da623f34",
+    "original_sha256": "ebc8e398529a032dce3492bbae8860c820cb20804c74a6d7907657646fb30594",
+    "parts": [
+      "hm-toc-fragment-before.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-fragment-after.json": {
+    "bytes": 1812,
+    "sha256": "e17dbb712e55499caff9924da185b9b333a4b993bf34c8d8b165e93ae5b0adae",
+    "original_sha256": "a2174e63d3d4a7419002ca3430b9df65ef45d64d689756163f814cb128cd9cbc",
+    "parts": [
+      "hm-toc-fragment-after.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-fragment-paired.json": {
+    "bytes": 29915,
+    "sha256": "5c504401271c4d96dea7ab0f9d424787ec4dee9bc77497996c6241e319da36ac",
+    "original_sha256": "474102c056e240be9e6527ddd718c0657fd0136b10ce1ed0934e4255c7dafdb8",
+    "parts": [
+      "hm-toc-fragment-paired.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-fragment-final.json": {
+    "bytes": 30040,
+    "sha256": "1ff9132293f352bbb7f99f2f02b059107249bf2c45a94034f20bcf40aa4153a1",
+    "original_sha256": "01253b5d2fe966619f3d4d1960dc3e09f9a3271507f1d578ae126be5989ad300",
+    "parts": [
+      "hm-toc-fragment-final.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-fragment-no-fragment-control.json": {
+    "bytes": 5259,
+    "sha256": "900037759b334ea95b748eab9acca12fd7a7489f0efdc2432dfdae3f72052594",
+    "original_sha256": "dc1883e9ed47005778565ad254c02252304ae630251d3ce69b18c7b169dcf5b8",
+    "parts": [
+      "hm-toc-fragment-no-fragment-control.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-fragment-baseline-tests.log": {
+    "bytes": 2046,
+    "sha256": "bdfcf13a14e5a6a9dee55cb9bb54bae5eafe10ffb311f810ec017de4832e89fa",
+    "original_sha256": "bdfcf13a14e5a6a9dee55cb9bb54bae5eafe10ffb311f810ec017de4832e89fa",
+    "parts": [
+      "hm-toc-fragment-baseline-tests.log.00.zlib.b64"
+    ]
+  },
+  "hm-toc-fragment-shell.txt": {
+    "bytes": 93,
+    "sha256": "2f63a4ae248c97737a0e1e352e3ebfa45c146dbf5d827350d8428b3b2991cfb9",
+    "original_sha256": "2f63a4ae248c97737a0e1e352e3ebfa45c146dbf5d827350d8428b3b2991cfb9",
+    "parts": [
+      "hm-toc-fragment-shell.txt.00.zlib.b64"
+    ]
+  }
+}

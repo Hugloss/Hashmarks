@@ -219,6 +219,18 @@ class _SectionProjection:
         if observed is None:
             return None
         doc, lines = observed
+        fragment = str(row.get("declared_fragment", ""))
+        scope: dict[str, object] = {}
+        if fragment:
+            scoped = _literal_fragment_scope(lines, fragment)
+            if scoped is None:
+                return (0, {"unqualified_fragment": True}, False)
+            lines, heading_line = scoped
+            scope = {
+                "target_scope": "literal-heading-section-not-rendered-anchor",
+                "declared_fragment": fragment,
+                "fragment_heading_line": heading_line,
+            }
         hit = _section_match(lines, missing, terms)
         if hit is None:
             return (0, {}, False)
@@ -230,6 +242,7 @@ class _SectionProjection:
                 "member_revision": doc["member_revision"],
                 "via_document": row["document"],
                 "via_line": row["line"],
+                **scope,
                 **evidence,
             },
             count == len(missing),
@@ -242,12 +255,14 @@ class _SectionProjection:
         candidates = _section_candidates(group)
         best: tuple[int, dict[str, object]] = (0, {})
         examined = 0
+        unqualified_fragments = 0
         for row in list(candidates.values())[:_SECTION_TOPIC_LIMIT]:
             result = self._candidate(row, terms)
             if result is None:
                 continue
             examined += 1
             count, evidence, complete = result
+            unqualified_fragments += int(evidence.get("unqualified_fragment") is True)
             if count > best[0]:
                 best = (count, evidence)
             if complete:
@@ -261,17 +276,66 @@ class _SectionProjection:
                 "line_limit": _SECTION_LINES,
                 "entries": [best[1]] if best[0] else [],
                 "negative_evidence_admissible": False,
+                **(
+                    {"unqualified_fragment_link_targets": unqualified_fragments}
+                    if unqualified_fragments
+                    else {}
+                ),
             }
 
 
-def _section_candidates(group: dict[str, object]) -> dict[str, dict[str, object]]:
-    candidates: dict[str, dict[str, object]] = {}
+def _section_candidates(
+    group: dict[str, object],
+) -> dict[tuple[str, str], dict[str, object]]:
+    candidates: dict[tuple[str, str], dict[str, object]] = {}
     for row in cast("list[dict[str, object]]", group["entries"]):
         if row["kind"] == "declared-local-link" and str(row["target"]).lower().endswith(
             (".md", ".markdown")
         ):
-            candidates.setdefault(str(row["target"]), row)
+            candidates.setdefault(
+                (str(row["target"]), str(row.get("declared_fragment", ""))), row
+            )
     return candidates
+
+
+def _literal_fragment_scope(
+    lines: list[tuple[int, str]], fragment: str
+) -> tuple[list[tuple[int, str]], int] | None:
+    """One exact literal heading label; not a rendered-fragment resolver."""
+    headings = [
+        (pos, line, marker)
+        for pos, (line, text) in enumerate(lines)
+        if (marker := _HEADING.match(text))
+    ]
+    matches = [
+        (pos, heading)
+        for pos, line, marker in headings
+        if (heading := _heading_entry(marker, line)) is not None
+        and str(heading["label"]).casefold() == fragment.casefold()
+    ]
+    if len(matches) != 1:
+        return None
+    start, heading = matches[0]
+    level = cast("int", heading["level"])
+    end = next(
+        (
+            pos
+            for pos, _line, marker in headings
+            if pos > start and len(marker["level"]) <= level
+        ),
+        len(lines),
+    )
+    # Do not silently cross source lines the conservative syntax observer
+    # excluded; an unseen heading boundary cannot qualify the fragment.
+    end = next(
+        (
+            pos
+            for pos in range(start + 1, end)
+            if lines[pos][0] != lines[pos - 1][0] + 1
+        ),
+        end,
+    )
+    return lines[start:end], cast("int", heading["line"])
 
 
 def _section_windows(
@@ -373,7 +437,7 @@ def documentation_toc(
     for group in groups:
         expansion.topic(group)
     return {
-        "scope": "bounded authored ATX headings, list-item local links and optional one-hop matching line context; not semantic ownership or rendered anchors",
+        "scope": "bounded authored ATX headings, list-item local links and optional file-wide or literal-fragment one-hop line context; not semantic ownership or rendered anchors",
         "documents": documents,
         **(
             {"section_documents": list(expansion.target_reads.values())}
