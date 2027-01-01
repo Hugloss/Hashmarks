@@ -16,7 +16,12 @@ MCP: `find({"query":"locality_target_parts","result_mode":"source-tests"})`.
 Use `member-brief` instead when callers, callees or possible registration
 sites matter; `source-tests` keeps the exact source and bounded test evidence
 while explicitly omitting those relationships. When a complete exact test
-body is available, weaker file-import path rows are counted but not repeated.
+body is available, weaker file-import path rows are counted but not repeated. If the selected test body exceeds the source bound, the response may
+instead show exact bounded physical lines around its already-observed call
+or option witness, including visible truncation. No second source read is
+needed for that context. The source-tests view keeps the test path/revision
+and line context; the full line receipt remains in member-brief. A witness
+line is not necessarily an assertion or a complete test.
 If the bounded exact lookup has one source-visible indexed Python declaration
 and no omissions, the same request refreshes the repository, rechecks Find,
 and includes a source/test focus or the existing structural member brief. Unlike plain Find, it avoids a

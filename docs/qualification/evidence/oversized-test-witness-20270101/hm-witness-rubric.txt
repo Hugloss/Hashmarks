@@ -1,0 +1,8 @@
+Synthetic frozen fixture: core.py::calculate_total returns value+1.
+tests/test_core.py::test_total at declaration lines 5–506;
+parametrize value [2,4] at line 4; real assertion line 506:
+    assert total(value) == value + 1
+If desired increment becomes two, adjust source return to value+2 and
+assertion to value+2 while preserving parameterization and irrelevant setup.
+Four required facts: exact source locator/body, exact test locator, exact
+current assertion and logical proposed matching change; no test run/edits.

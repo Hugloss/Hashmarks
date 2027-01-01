@@ -1155,7 +1155,17 @@ direct test callers and explicit source/test omissions, but drops caller
 and callee graphs and possible-reference locators. When the complete selected
 test is an exact static caller, weaker displayed file-import paths are counted
 as omitted; otherwise they remain visible. Use `member-brief` when you need
-those relationships, especially before moving or deleting code.
+those relationships, especially before moving or deleting code. When a selected
+test declaration exceeds the source token/byte bound, the exact member
+brief can include one witnessed physical line plus up to one adjacent line
+per side within the declaration, using the same admitted bytes and existing
+Source anchor and context projection. Bare-CR incompatible coordinates,
+unavailable or invalid source, and truncated display are explicit.
+The source-tests focus omits the duplicate exact line receipt while retaining
+the parent path/revision/witness line, line length and multiplicity, and
+the bounded context; absent display columns start at one and absent
+truncation flags are false. This does not imply the anchor line is an
+assertion, complete test coverage, or runtime binding.
 
 Find retains native declarations with the same display name on separate
 lines, for example overloaded methods supplied by an admitted SCIP producer.

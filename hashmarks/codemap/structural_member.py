@@ -30,6 +30,7 @@ from .structural_member_decorators import (
     attach_member_decorators,
     member_decorator_context,
 )
+from .structural_test_witness_context import attach_test_witness_context
 
 if TYPE_CHECKING:
     from .model import SyncResult
@@ -275,6 +276,7 @@ def _member_test_definition(
                 structure, path, name, cast("list[int]", packet["lines"]), raw=raw
             ),
         )
+    attach_test_witness_context(raw, member, observed)
     return observed
 
 

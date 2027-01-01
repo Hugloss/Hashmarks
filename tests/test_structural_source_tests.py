@@ -114,6 +114,22 @@ def test_source_tests_keeps_import_candidates_if_witness_body_omitted(
     assert witness["content_complete"] is False
     assert witness["content_omitted"] == "source-token-bound"
     assert "content" not in witness
+    excerpt = assert_object(witness["witness_excerpt"])
+    assert excerpt["state"] == "observed"
+    full = assert_object(assert_object(original["test_definition"])["witness_excerpt"])
+    assert excerpt["exact_line_receipt_omitted"] is True
+    assert (
+        excerpt["matching_physical_lines"]
+        == assert_object(full["line_anchor"])["matching_physical_lines"]
+    )
+    assert excerpt["line_bytes"] == assert_object(full["line_anchor"])["line_bytes"]
+    assert [
+        (row["line"], row["text"]) for row in assert_records(excerpt["context_excerpt"])
+    ] == [(row["line"], row["text"]) for row in assert_records(full["context_excerpt"])]
+    anchor = assert_records(excerpt["context_excerpt"])[-1]
+    assert anchor["text"] == "    assert total(value) == value + 1"
+    assert anchor["line"] == witness["witness_line"]
+    assert excerpt["execution_authority"] is False
 
 
 def test_source_tests_does_not_elevate_option_spelling_witness(tmp_path: Path) -> None:

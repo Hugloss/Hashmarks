@@ -1,0 +1,38 @@
+{
+  "corpus": {
+    "core.py": {
+      "file": "corpus-core.py.zlib.b64",
+      "bytes": 49,
+      "sha256": "185786c0cf30b2c243293185ea01490213e12452b3eb402f0ffa3e3a39b23331"
+    },
+    "tests/test_core.py": {
+      "file": "corpus-test_core.py.zlib.b64",
+      "bytes": 12939,
+      "sha256": "9353c26dddc9c15afc1f4d39cfd0506e73a380eb68f70b65de00788a4c52d128"
+    }
+  },
+  "multiline": {
+    "core.py": {
+      "file": "multiline-core.py.zlib.b64",
+      "bytes": 49,
+      "sha256": "185786c0cf30b2c243293185ea01490213e12452b3eb402f0ffa3e3a39b23331"
+    },
+    "tests/test_core.py": {
+      "file": "multiline-test_core.py.zlib.b64",
+      "bytes": 12963,
+      "sha256": "54a1826e816d02247b135e031af80dab80f8c101b1b570a90a6dc93d5c52714e"
+    }
+  },
+  "crlf": {
+    "core.py": {
+      "file": "crlf-core.py.zlib.b64",
+      "bytes": 49,
+      "sha256": "185786c0cf30b2c243293185ea01490213e12452b3eb402f0ffa3e3a39b23331"
+    },
+    "tests/test_core.py": {
+      "file": "crlf-test_core.py.zlib.b64",
+      "bytes": 13445,
+      "sha256": "4b7eeb13773c842d662237cc25758ab9099fa812badcf443398f18ad4eae294e"
+    }
+  }
+}

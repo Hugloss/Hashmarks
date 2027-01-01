@@ -1,0 +1,130 @@
+{
+  "hm-witness-before.json": {
+    "bytes": 3323,
+    "sha256": "f5d8a53413bf9d72ac53268abe643528d83580420703caffe93a7097016bcb85",
+    "original_sha256": "f5d8a53413bf9d72ac53268abe643528d83580420703caffe93a7097016bcb85",
+    "parts": [
+      "hm-witness-before.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-after.json": {
+    "bytes": 4109,
+    "sha256": "2067c1f0370b3cd0375fbfa37ac6d013f084562d734bba98fd921b2745dee26f",
+    "original_sha256": "2067c1f0370b3cd0375fbfa37ac6d013f084562d734bba98fd921b2745dee26f",
+    "parts": [
+      "hm-witness-after.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-cli.json": {
+    "bytes": 34791,
+    "sha256": "8f66cc27627f1962606f64b44b4e42a383ec0377e202c97578b9fca40b762478",
+    "original_sha256": "8f66cc27627f1962606f64b44b4e42a383ec0377e202c97578b9fca40b762478",
+    "parts": [
+      "hm-witness-cli.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-mcp.json": {
+    "bytes": 61878,
+    "sha256": "b3c15d7c44502076392d406e2b1d2bd9792f3e37c9e9cd8545baf124a6767e2e",
+    "original_sha256": "b3c15d7c44502076392d406e2b1d2bd9792f3e37c9e9cd8545baf124a6767e2e",
+    "parts": [
+      "hm-witness-mcp.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-final-cli.json": {
+    "bytes": 33554,
+    "sha256": "a13118b111eb0be43521221c24c94a7acde6f5ee7331f6ea89e935fd54a95911",
+    "original_sha256": "a13118b111eb0be43521221c24c94a7acde6f5ee7331f6ea89e935fd54a95911",
+    "parts": [
+      "hm-witness-final-cli.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-final-mcp.json": {
+    "bytes": 59526,
+    "sha256": "48cf3d660b594be9c7355897adee899ce0c4264781fa117ee2a8306fd46d979a",
+    "original_sha256": "48cf3d660b594be9c7355897adee899ce0c4264781fa117ee2a8306fd46d979a",
+    "parts": [
+      "hm-witness-final-mcp.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-real-before.json": {
+    "bytes": 4226,
+    "sha256": "47c047b3998ebe30027cd983c4adc77922a1e6489b4d66b3b231086485258ca3",
+    "original_sha256": "47c047b3998ebe30027cd983c4adc77922a1e6489b4d66b3b231086485258ca3",
+    "parts": [
+      "hm-witness-real-before.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-real-source.json": {
+    "bytes": 3201,
+    "sha256": "553b5705e24c431fe40de2b2eb72b36d77d8da916f43226c294eed836f1bc19d",
+    "original_sha256": "553b5705e24c431fe40de2b2eb72b36d77d8da916f43226c294eed836f1bc19d",
+    "parts": [
+      "hm-witness-real-source.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-real-after.json": {
+    "bytes": 5215,
+    "sha256": "4cc551b99a8091275e3e79f4d7f87f1952480d23aee8ae685030d5056cbde258",
+    "original_sha256": "4cc551b99a8091275e3e79f4d7f87f1952480d23aee8ae685030d5056cbde258",
+    "parts": [
+      "hm-witness-real-after.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-real-final.json": {
+    "bytes": 4754,
+    "sha256": "596447edb9a6e7f2c46a3d4ee03a8e0a50a03aa4867812d77ec9682c2c5bd76f",
+    "original_sha256": "596447edb9a6e7f2c46a3d4ee03a8e0a50a03aa4867812d77ec9682c2c5bd76f",
+    "parts": [
+      "hm-witness-real-final.json.00.zlib.b64"
+    ]
+  },
+  "hm-witness-agent-low-old.jsonl": {
+    "bytes": 4343,
+    "sha256": "ff6f954e9a2b9152f3e61e0bc9e9c2397c02b782c4b6425a387fbd9bc0e2c55b",
+    "original_sha256": "ff6f954e9a2b9152f3e61e0bc9e9c2397c02b782c4b6425a387fbd9bc0e2c55b",
+    "parts": [
+      "hm-witness-agent-low-old.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-agent-low-new.jsonl": {
+    "bytes": 4662,
+    "sha256": "a2a809c4dd5a81b47d73665c643fefe797ad1b666380045e399f2c8e2cc136c3",
+    "original_sha256": "a2a809c4dd5a81b47d73665c643fefe797ad1b666380045e399f2c8e2cc136c3",
+    "parts": [
+      "hm-witness-agent-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-agent-high-old.jsonl": {
+    "bytes": 4399,
+    "sha256": "2dedee16f9608d6331fb2d5b6d1d2377b5c7197ee49e852c2f5a70b4c6e7e2c5",
+    "original_sha256": "2dedee16f9608d6331fb2d5b6d1d2377b5c7197ee49e852c2f5a70b4c6e7e2c5",
+    "parts": [
+      "hm-witness-agent-high-old.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-agent-high-new.jsonl": {
+    "bytes": 4662,
+    "sha256": "4796ed3d1bd130ea6ade36c505b425db9884209b9cbe9b111f04c3f3303190b1",
+    "original_sha256": "4796ed3d1bd130ea6ade36c505b425db9884209b9cbe9b111f04c3f3303190b1",
+    "parts": [
+      "hm-witness-agent-high-new.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-final-agent-low-new.jsonl": {
+    "bytes": 4280,
+    "sha256": "dccd3799a86f14bc89377746616098636879ebf3638455849b3b92174475a971",
+    "original_sha256": "dccd3799a86f14bc89377746616098636879ebf3638455849b3b92174475a971",
+    "parts": [
+      "hm-witness-final-agent-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-final-agent-high-new.jsonl": {
+    "bytes": 4280,
+    "sha256": "260bcd03194558cb37c00164b155697fcc0efdf1b7a08e4238c8913ef4e6111d",
+    "original_sha256": "260bcd03194558cb37c00164b155697fcc0efdf1b7a08e4238c8913ef4e6111d",
+    "parts": [
+      "hm-witness-final-agent-high-new.jsonl.00.zlib.b64"
+    ]
+  }
+}

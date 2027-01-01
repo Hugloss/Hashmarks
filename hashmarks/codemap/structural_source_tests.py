@@ -12,6 +12,31 @@ def _fields(row: Mapping[str, Any], *names: str) -> dict[str, Any]:
     return {key: row[key] for key in names if key in row}
 
 
+def _focused_witness_excerpt(witness: Mapping[str, Any]) -> dict[str, Any]:
+    if witness.get("state") != "observed":
+        return dict(witness)
+    anchor = witness["line_anchor"]
+    rows = []
+    for row in witness["context_excerpt"]:
+        item = _fields(row, "line", "text")
+        if row["start_column"] != 1:
+            item["start_column"] = row["start_column"]
+        item.update(
+            {key: row[key] for key in ("truncated_left", "truncated_right") if row[key]}
+        )
+        rows.append(item)
+    return {
+        "state": "observed",
+        "coverage": "bounded-line-context-not-full-test",
+        **_fields(anchor, "line_bytes", "matching_physical_lines"),
+        "context_excerpt": rows,
+        "basis": "parent path/revision/witness_line; column 1 and no truncation unless shown",
+        "exact_line_receipt_omitted": True,
+        "negative_evidence_admissible": False,
+        "execution_authority": False,
+    }
+
+
 def _definition(row: Mapping[str, Any]) -> dict[str, Any]:
     result = _fields(
         row,
@@ -28,9 +53,12 @@ def _definition(row: Mapping[str, Any]) -> dict[str, Any]:
         "qualname",
         "basis",
         "witness_line",
+        "witness_excerpt",
         "test_selection_authority",
         "execution_authority",
     )
+    if excerpt := row.get("witness_excerpt"):
+        result["witness_excerpt"] = _focused_witness_excerpt(excerpt)
     if not row.get("content_complete"):
         result.update(
             _fields(row, "signature", "signature_preview", "signature_truncated")
