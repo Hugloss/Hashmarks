@@ -291,6 +291,7 @@ class TaskRetrievalProjection(TypedDict):
     supplemental_results: NotRequired[int]
     supplemental_authority: NotRequired[bool]
     option_witnesses: NotRequired[Mapping[str, object]]
+    candidate_call_witnesses: NotRequired[Mapping[str, object]]
 
 
 class TaskRetrievalDraft(TaskRetrievalProjection):

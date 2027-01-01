@@ -1,0 +1,45 @@
+"""Warm native old/new initial presentation and structured brief on the same corpus."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,old,corpus,state,out=(Path(x).resolve() for x in sys.argv[1:6])
+transport=sys.argv[6]
+queries=[
+ "retail invoice line quantities must be non-negative; signed inventory and historical refunds unchanged",
+ "retail invoice line quantities must be non-negative, canonical production owner and relevant tests; signed inventory and historical refunds unaffected",
+ "retail invoice line quantities must be non-negative; negative retail quantities raise ValueError quantity must be non-negative; signed inventory and historical refunds unchanged",
+]
+records=[]
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+cmd=[str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state)]
+def env(label):
+ return {**base_env,**({"PYTHONPATH":str(old)} if label=="old" else {})}
+def record(label,round,query,mode,start,text,structured=None):
+ row={"label":label,"round":round,"query":query,"mode":mode,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row)
+ out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+def cli(round):
+ for j,query in enumerate(queries):
+  for label in ("old","new") if (round+j)%2==0 else ("new","old"):
+   for mode in ("plain","brief"):
+    start=time.perf_counter_ns()
+    run=subprocess.run([*cmd,"task-evidence",query,"--"+mode],cwd=corpus,env=env(label),capture_output=True,check=True)
+    record(label,round,query,mode,start,run.stdout.decode())
+async def mcp(label,round):
+ params=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","find","--tool","task_evidence"],cwd=str(corpus),env=env(label))
+ async with stdio_client(params,errlog=sys.stderr) as (read,write):
+  async with ClientSession(read,write,read_timeout_seconds=120) as client:
+   await client.initialize()
+   assert not (await client.call_tool("find",{"query":"amount","limit":4})).is_error
+   for query in queries:
+    start=time.perf_counter_ns()
+    r=await client.call_tool("task_evidence",{"task":query,"view":"brief"})
+    assert not r.is_error,r
+    record(label,round,query,"brief",start,r.content[0].text,r.structured_content)
+for i in range(3):
+ if transport=="cli":cli(i)
+ else:
+  for label in ("old","new") if i%2==0 else ("new","old"):asyncio.run(mcp(label,i))

@@ -46,8 +46,11 @@ and usually cheaper for a straightforward literal lookup.
 For direct readable navigation without extracting JSON. When ownership is
 unresolved or ambiguous, the first answer also exposes bounded task-local
 structural path candidates, test-origin path pairs and the producer's
-preliminary edit candidate when available. These are navigation leads, not a resolved edit owner or sufficient
-test selection. Inspect the candidate source instead of repeating a full
+preliminary edit candidate when available. An unresolved exact Python
+structural candidate can also expose qualified cross-file direct static
+call targets (for example an imported alias leading to its implementation).
+These are navigation leads, not a resolved edit owner, runtime binding
+or sufficient test selection. Inspect the candidate source instead of repeating a full
 evidence request merely to recover those paths:
 
 ```bash

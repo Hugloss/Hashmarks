@@ -8,6 +8,7 @@ from copy import deepcopy
 from typing import Any
 
 from .codemap.option_literals import validate_option_witnesses
+from .codemap.task_candidate_call_contract import validate_candidate_call_witnesses
 from .codemap.task_evidence_contract import (
     decode_initial_collection,
     read_initial_projection,
@@ -297,6 +298,7 @@ def task_first_look_initial_projection(packet: Mapping[str, Any]) -> dict[str, o
 
 def _task_first_look_data(data: Mapping[str, Any], identity: str) -> dict[str, object]:
     bounds = data["retrieval"]["bounds"]
+    direct_calls = data["retrieval"].get("candidate_call_witnesses")
     return deepcopy(
         {
             "source_evidence_identity": identity,
@@ -307,6 +309,11 @@ def _task_first_look_data(data: Mapping[str, Any], identity: str) -> dict[str, o
             "verification_relevance": _relevance_view(
                 data["verification"]["relevance"],
                 include_candidate_references=data["ownership"]["owner"] is None,
+            ),
+            **(
+                {"candidate_call_witnesses": _brief_candidate_calls(direct_calls)}
+                if direct_calls
+                else {}
             ),
             "retrieval": {
                 "completeness": bounds["canonical_completeness"],
@@ -321,6 +328,7 @@ def _task_first_look_data(data: Mapping[str, Any], identity: str) -> dict[str, o
 _BRIEF_DETAIL_BYTES = 768
 _BRIEF_SOURCE_BYTES = 2048
 _BRIEF_OPTION_BYTES = 3584  # retain two source/test pairs with syntax context
+_BRIEF_CANDIDATE_CALL_BYTES = 1536
 
 
 def _brief_bounded_detail(
@@ -332,6 +340,20 @@ def _brief_bounded_detail(
     return {"details_omitted": True, "byte_limit": byte_limit}
 
 
+def _brief_candidate_calls(group: Mapping[str, Any]) -> dict[str, object]:
+    """Keep the first complete qualified locator if both do not fit."""
+    for count in range(len(group["shown"]), 0, -1):
+        projected = {
+            **group,
+            "shown": group["shown"][:count],
+            "omitted_qualified_call_rows": group["observed_qualified_call_rows"]
+            - count,
+        }
+        if len(encode_record(projected).encode("utf-8")) <= _BRIEF_CANDIDATE_CALL_BYTES:
+            return deepcopy(projected)
+    return {"details_omitted": True, "byte_limit": _BRIEF_CANDIDATE_CALL_BYTES}
+
+
 def validate_brief_details(value: object) -> None:
     """Check the bounded descriptive groups, not the omitted native packet."""
     validators = {
@@ -340,6 +362,7 @@ def validate_brief_details(value: object) -> None:
         "verification_candidates": _validate_brief_candidates,
         "retrieval_candidates": _validate_brief_retrieval_candidates,
         "option_witnesses": validate_option_witnesses,
+        "candidate_call_witnesses": validate_candidate_call_witnesses,
     }
     if not isinstance(value, dict) or not value.keys() <= validators.keys():
         raise RuntimeError("agent brief details shape drift")
@@ -347,6 +370,7 @@ def validate_brief_details(value: object) -> None:
         byte_limit = {
             "source_observation": _BRIEF_SOURCE_BYTES,
             "option_witnesses": _BRIEF_OPTION_BYTES,
+            "candidate_call_witnesses": _BRIEF_CANDIDATE_CALL_BYTES,
         }.get(key, _BRIEF_DETAIL_BYTES)
         if (
             not isinstance(detail, dict)
@@ -589,6 +613,8 @@ def task_brief_details(packet: Mapping[str, Any]) -> dict[str, object]:
             result["verification_candidates"] = alternatives
     if group := task["retrieval"].get("option_witnesses"):
         result["option_witnesses"] = _brief_option_witnesses(group)
+    if calls := task["retrieval"].get("candidate_call_witnesses"):
+        result["candidate_call_witnesses"] = _brief_candidate_calls(calls)
     return result
 
 
@@ -604,6 +630,9 @@ def task_brief_projection(
         view = task_first_look(packet)
     else:
         raise ValueError(f"unsupported task brief mode: {result_mode}")
+    # The compact brief has a dedicated qualified details group; do not
+    # repeat the same direct-call facts in its first-look section.
+    view.pop("candidate_call_witnesses", None)
     details = task_brief_details(packet)
     validate_brief_details(details)
     return {
