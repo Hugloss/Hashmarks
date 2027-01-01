@@ -68,3 +68,31 @@ Complete exact fixture source bytes, including CRLF terminators, are
 retained as compressed base64 (avoids Git text normalization) with hashes. Failed exploratory assertion expecting the
 first test call was corrected to check the actual native witness line:
 the producer may select another qualified call in a large test.
+
+End-to-end coding dogfood (separate from read-only trials). Four fresh
+independent agents, isolated byte-identical synthetic Python workspaces
+created from the frozen LF fixture. Same task: change increment from
+one to two, update only corresponding expected expression, preserve
+parameterization/setup, execute affected pytest. Both arms advertised
+native source-tests and ordinary shell; agents selected their methods.
+Old producer is source-tests before witness followthrough; new producer
+has compact witness followthrough. Warm separate state, two cores per
+agent. Each completed precisely correct edits and 2/2 tests passed;
+independent post-run verification matched exact expected bytes for both
+files, across all four arms, plus independent pytest 2/2 for each.
+Measured logged command stdout/stderr with tiktoken o200k_base:
+arm      | native find | calls | output token proxy | command wall ms
+low-old  | 0           | 3     | 4092               | 1011.10
+low-new  | 0           | 3     | 4092               | 569.20
+high-old | 0           | 3     | 4239               | 679.67
+high-new | 1           | 2     | 1000               | 2166.38
+High-new chose one native evidence request, then guarded byte-exact
+edits plus pytest in one command; no full source read. It used 76.4%
+fewer estimated output tokens than high-old, but was slower in logged
+command wall. Low agents both chose shell and read the complete oversized
+test with 500 irrelevant setup lines even though Hashmarks was advertised.
+No reduction or adoption for low reasoning in this pilot. This is a
+real isolated code-edit and executed-test comparison, not a population
+estimate or neutral host preference proof. All failed/negative economics
+are preserved. Exact edit hashes and independent test exits are retained
+in hm-witness-edit-verification.json.

@@ -76,6 +76,6 @@ def test_witness_context_truncation_cannot_claim_complete_source() -> None:
         focused["matching_physical_lines"]
         == assert_object(context["line_anchor"])["matching_physical_lines"]
     )
-    complete = {"content_complete": True}
+    complete: dict[str, object] = {"content_complete": True}
     attach_test_witness_context(raw, member, complete)
     assert "witness_excerpt" not in complete

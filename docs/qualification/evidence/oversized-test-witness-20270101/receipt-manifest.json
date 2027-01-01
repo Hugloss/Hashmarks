@@ -126,5 +126,45 @@
     "parts": [
       "hm-witness-final-agent-high-new.jsonl.00.zlib.b64"
     ]
+  },
+  "hm-witness-edit-agent-low-old.jsonl": {
+    "bytes": 14173,
+    "sha256": "2f555585f3c90724978b216c1e50e2c4183d702680ddceae66b82b9a52f55640",
+    "original_sha256": "2f555585f3c90724978b216c1e50e2c4183d702680ddceae66b82b9a52f55640",
+    "parts": [
+      "hm-witness-edit-agent-low-old.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-edit-agent-low-new.jsonl": {
+    "bytes": 14153,
+    "sha256": "f2b7ba027fca8e41ff5d8b8e7330c87db55514443becf2bac6a271e27f11b41e",
+    "original_sha256": "f2b7ba027fca8e41ff5d8b8e7330c87db55514443becf2bac6a271e27f11b41e",
+    "parts": [
+      "hm-witness-edit-agent-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-edit-agent-high-old.jsonl": {
+    "bytes": 14862,
+    "sha256": "5f0eb02a221e594da1b2ec1b81154c4555111c93d382880acff2d798cbe236fd",
+    "original_sha256": "e489502f897e5593b837891fde1d27d6f64c54b80895bae31bab7f14756068b7",
+    "parts": [
+      "hm-witness-edit-agent-high-old.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-edit-agent-high-new.jsonl": {
+    "bytes": 5114,
+    "sha256": "e68d213cad2b2c772f5f335a100206d492c0a48d5ecc3ab03a94a90d972841ee",
+    "original_sha256": "e68d213cad2b2c772f5f335a100206d492c0a48d5ecc3ab03a94a90d972841ee",
+    "parts": [
+      "hm-witness-edit-agent-high-new.jsonl.00.zlib.b64"
+    ]
+  },
+  "hm-witness-edit-verification.json": {
+    "bytes": 1907,
+    "sha256": "6dea2214b44cc87db5a6fa7c41a24b60aa0c7be27a7d53354846308db81aa4bb",
+    "original_sha256": "6dea2214b44cc87db5a6fa7c41a24b60aa0c7be27a7d53354846308db81aa4bb",
+    "parts": [
+      "hm-witness-edit-verification.json.00.zlib.b64"
+    ]
   }
 }
