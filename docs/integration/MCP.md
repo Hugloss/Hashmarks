@@ -1146,7 +1146,26 @@ The original Find packet and default are unchanged. Where the member carries
 its signature, the duplicate locator signature and ranking score are
 omitted explicitly. The exact member's sync proof is not global uniqueness
 or live filesystem continuity, and no ownership or execution authority is
-added. The brief remains non-portable and test relationships advisory.
+added. The brief remains non-portable and test relationships advisory. When
+only source and test evidence is needed, `result_mode="source-tests"`
+is a focused projection of the same native member evidence (available for
+both `find` and exact-target `structural_locality`). It retains exact body
+and test declaration, decorators, member revisions, native evidence identity,
+direct test callers and explicit source/test omissions, but drops caller
+and callee graphs and possible-reference locators. When the complete selected
+test is an exact static caller, weaker displayed file-import paths are counted
+as omitted; otherwise they remain visible. Use `member-brief` when you need
+those relationships, especially before moving or deleting code. When a selected
+test declaration exceeds the source token/byte bound, the exact member
+brief can include one witnessed physical line plus up to one adjacent line
+per side within the declaration, using the same admitted bytes and existing
+Source anchor and context projection. Bare-CR incompatible coordinates,
+unavailable or invalid source, and truncated display are explicit.
+The source-tests focus omits the duplicate exact line receipt while retaining
+the parent path/revision/witness line, line length and multiplicity, and
+the bounded context; absent display columns start at one and absent
+truncation flags are false. This does not imply the anchor line is an
+assertion, complete test coverage, or runtime binding.
 
 Find retains native declarations with the same display name on separate
 lines, for example overloaded methods supplied by an admitted SCIP producer.

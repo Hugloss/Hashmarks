@@ -33,6 +33,7 @@ _MODE_OWNERS = {
     "find": {
         "default": "find_engine:packet",
         "member-brief": "find_member_context:_projection",
+        "source-tests": "find_member_context:_projection",
     },
     "evidence_presentation": {
         "projection": "hashmarks.evidence_presentation:present_repository_evidence",
@@ -81,6 +82,7 @@ _MODE_OWNERS = {
         "dependents": "structural_dependents:structural_dependents",
         "member": "structural_member:structural_member",
         "member-brief": "structural_member_brief:structural_member_brief",
+        "source-tests": "structural_source_tests:structural_source_tests",
     },
     "navigation_profile": {
         "default": "navigation_profile:navigation_profile",

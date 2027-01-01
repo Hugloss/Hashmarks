@@ -1,0 +1,98 @@
+Bounded assertion/call witness when test body is oversized — 2027-01-01
+
+Baseline a45f7d5e62a8869451cc73171d0c64529097aa33,
+tree 829436ad12d781ee3a6998ea9a9ec9817fffcb97 (source-tests focus).
+Real public corpus 26cc62199827ce0f8e05ce75cd7037260a1bab50,
+tree 854faaf47c631620f8f614e07b24034cdf1f480a. Synthetic fixtures
+retained byte-for-byte, with SHA256. Three cases: LF with one-line
+assertion; multiline assertion; CRLF. Each has 500 setup statements,
+one exact static test caller and a directly authored decorator.
+Two cores per benchmark; warm indexed state, Python 3.11.18,
+MCP SDK 2.2.0. No user-private material or executed tests in agent tasks.
+
+Problem: whole test source exceeds existing token bound, but the
+canonical raw bytes and qualified witness line are already available.
+Previously returned locator/revision/decorator, not actual assertion.
+Now reuse Source's exact physical line anchor and existing bounded
+context projector from those bytes, no second member read (regression
+asserts exactly one test member byte capture). Only when source body is
+withheld by token/byte bound; complete bodies unchanged. Clip context to
+the containing declaration. Bare-CR incompatible basis, invalid UTF8,
+NUL, blank/out-of-range line and long displayed lines explicitly refuse
+or truncate; no claim that a call witness is always an assertion.
+Native member/brief includes the full canonical line receipt. Focused
+source-tests retains line length/multiplicity, path/revision/witness line
+via parent, exact text and any non-default coordinates/truncation flags;
+duplicate hash receipt is explicitly omitted, retrievable in member-brief.
+Source evidence identity still binds the native member. No new test
+selection, execution, runtime binding or negative evidence authority.
+
+Paired native calls: old focused Find then standalone Source line-anchor
+query at already-known witness line; candidate focused Find only. In all
+6 pairs, reconstructing the new focus's displayed rows (anchor is parent
+witness_line; column one, no truncation unless shown) matches standalone
+Source within declaration. Full native initial candidate additionally
+proved exact canonical line hash, revision and multiplicity. Final
+native text tokens (local tiktoken o200k_base proxy, not host billing):
+CLI old/new per cases 1792/985, 1871/999, 1786/985; median 1792->985
+(~45.0% conditional reduction), wall 1240.37->637.07ms.
+MCP old/new 1544/980, 1604/994, 1538/980; median 1544->980
+(~36.5% conditional reduction), wall 45.92->37.14ms. Timing variability
+retained. First answer adds ~111–118 output tokens over the old locator
+alone; no unconditional savings if a follow-up is not needed.
+
+Real public dogfood: normalize_task_query exact member; oversized
+tests/test_negative_evidence_verification_relevance.py::
+test_bounded_reference_search_cannot_manufacture_unique_verifier,
+witness line 173: normalize_task_query("target"), repeated physical
+line multiplicity 3. Context matches Source, not a complete assertion.
+CLI old focus + standalone Source 1036+1001 = 2037; focused first
+response now 1154 (~43.3% conditional reduction). This answers the
+location/context question, but cannot prove surrounding assertion or
+verification sufficiency; full test may still need reading.
+
+Six independent guided read-only agent trials using the synthetic LF
+task (frozen rubric): low/high old each 4/4 facts with two calls,
+native Find plus targeted shell because test body omitted. Initial
+candidate low/high 4/4 with one call, but 1112 output tokens each
+vs 988/1016 old (negative token cost; shell follow-up cheaper).
+Compact focus final low/high 4/4 with one call, 985 tokens each.
+Old 988/1016 -> 985, 2->1 calls, no additional source reads, no edits
+or test executions. Agent initial native source witness and final
+compact evidence receipts retained separately. No neutral preference,
+registered ChatGPT MCP or Claude Code host/usage claim.
+
+All raw observations compressed and hashed; paths normalized only.
+Concatenate manifest parts in order, decode base64 and zlib-decompress.
+Complete exact fixture source bytes, including CRLF terminators, are
+retained as compressed base64 (avoids Git text normalization) with hashes. Failed exploratory assertion expecting the
+first test call was corrected to check the actual native witness line:
+the producer may select another qualified call in a large test.
+
+End-to-end coding dogfood (separate from read-only trials). Four fresh
+independent agents, isolated byte-identical synthetic Python workspaces
+created from the frozen LF fixture. Same task: change increment from
+one to two, update only corresponding expected expression, preserve
+parameterization/setup, execute affected pytest. Both arms advertised
+native source-tests and ordinary shell; agents selected their methods.
+Old producer is source-tests before witness followthrough; new producer
+has compact witness followthrough. Warm separate state, two cores per
+agent. Each completed precisely correct edits and 2/2 tests passed;
+independent post-run verification matched exact expected bytes for both
+files, across all four arms, plus independent pytest 2/2 for each.
+Measured logged command stdout/stderr with tiktoken o200k_base:
+arm      | native find | calls | output token proxy | command wall ms
+low-old  | 0           | 3     | 4092               | 1011.10
+low-new  | 0           | 3     | 4092               | 569.20
+high-old | 0           | 3     | 4239               | 679.67
+high-new | 1           | 2     | 1000               | 2166.38
+High-new chose one native evidence request, then guarded byte-exact
+edits plus pytest in one command; no full source read. It used 76.4%
+fewer estimated output tokens than high-old, but was slower in logged
+command wall. Low agents both chose shell and read the complete oversized
+test with 500 irrelevant setup lines even though Hashmarks was advertised.
+No reduction or adoption for low reasoning in this pilot. This is a
+real isolated code-edit and executed-test comparison, not a population
+estimate or neutral host preference proof. All failed/negative economics
+are preserved. Exact edit hashes and independent test exits are retained
+in hm-witness-edit-verification.json.

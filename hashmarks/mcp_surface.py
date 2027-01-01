@@ -412,9 +412,11 @@ class HashmarksMcpSurface:
         limit = _bounded_int(limit, name="limit", minimum=1, maximum=MCP_MAX_LIMIT)
         if result_mode not in operation_modes("find"):
             raise McpSurfaceError("unsupported find result_mode")
-        if result_mode == "member-brief":
+        if result_mode != "default":
             return self._read(
-                lambda: self._map.context.find_member_brief(query, limit=limit)
+                lambda: self._map.context.find_member_brief(
+                    query, limit=limit, result_mode=result_mode
+                )
             )
         return self._read(lambda: self._map.search.packet(query, limit=limit))
 

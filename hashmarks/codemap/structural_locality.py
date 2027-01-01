@@ -66,8 +66,8 @@ from .structural_locality_model import (
     plain_call_target,
 )
 from .structural_member import structural_member
-from .structural_member_brief import structural_member_brief
 from .structural_search import AstGrepSearchProvider
+from .structural_source_tests import structural_member_view
 
 if TYPE_CHECKING:
     from hashmarks.python_ast_cache import PythonAstSnapshot
@@ -966,9 +966,13 @@ class RepositoryStructure(ReadScopeOwner):
             "dependents",
             "member",
             "member-brief",
+            "source-tests",
         ):
             raise ValueError("unsupported structural locality result_mode")
-        if result_mode in {"dependents", "member", "member-brief"} and captures:
+        if (
+            result_mode in {"dependents", "member", "member-brief", "source-tests"}
+            and captures
+        ):
             raise ValueError(f"{result_mode} does not accept supplied observations")
         self._validate_locality_bounds(
             max_depth, call_limit_per_symbol, ref_limit_per_symbol
@@ -980,7 +984,7 @@ class RepositoryStructure(ReadScopeOwner):
                 result = structural_dependents(
                     self, target, ref_limit=ref_limit_per_symbol, sync=sync
                 )
-            elif result_mode in {"member", "member-brief"}:
+            elif result_mode in {"member", "member-brief", "source-tests"}:
                 result = structural_member(
                     self,
                     target,
@@ -989,8 +993,7 @@ class RepositoryStructure(ReadScopeOwner):
                     candidate_limit=_LOCALITY_SYMBOL_CANDIDATE_LIMIT,
                     sync=sync,
                 )
-                if result_mode == "member-brief":
-                    result = structural_member_brief(result)
+                result = structural_member_view(result, result_mode)
             elif result_mode == "relationships":
                 result = semantic_relationship_observation(
                     self, exact_relationship_target(self, target), captures

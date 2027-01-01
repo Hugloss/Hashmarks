@@ -46,6 +46,42 @@ def source_shape(raw: bytes, *, long_line_threshold: int) -> dict[str, object]:
     }
 
 
+def source_context_excerpt(
+    lines: Sequence[str],
+    *,
+    line: int,
+    column: int,
+    literal_length: int,
+    anchor_role: str = "match",
+) -> list[dict[str, object]]:
+    """Bounded display-only context from the same admitted UTF-8 byte capture.
+
+    Column coordinates and occurrence identities continue to refer to the
+    original source. Never read again to construct context.
+    """
+    excerpt: list[dict[str, object]] = []
+    for number in range(max(1, line - 1), min(len(lines), line + 1) + 1):
+        source = lines[number - 1]
+        if source.endswith("\r"):
+            source = source[:-1]
+        # Reserve room for the entire <=256-character literal and nearby
+        # source even when the match is deep in a very long physical line.
+        start = max(0, column - 1 - 32) if number == line else 0
+        if number == line and start + 320 < column - 1 + literal_length:
+            start = column - 1 + literal_length - 320
+        excerpt.append(
+            {
+                "line": number,
+                "role": anchor_role if number == line else "context",
+                "start_column": start + 1,
+                "text": source[start : start + 320],
+                "truncated_left": start > 0,
+                "truncated_right": start + 320 < len(source),
+            }
+        )
+    return excerpt
+
+
 def source_line_anchors(
     raw: bytes,
     *,

@@ -45,7 +45,7 @@ LOCALITY_MODE_HELP = (
     "default includes bounded calls and references; relationships selects explicit "
     "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests; "
     "member returns exact bounded source, direct calls and test-path witnesses without callee traversal; "
-    "member-brief retains source and positive coding locators while explicitly omitting repeated receipt details"
+    "member-brief retains source and positive coding locators; source-tests omits call graphs for source/test focus"
 )
 NAV_TARGETS_HELP = "exact symbol targets instead of automatic selection"
 NAV_PATH_HELP = "scope automatic selection to a file or directory"
@@ -169,10 +169,11 @@ OPERATION_CONTRACTS = (
         (
             ("default", "hashmarks.find.v2"),
             ("member-brief", "hashmarks.find-member-brief.v1"),
+            ("source-tests", "hashmarks.find-source-tests.v1"),
         ),
         description=(
-            "Use when you already know an exact path or symbol name, or Python long option (--flag). "
-            "member-brief adds code/test leads. For behavior where implementation is unknown, use ownership."
+            "Use when you already know an exact path or symbol name, or Python --flag. "
+            "source-tests for code/tests; member-brief for calls. If implementation is unknown, find ownership."
         ),
     ),
     OperationContract(
@@ -358,6 +359,7 @@ OPERATION_CONTRACTS = (
             ("dependents", "hashmarks.structural-dependents.v1"),
             ("member", "hashmarks.structural-member.v1"),
             ("member-brief", "hashmarks.structural-member-brief.v1"),
+            ("source-tests", "hashmarks.structural-source-tests.v1"),
         ),
         description=(
             "Observe static calls, exact callers, unresolved targets, verifier paths "

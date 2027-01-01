@@ -1,0 +1,54 @@
+"""One oversized test assertion witness from existing bytes vs direct Source follow-up."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,out=map(Path,sys.argv[1:4]);transport=sys.argv[4]
+fixtures=[("/tmp/hm-witness-corpus","/tmp/hm-witness-state"),("/tmp/hm-witness-multiline","/tmp/hm-witness-multiline-state"),("/tmp/hm-witness-crlf","/tmp/hm-witness-crlf-state")]
+records=[]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def record(arm,label,i,start,text,structured=None):
+ row={"arm":arm,"label":label,"round":i,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row);out.write_text(json.dumps(records,separators=(",",":"))+"\n");return json.loads(text)
+def witness(p):
+ t=p["source_tests"]["related_tests"]["test_definition"]
+ assert t["content_complete"] is False and t["content_omitted"]=="source-token-bound"
+ return t
+def cli(i,arm):
+ corpus,state=fixtures[i];cmd=[str(new/".venv/bin/hashmarks"),"--workspace",corpus,"--state-dir",state]
+ def call(label,args):
+  start=time.perf_counter_ns();r=subprocess.run([*cmd,*args],cwd=corpus,env=env(arm),capture_output=True,check=True)
+  return record(arm,label,i,start,r.stdout.decode())
+ t=witness(call("find",["find","calculate_total","--result-mode","source-tests"]))
+ if arm=="old":return call("source",["source-observation",t["path"],"--line",str(t["witness_line"])])["line_anchors"][0]
+ return t["witness_excerpt"]
+async def mcp(i,arm):
+ corpus,state=fixtures[i];cmd=[str(new/".venv/bin/hashmarks"),"--workspace",corpus,"--state-dir",state]
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","find","--tool","source_observation"],cwd=corpus,env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   async def call(label,tool,args):
+    start=time.perf_counter_ns();result=await c.call_tool(tool,args)
+    assert not result.is_error,result
+    body=record(arm,label,i,start,result.content[0].text,result.structured_content)
+    assert body==result.structured_content
+    return body
+   t=witness(await call("find","find",{"query":"calculate_total","result_mode":"source-tests"}))
+   if arm=="old":return (await call("source","source_observation",{"paths":[t["path"]],"result_mode":"member","context_lines":{"lines":[t["witness_line"]],"radius":1}}))["line_anchors"][0]
+   return t["witness_excerpt"]
+# Explicit identical warm setup; retained measurement starts after index sync.
+for corpus,state in fixtures:
+ subprocess.run([str(new/".venv/bin/hashmarks"),"--workspace",corpus,"--state-dir",state,"map","sync"],env=env("new"),cwd=corpus,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
+for i in range(3):
+ pair={}
+ for arm in (("old","new") if i%2==0 else ("new","old")):
+  pair[arm]=cli(i,arm) if transport=="cli" else asyncio.run(mcp(i,arm))
+ a,b=pair["old"],pair["new"]
+ assert b["state"]=="observed"
+ assert b["exact_line_receipt_omitted"] is True
+ assert b["line_bytes"]==a["line_bytes"] and b["matching_physical_lines"]==a["matching_physical_lines"]
+ reconstructed=[{"role":"anchor" if r["line"]==a["line"] else "context","start_column":1,"truncated_left":False,"truncated_right":False,**r} for r in b["context_excerpt"]]
+ assert all(r in a["context_excerpt"] for r in reconstructed)
+ assert any("total(value)" in r["text"] for r in reconstructed)

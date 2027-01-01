@@ -716,7 +716,14 @@ def _register_agent_evidence_tools(
         max_depth: _MaxDepth = 2,
         presentation: _Presentation = "none",
         result_mode: Annotated[
-            Literal["default", "relationships", "dependents", "member", "member-brief"],
+            Literal[
+                "default",
+                "relationships",
+                "dependents",
+                "member",
+                "member-brief",
+                "source-tests",
+            ],
             _SdkHelp(_help.LOCALITY_MODE_HELP),
         ] = "default",
         supplied_observations: _SuppliedObservations = None,
@@ -959,9 +966,9 @@ def build_server(
         limit: _ResultLimit = FIND_DEFAULT_OPTIONS.limit,
         presentation: _Presentation = "none",
         result_mode: Annotated[
-            Literal["default", "member-brief"],
+            Literal["default", "member-brief", "source-tests"],
             _SdkHelp(
-                "member-brief adds one exact observed Python declaration and direct coding evidence"
+                "source-tests focuses source and test evidence; member-brief adds direct coding relationships"
             ),
         ] = "default",
     ) -> CallToolResult:

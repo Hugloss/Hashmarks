@@ -1,0 +1,55 @@
+Source/test focus: avoid sending unrequested call graphs — 2027-01-01
+
+Baseline product 2874ad00dd33ec94e17a9eb73d3879f7e402177c,
+tree 467d4bf8fd101a3cade89071007605967a756ad3 (PR #830 initial
+head; subsequent owner-inventory correction does not change outputs).
+Frozen public corpus 26cc62199827ce0f8e05ce75cd7037260a1bab50,
+tree 854faaf47c631620f8f614e07b24034cdf1f480a. Two CPU cores per
+probe, Python 3.11.18, MCP SDK 2.2.0, warm indexed corpus.
+
+In the actual #830 agent trial one exact-name request answered four
+source/test facts, but output 2099 estimated tokens. 578 tokens were in
+direct-call rows, 122 in unrelated exact-caller rows, and 601 in test
+witnesses. The coding question only needed source and one exact test,
+not a call graph. Do not silently drop relationships from member-brief.
+Offer explicit source-tests in the existing Find and Structural Locality
+result modes; no new tool, default or source owner. One projection over
+the native member brief retains source identity, revision and complete
+body (or omission), direct test callers, selected test definition and
+decorators, source/test authority qualifications. It explicitly omits
+call graphs and possible references. If the selected test body is
+complete and is an exact static caller, display the stronger evidence
+and count weaker displayed file-import rows as omitted. If source is
+unavailable, oversized, or witness is only a spelling, keep the weaker
+path candidates. Use member-brief for callers/callees/registration,
+especially before moving or deleting a member. No test selection,
+execution, negative evidence or portability claim.
+
+Paired native CLI + SDK MCP on exact identifiers _find_claim_fields,
+operation_schema, locality_target_parts. All 6 comparisons proved
+unchanged member evidence identity, freshness, source body/lines/revision,
+test body/lines/revision/decorators, exact test callers and Find claims
+for retained facts. Both arms one request. Native MCP text/structured
+JSON mirrors exactly. Output local o200k_base proxy (not host billing):
+CLI member-brief/source-tests: 1883/1161, 1311/723, 2099/1142.
+MCP member-brief/source-tests: 1884/1157, 1307/719, 2100/1137.
+Median reduction CLI ~39.4% (1883->1142), MCP ~39.6% (1884->1137).
+Per-case savings ~38–45%. No demonstrated consistent wall-time reduction;
+the same native evidence is constructed and only its presentation is
+focused. Case ordering alternates, timing noise is retained.
+
+Two fresh (no inherited task transcript) agents with low and high
+reasoning on the same frozen parser/test rubric chose source-tests when
+advertised along with member-brief and ordinary shell. Both 4/4 facts
+with one native request, no further reads or executed tests.
+1142 estimated output tokens each vs 2099 in earlier guided member-brief
+trials (45.6% reduction), subprocess wall 1520.65/1594.60ms.
+Targeted shell in baseline was still cheaper at 627 output tokens;
+native is not universally preferable. No neutral adoption, real ChatGPT
+MCP host or Claude Code host preference claim.
+
+Retained raw public native receipts and agent transcripts, normalized
+temporary paths only. Concatenate manifest-listed base64 parts in order,
+decode and zlib-decompress, verify SHA256. Existing default and explicit
+member-brief packet unchanged. Focused test controls preserve the exact
+test source, decorator, and omission/authority semantics.

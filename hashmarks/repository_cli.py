@@ -464,8 +464,10 @@ def _find_code(args: Namespace) -> int:
     value = _call_codemap(
         args,
         lambda codemap: (
-            codemap.context.find_member_brief(args.query, limit=args.limit)
-            if args.result_mode == "member-brief"
+            codemap.context.find_member_brief(
+                args.query, limit=args.limit, result_mode=args.result_mode
+            )
+            if args.result_mode != "default"
             else codemap.search.packet(args.query, limit=args.limit)
         ),
     )
@@ -473,7 +475,7 @@ def _find_code(args: Namespace) -> int:
         "find",
         value,
         mode=args.result_mode,
-        compact=args.result_mode == "member-brief"
+        compact=args.result_mode != "default"
         or value.get("query_intent") == "option-literal",
     )
     return 0
@@ -1065,9 +1067,9 @@ def _add_navigation_cli(
     )
     find_code.add_argument(
         "--result-mode",
-        choices=("default", "member-brief"),
+        choices=("default", "member-brief", "source-tests"),
         default="default",
-        help="member-brief adds one exact observed Python declaration and direct coding evidence",
+        help="source-tests focuses source and test evidence; member-brief adds direct coding relationships",
     )
     find_code.set_defaults(func=_find_code, automatic_update_check=True)
 
@@ -1232,7 +1234,14 @@ def _add_structural_locality_cli(
     )
     locality.add_argument(
         "--result-mode",
-        choices=("default", "relationships", "dependents", "member", "member-brief"),
+        choices=(
+            "default",
+            "relationships",
+            "dependents",
+            "member",
+            "member-brief",
+            "source-tests",
+        ),
         default="default",
         help=_help.LOCALITY_MODE_HELP,
     )

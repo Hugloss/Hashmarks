@@ -39,6 +39,7 @@ def _projection(
     lookup: dict[str, object],
     state: str,
     member: dict[str, object] | None,
+    result_mode: str,
 ) -> dict[str, object]:
     qualification: dict[str, object] = {
         "state": state,
@@ -47,16 +48,20 @@ def _projection(
     }
     packet: dict[str, object] = {
         **lookup,
-        "schema": operation_schema("find", "member-brief"),
+        "schema": operation_schema("find", result_mode),
         "member_lookup": qualification,
-        "member_brief": member,
+        ("source_tests" if result_mode == "source-tests" else "member_brief"): member,
     }
     # Keep Find's exact claims and all alternatives. Only a selected member
     # already carries its own signature, so don't repeat the ranking score and
     # signature in the locator when exact member evidence was obtained.
     definition = member.get("definition") if member is not None else None
     if isinstance(definition, Mapping) and (
-        "signature" in definition or "signature_preview" in definition
+        "signature" in definition
+        or "signature_preview" in definition
+        or (
+            result_mode == "source-tests" and definition.get("content_complete") is True
+        )
     ):
         packet["results"] = [
             {
@@ -73,37 +78,45 @@ def _projection(
             for row in cast("list[dict[str, object]]", lookup["results"])
         ]
         qualification["locator_details_omitted"] = ["score", "signature"]
-    return validate_operation_response("find", packet, mode="member-brief")
+    return validate_operation_response("find", packet, mode=result_mode)
 
 
 def _member_projection(
-    context: RepositoryContext, query: str, limit: int, sync: SyncResult | None
+    context: RepositoryContext,
+    query: str,
+    limit: int,
+    sync: SyncResult | None,
+    result_mode: str,
 ) -> dict[str, object]:
     lookup = context.search.packet(query, limit=limit)
     target, state = _member_locator(lookup)
     member = None
     if target is not None:
         member = context.structure.locality(
-            target, refresh=False, _prepared_sync=sync, result_mode="member-brief"
+            target, refresh=False, _prepared_sync=sync, result_mode=result_mode
         )
-    return _projection(lookup, state, member)
+    return _projection(lookup, state, member, result_mode)
 
 
 def find_member_context(
-    context: RepositoryContext, query: str, *, limit: int
+    context: RepositoryContext,
+    query: str,
+    *,
+    limit: int,
+    result_mode: str = "member-brief",
 ) -> dict[str, object]:
     """Reuse Find's locator proof and Structure's exact member without new authority."""
     lookup = context.search.packet(query, limit=limit)
     target, state = _member_locator(lookup)
     if target is None:
-        return _projection(lookup, state, None)
+        return _projection(lookup, state, None, result_mode)
     if context.reads.depth:
-        return _member_projection(context, query, limit, None)
+        return _member_projection(context, query, limit, None, result_mode)
     # A full explicit sync is the same cut used by ordinary structural
     # locality. Re-run Find under the new read scope before observing a member:
     # newly discovered alternatives must prevent speculative selection.
     sync = context.source.index.sync()
     return context.reads.observe(
-        lambda _scope: _member_projection(context, query, limit, sync),
+        lambda _scope: _member_projection(context, query, limit, sync, result_mode),
         expected_generation=sync.generation,
     )

@@ -389,7 +389,14 @@ def test_member_large_test_definition_omits_body_without_hiding_locator(
         + "".join(f"    assert total('value{i}') == 'value{i}'\n" for i in range(100))
     )
     with CodeMap(root, state_dir=tmp_path / "state") as code:
-        member = code.structure.locality(_TARGET, result_mode="member")
+        with patch.object(code.source, "member", wraps=code.source.member) as reads:
+            member = code.structure.locality(_TARGET, result_mode="member")
+        test_reads = [
+            call
+            for call in reads.call_args_list
+            if call.args == ("tests/test_core.py",) and call.kwargs.get("include_bytes")
+        ]
+        assert len(test_reads) == 1
     related = assert_object(member["related_tests"])
     witness = assert_object(related["test_definition"])
     assert witness["path"] == "tests/test_core.py"
@@ -397,6 +404,18 @@ def test_member_large_test_definition_omits_body_without_hiding_locator(
     assert witness["content_omitted"] == "source-token-bound"
     assert "content" not in witness
     assert witness["execution_authority"] is False
+    excerpt = assert_object(witness["witness_excerpt"])
+    assert excerpt["state"] == "observed"
+    assert excerpt["execution_authority"] is False
+    anchor = next(
+        row
+        for row in assert_records(excerpt["context_excerpt"])
+        if row["role"] == "anchor"
+    )
+    line = witness["witness_line"]
+    assert isinstance(line, int)
+    assert anchor["text"] == test.read_text().splitlines()[line - 1]
+    assert "assert total(" in str(anchor["text"])
 
 
 def test_member_reused_test_body_rejects_restored_mtime_mutation(
