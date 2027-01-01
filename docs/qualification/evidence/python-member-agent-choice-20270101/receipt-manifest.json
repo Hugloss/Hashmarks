@@ -1,0 +1,34 @@
+{
+  "hm-member-agent-high-native.jsonl": {
+    "bytes": 10223,
+    "sha256": "89a3529aa808f4398e57da08250ce308a139668b1fb9047199f06b8d7baa0996",
+    "original_sha256": "89a3529aa808f4398e57da08250ce308a139668b1fb9047199f06b8d7baa0996",
+    "parts": [
+      "hm-member-agent-high-native.00.zlib.b64"
+    ]
+  },
+  "hm-member-agent-high-shell.jsonl": {
+    "bytes": 26659,
+    "sha256": "618f418e495b71e11bb78fe43b5ae0703bc49b1814f6e083427ea790f1c85e36",
+    "original_sha256": "618f418e495b71e11bb78fe43b5ae0703bc49b1814f6e083427ea790f1c85e36",
+    "parts": [
+      "hm-member-agent-high-shell.00.zlib.b64"
+    ]
+  },
+  "hm-member-agent-low-native.jsonl": {
+    "bytes": 14717,
+    "sha256": "747d11347aac8d01cb0e277808834dc866fe545f36786cbb36ec06ebae5f6013",
+    "original_sha256": "747d11347aac8d01cb0e277808834dc866fe545f36786cbb36ec06ebae5f6013",
+    "parts": [
+      "hm-member-agent-low-native.00.zlib.b64"
+    ]
+  },
+  "hm-member-agent-low-shell.jsonl": {
+    "bytes": 23482,
+    "sha256": "8518783b02f886e6cd3f0a5e029db673815af8632bbd7433cf01aeab98effe02",
+    "original_sha256": "8518783b02f886e6cd3f0a5e029db673815af8632bbd7433cf01aeab98effe02",
+    "parts": [
+      "hm-member-agent-low-shell.00.zlib.b64"
+    ]
+  }
+}

@@ -758,9 +758,12 @@ observation, not a second retrieval:
 - For explicit Python CLI long-option spellings, independently observed
   exact source/quote/line witnesses and test-path occurrences, even if an
   owner resolves. Up to two anchors; the brief uses a 2,048-byte group for
-  one anchor and 3,072 bytes for two, omitting whole context excerpts or
-  witnesses as needed. This is not a runtime argument declaration or test
-  relevance decision. The direct `find` query `"--plain"` returns
+  one anchor and 3,584 bytes for two, omitting whole context excerpts or
+  witnesses as needed. A direct Python AST string argument (including a
+  paired option string) can qualify non-test source witnesses with exact
+  coordinates, recognized callee spelling and source-ordered import alias
+  syntax when available. Runtime binding remains explicitly unestablished;
+  this is not a runtime argument declaration or test relevance decision. The direct `find` query `"--plain"` returns
   `query_intent="option-literal"` with the same bounded source observer
   evidence; no negative or uniqueness claim is admissible.
 

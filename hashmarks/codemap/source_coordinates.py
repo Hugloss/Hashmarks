@@ -6,7 +6,8 @@ retain their producer coordinates. Neither operation reads source files.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import io
+from collections.abc import Iterator, Mapping
 from typing import Any, Literal
 
 
@@ -46,3 +47,25 @@ def validated_range(value: object) -> dict[str, Any]:
     if (start["line"], start["character"]) > (end["line"], end["character"]):
         raise ValueError("relationship range is reversed")
     return {"start": start, "end": end}
+
+
+def literal_source_lines(
+    text: str, python: bool
+) -> Iterator[tuple[int, int, int, str]]:
+    """Yield syntax lines with their physical LF line and codepoint offset."""
+    physical_line, offset = 1, 0
+    for syntax_line, raw in enumerate(
+        io.StringIO(text, newline="" if python else "\n"), 1
+    ):
+        line = raw.removesuffix("\n")
+        yield (
+            syntax_line,
+            physical_line,
+            offset,
+            line.removesuffix("\r") if python else line,
+        )
+        if raw.endswith("\n"):
+            physical_line += 1
+            offset = 0
+        else:
+            offset += len(raw)

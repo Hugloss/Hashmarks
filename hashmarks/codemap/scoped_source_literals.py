@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
@@ -9,6 +9,7 @@ from hashmarks.freshness import freshness_state
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 from hashmarks.paths import normalize_relative_path
 
+from .python_option_call_context import attach_option_call_context
 from .repository_observation import evidence_identity
 
 if TYPE_CHECKING:
@@ -26,6 +27,7 @@ class _LiteralSetState:
     max_total_bytes: int
     max_member_bytes: int
     context_lines: int
+    python_option_call_context: bool = False
     members: list[dict[str, object]] = field(default_factory=list)
     observed_bytes: int = 0
     complete: bool = True
@@ -111,6 +113,24 @@ class ScopedSourceLiteralsMixin:
         except UnicodeDecodeError:
             record.update(availability="unsupported", reason="invalid-utf8")
             return record, empty, len(raw)
+        empty, counts = self._literal_set_hits(path, raw, text, member, state)
+        record.update(
+            availability="observed",
+            observed_match_counts=counts,
+        )
+        return record, empty, len(raw)
+
+    def _literal_set_hits(
+        self,
+        path: str,
+        raw: bytes,
+        text: str,
+        member: Mapping[str, object],
+        state: _LiteralSetState,
+    ) -> tuple[dict[str, list[dict[str, object]]], dict[str, int]]:
+        if TYPE_CHECKING:
+            self = cast("RepositorySource", self)
+        empty: dict[str, list[dict[str, object]]] = {}
         ranges = self._literal_symbol_ranges(member, raw)
         token_kinds = self._python_source_token_kinds(text, path)
         counts: dict[str, int] = {}
@@ -123,16 +143,17 @@ class ScopedSourceLiteralsMixin:
                 ranges=ranges,
                 token_kinds=token_kinds,
             )
+            empty[literal] = hits
+            counts[literal] = count
+        if state.python_option_call_context:
+            attach_option_call_context(
+                path, raw, text, [row for hits in empty.values() for row in hits]
+            )
+        for literal, hits in empty.items():
             self._source_evidenced_hits(
                 hits, text=text, literal=literal, context_lines=state.context_lines
             )
-            empty[literal] = hits
-            counts[literal] = count
-        record.update(
-            availability="observed",
-            observed_match_counts=counts,
-        )
-        return record, empty, len(raw)
+        return empty, counts
 
     @staticmethod
     def _validated_literal_set(literals: Sequence[str]) -> tuple[str, ...]:
@@ -264,6 +285,11 @@ class ScopedSourceLiteralsMixin:
                 "max_member_bytes": state.max_member_bytes,
                 "literal_count": len(state.literals),
                 "context_lines": state.context_lines,
+                **(
+                    {"python_option_call_context": "non-test-python-paths"}
+                    if state.python_option_call_context
+                    else {}
+                ),
             },
             "observed_source_bytes": state.observed_bytes,
             "authority": "repository-evidence-only",
@@ -276,7 +302,7 @@ class ScopedSourceLiteralsMixin:
             "source_observation", result, mode="literals"
         )
 
-    def scoped_literals(
+    def scoped_literals(  # noqa: PLR0913 - preserve existing native source bounds and explicit syntax-context selector
         self,
         paths: Sequence[str],
         literals: Sequence[str],
@@ -285,8 +311,11 @@ class ScopedSourceLiteralsMixin:
         max_total_bytes: int = 4_194_304,
         max_member_bytes: int = 1_048_576,
         context_lines: int = 0,
+        python_option_call_context: bool = False,
     ) -> dict[str, object]:
         """One stable source read per member, with qualified per-literal counts."""
+        if type(python_option_call_context) is not bool:
+            raise ValueError("python_option_call_context must be a boolean")
         if TYPE_CHECKING:
             self = cast("RepositorySource", self)
         selected_paths, selected_literals = self._literal_set_request(
@@ -300,6 +329,7 @@ class ScopedSourceLiteralsMixin:
             max_total_bytes=max_total_bytes,
             max_member_bytes=max_member_bytes,
             context_lines=context_lines,
+            python_option_call_context=python_option_call_context,
         )
         for path in state.paths:
             record, hits, consumed = self._scoped_literal_set_member(path, state)

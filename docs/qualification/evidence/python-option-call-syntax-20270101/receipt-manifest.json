@@ -1,0 +1,122 @@
+{
+  "hm-click-alias-after.json": {
+    "bytes": 3219,
+    "sha256": "019e5d84c9f861e1c86d8997c76f13171ae635e659d4a7b720ca208c93a287b3",
+    "original_sha256": "019e5d84c9f861e1c86d8997c76f13171ae635e659d4a7b720ca208c93a287b3",
+    "parts": [
+      "hm-click-alias-after.00.zlib.b64"
+    ]
+  },
+  "hm-click-alias-before.json": {
+    "bytes": 2639,
+    "sha256": "c3dcc431987bb90f5d71685d7b8e492270d927f190cde1eef8e15884dad192d0",
+    "original_sha256": "c3dcc431987bb90f5d71685d7b8e492270d927f190cde1eef8e15884dad192d0",
+    "parts": [
+      "hm-click-alias-before.00.zlib.b64"
+    ]
+  },
+  "hm-click-option-after--no-shout.json": {
+    "bytes": 3151,
+    "sha256": "7c6787b8edd2655a4f8384691674493190859c7581672292a6c94156f856eee8",
+    "original_sha256": "7c6787b8edd2655a4f8384691674493190859c7581672292a6c94156f856eee8",
+    "parts": [
+      "hm-click-option-after--no-shout.00.zlib.b64"
+    ]
+  },
+  "hm-click-option-after--shout.json": {
+    "bytes": 3081,
+    "sha256": "5742f11adebb2869c1bbd576ab7cf026be8d4ea47473f9d48295c5a4c32fdcac",
+    "original_sha256": "5742f11adebb2869c1bbd576ab7cf026be8d4ea47473f9d48295c5a4c32fdcac",
+    "parts": [
+      "hm-click-option-after--shout.00.zlib.b64"
+    ]
+  },
+  "hm-click-no-option-before.json": {
+    "bytes": 2831,
+    "sha256": "9c591f714f1f1b4a31511b139164beeaba83a7e04a3e60e99a8b4e6b06177bb9",
+    "original_sha256": "9c591f714f1f1b4a31511b139164beeaba83a7e04a3e60e99a8b4e6b06177bb9",
+    "parts": [
+      "hm-click-no-option-before.00.zlib.b64"
+    ]
+  },
+  "hm-click-option-before.json": {
+    "bytes": 2626,
+    "sha256": "c2174a3e56a096be8bcfec77cfcd7af5cc754e4868accbbc3bc124ae33e493ae",
+    "original_sha256": "c2174a3e56a096be8bcfec77cfcd7af5cc754e4868accbbc3bc124ae33e493ae",
+    "parts": [
+      "hm-click-option-before.00.zlib.b64"
+    ]
+  },
+  "hm-option-syntax-source-context.json": {
+    "bytes": 7399,
+    "sha256": "4736de814ef6874da09aa8ca85220023bbe4a8a2873a7b9d7bd8149083417ef4",
+    "original_sha256": "4736de814ef6874da09aa8ca85220023bbe4a8a2873a7b9d7bd8149083417ef4",
+    "parts": [
+      "hm-option-syntax-source-context.00.zlib.b64"
+    ]
+  },
+  "hm-option-syntax-source-default.json": {
+    "bytes": 6678,
+    "sha256": "1a87fb5dcf24337763247fe3d6540ae877495394bd82e533b16c809ef1ed29cf",
+    "original_sha256": "1a87fb5dcf24337763247fe3d6540ae877495394bd82e533b16c809ef1ed29cf",
+    "parts": [
+      "hm-option-syntax-source-default.00.zlib.b64"
+    ]
+  },
+  "hm-option-syntax-source-old.json": {
+    "bytes": 6678,
+    "sha256": "1a87fb5dcf24337763247fe3d6540ae877495394bd82e533b16c809ef1ed29cf",
+    "original_sha256": "1a87fb5dcf24337763247fe3d6540ae877495394bd82e533b16c809ef1ed29cf",
+    "parts": [
+      "hm-option-syntax-source-old.00.zlib.b64"
+    ]
+  },
+  "hm-option-syntax-task-pair.json": {
+    "bytes": 7777,
+    "sha256": "b8cfe01e0770cbe26f5efde6792a98a9e5b403ca0840daec4bf268edf8e6b6e0",
+    "original_sha256": "b8cfe01e0770cbe26f5efde6792a98a9e5b403ca0840daec4bf268edf8e6b6e0",
+    "parts": [
+      "hm-option-syntax-task-pair.00.zlib.b64"
+    ]
+  },
+  "hm-option-syntax-task-pair-final.json": {
+    "bytes": 8140,
+    "sha256": "d4daba9574c54ab77cc026586fae78d1b7efcdb9209d0fb88c58885dcbfc5010",
+    "original_sha256": "d4daba9574c54ab77cc026586fae78d1b7efcdb9209d0fb88c58885dcbfc5010",
+    "parts": [
+      "hm-option-syntax-task-pair-final.00.zlib.b64"
+    ]
+  },
+  "hm-option-syntax-task-single.json": {
+    "bytes": 4352,
+    "sha256": "4a4224d79e5cd81e96798a3e035635d551bf4b24c6126084ddbf3bf3c894e772",
+    "original_sha256": "4a4224d79e5cd81e96798a3e035635d551bf4b24c6126084ddbf3bf3c894e772",
+    "parts": [
+      "hm-option-syntax-task-single.00.zlib.b64"
+    ]
+  },
+  "hm-option-syntax-cli-final.json": {
+    "bytes": 254648,
+    "sha256": "e38d4eba6183e7469b9b5fa751cebda5eeeffc7d6100aec2960436c1aa846849",
+    "original_sha256": "e38d4eba6183e7469b9b5fa751cebda5eeeffc7d6100aec2960436c1aa846849",
+    "parts": [
+      "hm-option-syntax-cli-final.00.zlib.b64"
+    ]
+  },
+  "hm-option-syntax-mcp-final.json": {
+    "bytes": 414182,
+    "sha256": "5db2be805d87dac6f1092ae40a09db200efc131a79053e214bc6b631a2e69bbc",
+    "original_sha256": "5db2be805d87dac6f1092ae40a09db200efc131a79053e214bc6b631a2e69bbc",
+    "parts": [
+      "hm-option-syntax-mcp-final.00.zlib.b64"
+    ]
+  },
+  "hm-option-oracle.json": {
+    "bytes": 21267,
+    "sha256": "680931fdb1140d56d9d6b19eedba49814c4afb6c142648158386deba5a25808d",
+    "original_sha256": "680931fdb1140d56d9d6b19eedba49814c4afb6c142648158386deba5a25808d",
+    "parts": [
+      "hm-option-oracle.00.zlib.b64"
+    ]
+  }
+}

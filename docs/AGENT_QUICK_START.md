@@ -16,8 +16,13 @@ MCP: `find({"query":"--plain","limit":2})`. An explicit long-option
 spelling takes the bounded Python lexical/source route: actual exact
 case-sensitive option boundaries, path/line/column, enclosing indexed
 symbol when available, source revision, nearby source excerpt and source
-or test path role. It preserves positive spelling witnesses, not unique
-runtime argument binding, verification sufficiency or repository absence.
+or test path role. When current non-test Python source contains a direct
+string argument to a recognized option-call spelling, that syntax witness
+ranks before other spellings. Paired Click-style strings and conservatively
+resolved, source-ordered module import aliases are supported. The syntax
+context explicitly leaves runtime binding unestablished. It preserves
+positive spelling witnesses, not unique runtime argument binding,
+verification sufficiency or repository absence.
 The `--` separator is argparse syntax, not part of the query.
 
 For two known options, one bounded request can share the source observations:

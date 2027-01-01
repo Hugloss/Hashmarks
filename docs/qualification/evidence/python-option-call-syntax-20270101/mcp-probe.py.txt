@@ -1,0 +1,31 @@
+"""Fresh equivalent preindexed SDK sessions; unrelated warmup then first flags."""
+import asyncio,json,os,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,old_source,corpus,old_state,new_state,oracle,out=(Path(x).resolve() for x in sys.argv[1:8])
+gold=json.loads(oracle.read_text())
+limit=int(sys.argv[8]) if len(sys.argv)>8 else 4
+records=[]
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+async def run(label,round):
+    state=old_state if label=="old" else new_state
+    env={**base_env,"PYTHONPATH":str(old_source)} if label=="old" else base_env
+    params=StdioServerParameters(command=str(producer/".venv/bin/hashmarks"),args=["--workspace",str(corpus),"--state-dir",str(state),"mcp","--tool","find"],cwd=str(corpus),env=env)
+    async with stdio_client(params,errlog=sys.stderr) as (read,write):
+        async with ClientSession(read,write,read_timeout_seconds=120) as client:
+            await client.initialize()
+            warm=await client.call_tool("find",{"query":"git_overlay_paths","limit":4})
+            assert not warm.is_error
+            for flag in gold:
+                start=time.perf_counter_ns()
+                response=await client.call_tool("find",{"query":flag,"limit":limit})
+                ns=time.perf_counter_ns()-start
+                assert not response.is_error,response
+                records.append({"label":label,"round":round,"limit":limit,"flag":flag,"ns":ns,"text":response.content[0].text,"structured":response.structured_content})
+                out.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+        print(label,round,flush=True)
+for i in range(3):
+    for label in ("old","new") if i%2==0 else ("new","old"):
+        asyncio.run(run(label,i))

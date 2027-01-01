@@ -31,6 +31,20 @@ def is_long_option(value: str) -> bool:
     return _LONG_OPTION.fullmatch(value) is not None
 
 
+PYTHON_OPTION_CALL_NAMES = frozenset({"add_argument", "option", "argument", "Option"})
+
+
+def option_argument_spellings(value: str) -> tuple[str, ...]:
+    """Accept an exact flag or a direct two-flag string such as Click's pair."""
+    if is_long_option(value):
+        return (value,)
+    for separator in ("/", ";"):
+        parts = tuple(value.split(separator))
+        if len(parts) == 2 and all(is_long_option(part) for part in parts):
+            return parts
+    return ()
+
+
 def option_query_anchors(query: str) -> tuple[str, ...]:
     """Recognize only a direct list of options, not a natural-language query."""
     parts = tuple(query.split())
@@ -95,3 +109,76 @@ def _validate_option_witness_row(row: object, anchors: list[str]) -> None:
         or not isinstance(row.get("context_excerpt"), list)
     ):
         raise RuntimeError("invalid option witness source qualification")
+    if "option_call_context" in row:
+        _validate_option_call_context(row["option_call_context"], str(row["literal"]))
+
+
+def _validate_option_call_context(value: object, literal: str) -> None:
+    keys = {
+        "basis",
+        "callee_name",
+        "argument_index",
+        "argument_value",
+        "option_spellings",
+        "argument_syntax_range",
+        "runtime_binding",
+    }
+    if not isinstance(value, dict) or set(value) not in (
+        keys,
+        keys | {"direct_import_alias"},
+    ):
+        raise RuntimeError("invalid option call syntax context")
+    callee = value["callee_name"]
+    if (
+        value["basis"] != "python-ast-direct-string-argument"
+        or value["runtime_binding"] != "unestablished"
+        or not isinstance(callee, str)
+        or callee not in PYTHON_OPTION_CALL_NAMES
+    ):
+        raise RuntimeError("invalid option call syntax authority")
+    if type(value["argument_index"]) is not int or value["argument_index"] < 0:
+        raise RuntimeError("invalid option call syntax authority")
+    argument = value["argument_value"]
+    if not isinstance(argument, str):
+        raise RuntimeError("invalid option call argument")
+    spellings = option_argument_spellings(argument)
+    if value["option_spellings"] != list(spellings) or literal not in spellings:
+        raise RuntimeError("invalid option call argument spellings")
+    _validate_option_syntax_range(value["argument_syntax_range"])
+    if "direct_import_alias" in value:
+        _validate_option_import_alias(value["direct_import_alias"], callee)
+
+
+def _validate_option_import_alias(value: object, callee: str) -> None:
+    if not isinstance(value, dict) or set(value) != {
+        "local_spelling",
+        "import_target",
+        "basis",
+    }:
+        raise RuntimeError("invalid option import alias syntax")
+    local, target = value["local_spelling"], value["import_target"]
+    if (
+        not isinstance(local, str)
+        or not local.isidentifier()
+        or not isinstance(target, str)
+        or target.rsplit(".", 1)[-1] != callee
+        or value["basis"] != "ordered-source-module-import-syntax"
+    ):
+        raise RuntimeError("invalid option import alias qualification")
+
+
+def _validate_option_syntax_range(span: object) -> None:
+    if not isinstance(span, dict) or set(span) != {
+        "start_line",
+        "start_utf8_byte_column",
+        "end_line",
+        "end_utf8_byte_column",
+    }:
+        raise RuntimeError("invalid option call syntax range")
+    if any(type(n) is not int or n < 0 for n in span.values()):
+        raise RuntimeError("invalid option call syntax coordinates")
+    if span["start_line"] < 1 or (
+        span["start_line"],
+        span["start_utf8_byte_column"],
+    ) >= (span["end_line"], span["end_utf8_byte_column"]):
+        raise RuntimeError("invalid option call syntax span")
