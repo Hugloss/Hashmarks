@@ -984,3 +984,36 @@ def test_toc_path_fallback_uses_complete_authored_heading_without_body_flood(
     assert evidence["start_line"] == evidence["end_line"] == 1
     assert evidence["authored_excerpt"] == "# Exact source byte-range receipts"
     assert evidence["additional_literal_terms"] == ["byte"]
+
+
+def test_toc_authored_fragment_terms_replace_irrelevant_partial_links_and_reads(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path,
+        "README.md",
+        "# Overview\n"
+        "See [Continue a preview](docs/reference.md#continue-a-bounded-overlap-preview).\n"
+        "See [Overlap preview costs](docs/overlap.md).\n",
+    )
+    _write(tmp_path, "docs/reference.md", "# Unrelated heading\n")
+    _write(tmp_path, "docs/overlap.md", "# Bounded overlap preview costs\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.context.orient(
+                toc_query="Where do I find continue a bounded overlap preview?"
+            )
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["README.md"]
+    toc = assert_object(result["documentation_toc"])
+    assert toc["selection"] == "all-topic-terms"
+    assert "section_followthrough" not in toc
+    rows = assert_records(toc["entries"])
+    assert len(rows) == 1
+    assert rows[0]["declared_fragment"] == "continue-a-bounded-overlap-preview"
+    assert rows[0]["target"] == "docs/reference.md"
+    assert toc["negative_evidence_admissible"] is False

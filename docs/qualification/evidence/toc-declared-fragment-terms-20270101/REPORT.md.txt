@@ -1,0 +1,50 @@
+Declared fragment terms in bounded authored documentation navigation
+2027-01-01. Implementation base ea5a2d7a16c44b6074ccb29301eccdc52f4e1274.
+Pinned public workload 1afcecf62ea11e561963e93c83856a0001f023bd (full checkout).
+No other branch, caller or source-test implementation modified.
+
+Three concrete locator questions:
+- ChatGPT through secure MCP tunnel (README.md:16)
+- continue a bounded overlap preview (README.md:157)
+- five question QA for declarations and relationships (AGENTS.md:359)
+
+Previously all three declared fragments were present but ignored as
+literal ranking terms. All groups were partial, four entries each;
+three extra target members attempted (two unavailable at source size
+bound), with no qualified section followthrough. Overlap preview's
+intended link was second behind a cost analysis. The candidate uses
+the already captured declared fragment in the same locator-term
+projection as label and target. The same coverage calculation governs
+followthrough. All three groups now contain one exact literal locator,
+with zero extra target reads. This is literal observation of authored
+link syntax, NOT rendering or anchor resolution, and NOT evidence of absence.
+No source, reader, index, mode, schema or default changes.
+
+36 native paired observations, three alternating rounds, two cores,
+CLI process observations and warm SDK native MCP repository_context.
+JSON text and structured MCP identity asserted. Local output token proxies
+(o200k_base, cl100k_base), not model/provider billing.
+case             CLI O old/new    MCP O old/new   CLI cl old/new  MCP cl old/new
+3 fragments      1481/657         1469/656        1450/642        1436/639
+2 plain          630/630          625/625         617/617         611/611
+unknown          388/388          388/388         378/378         377/377
+Fragment response reduction 55.6% CLI / 55.3% MCP (o200k).
+Median CLI wall ms 1247.42/668.99; MCP 47.36/33.22, host-specific.
+Plain CLI median 620.43/664.37; unknown CLI 648.57/644.33;
+plain MCP 36.66/36.85; unknown MCP 29.35/36.71.
+No broad latency improvement claim: neutral/negative controls retained.
+
+Four guided low/high independent read-only agent runs in this environment
+also located all three exact authored references and distinguished
+rendered anchor uncertainty. All one observation, old 1481 each / new
+657 each, no fewer calls or correctness improvement claimed; smaller
+first answer, fewer irrelevant rows, no unnecessary extra Source reads.
+No real registered ChatGPT/Claude MCP or voluntary adoption claim.
+
+28 orientation tests passed; the new regression fails the exact base
+(with an initial failed collection setup also retained) and passes the
+candidate. 198 focused integration tests passed. Receipts include native
+CLI/MCP, agent command output, raw logs and token-independent digests.
+Machine-local paths replaced in stored receipts; original SHA256s retained.
+Reconstruct sanitized bytes by concatenating chunks, base64 decoding,
+then zlib decompression. Replay scripts use /PATH role placeholders.

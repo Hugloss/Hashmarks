@@ -245,6 +245,15 @@ def _unique_link_matches(
     return rows, duplicates
 
 
+def _locator_terms(row: dict[str, object]) -> set[str]:
+    """Literal authored locator text, not qualification of a rendered anchor."""
+    return _words(
+        " ".join(
+            str(row.get(key, "")) for key in ("label", "target", "declared_fragment")
+        )
+    )
+
+
 def _topic_entries(
     query: str, rows_by_doc: list[list[dict[str, object]]], limit: int
 ) -> dict[str, object]:
@@ -252,7 +261,7 @@ def _topic_entries(
     terms = _topic_terms(query)
     for position, rows in enumerate(rows_by_doc):
         for row in rows:
-            title_terms = _words(str(row["label"]) + " " + str(row.get("target", "")))
+            title_terms = _locator_terms(row)
             overlap = len(
                 terms & (title_terms | _words(str(row.get("description", ""))))
             )
@@ -347,9 +356,7 @@ class _SectionProjection:
         self, row: dict[str, object], terms: set[str]
     ) -> tuple[int, dict[str, object], bool] | None:
         path = str(row["target"])
-        covered = _words(
-            " ".join(str(row.get(k, "")) for k in ("label", "description", "target"))
-        )
+        covered = _locator_terms(row) | _words(str(row.get("description", "")))
         missing = terms - covered
         if not missing:
             return None
