@@ -1,0 +1,3 @@
+from .pricing import amount as calculate_line
+def line_total(quantity: int, unit_cents: int) -> int:
+    return calculate_line(quantity, unit_cents)

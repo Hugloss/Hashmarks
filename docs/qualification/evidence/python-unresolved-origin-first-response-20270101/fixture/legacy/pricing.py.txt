@@ -1,0 +1,3 @@
+"""Historic signed purchase and refund line amounts."""
+def amount(quantity: int, unit_cents: int) -> int:
+    return quantity * unit_cents

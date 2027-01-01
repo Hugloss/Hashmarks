@@ -1,0 +1,3 @@
+from .pricing import amount as signed_line
+def refund(quantity: int, unit_cents: int) -> int:
+    return signed_line(-quantity, unit_cents)

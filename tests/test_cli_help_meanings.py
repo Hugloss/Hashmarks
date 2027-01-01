@@ -232,3 +232,51 @@ def test_other_invalid_arguments_do_not_receive_top_level_verb_hint(
     assert failure.value.code == 2 and not captured.out
     assert "Try hashmarks" not in captured.err
     assert not state.exists()
+
+
+def test_root_quick_start_uses_native_commands_without_indexing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "prices.py").write_text("def total(amount): return amount + 1\n")
+    args = ["--workspace", str(root)]
+    with pytest.raises(SystemExit) as exc:
+        main([*args, "--help"])
+    assert exc.value.code == 0
+    text = capsys.readouterr().out
+    assert "Coding quick-start" in text
+    assert "hashmarks find SYMBOL --limit 4" in text
+    assert (
+        "hashmarks structural-locality PATH::SYMBOL --result-mode member-brief" in text
+    )
+    assert "hashmarks task-evidence 'QUESTION' --brief" in text
+    assert "hashmarks tests PATH --limit 8" in text
+    assert "Known file: read it directly" in text
+    assert "not runtime proof or test sufficiency" in text
+    assert not (root / ".hashmarks").exists()
+    with pytest.raises(SystemExit) as sub:
+        main(["tests", "--help"])
+    assert sub.value.code == 0
+    subtext = capsys.readouterr().out
+    assert subtext.startswith("usage: hashmarks tests ")
+    assert "COMMAND [args] tests" not in subtext
+    assert main([*args, "find", "total", "--limit", "4"]) == 0
+    capsys.readouterr()
+    assert (
+        main(
+            [
+                *args,
+                "structural-locality",
+                "prices.py::total",
+                "--result-mode",
+                "member-brief",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["target"] == "prices.py::total"
+    assert main([*args, "tests", "prices.py", "--limit", "8"]) == 0
+    capsys.readouterr()
+    assert main([*args, "task-evidence", "change total in prices.py", "--brief"]) == 0
+    assert json.loads(capsys.readouterr().out)["portable_baseline"] is False

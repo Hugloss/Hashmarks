@@ -1,0 +1,3 @@
+from .pricing import amount as adjustment
+def stock_adjustment(quantity: int, unit_cents: int) -> int:
+    return adjustment(quantity, unit_cents)

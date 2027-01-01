@@ -20,6 +20,8 @@ from .evidence_presentation_task import (
     _task_owner_display_qualified,
     candidate_reference_samples,
     factor_record_qualifiers,
+    task_local_ambiguity_witnesses,
+    unresolved_edit_candidate,
 )
 from .evidence_presentation_text import encode_record
 from .operation_contract import operation_schema, validate_operation_response
@@ -81,8 +83,15 @@ def _ownership_view(
             ),
         },
     }
-    if ambiguity["task_local_structural_owners"]:
-        result["structural_owners"] = _sample(ambiguity["task_local_structural_owners"])
+    result.update(task_local_ambiguity_witnesses(ambiguity))
+    if (owner is None or ambiguity["ambiguous"]) and (
+        "structural_owners" in result or "verification_origins" in result
+    ):
+        result["structural_path_authority"] = (
+            "navigation-only; not edit or test selection"
+        )
+    if candidate := unresolved_edit_candidate(ownership):
+        result["unresolved_edit_candidate"] = candidate
     if owner is None or ambiguity["ambiguous"]:
         for key in ("candidates", "alternatives"):
             if rows := ambiguity[key]:

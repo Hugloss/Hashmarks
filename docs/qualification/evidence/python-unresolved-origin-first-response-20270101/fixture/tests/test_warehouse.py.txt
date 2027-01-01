@@ -1,0 +1,3 @@
+from warehouse.api import stock_adjustment
+def test_stock_reduction():
+    assert stock_adjustment(-3, 70) == -210

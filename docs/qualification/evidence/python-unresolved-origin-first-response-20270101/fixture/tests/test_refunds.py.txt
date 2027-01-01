@@ -1,0 +1,3 @@
+from legacy.refunds import refund
+def test_refund():
+    assert refund(3, 70) == -210

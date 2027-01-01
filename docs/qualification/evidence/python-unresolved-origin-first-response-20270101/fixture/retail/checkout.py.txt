@@ -1,0 +1,3 @@
+from .api import line_total
+def invoice_total(lines: list[tuple[int, int]]) -> int:
+    return sum(line_total(*line) for line in lines)
