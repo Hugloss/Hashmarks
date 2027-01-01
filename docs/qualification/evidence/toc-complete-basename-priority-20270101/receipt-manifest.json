@@ -1,0 +1,117 @@
+[
+  {
+    "source": "hm-exactpath-mcp.json",
+    "original_sha256": "1f08a8b7f4858f60735ca38e2ef1a1fabfd53442bfc917120f4032b3d750f2fe",
+    "sanitized_sha256": "c644860300ee68228ab5c4097bc374a101df564bf66cb8e3900729e08f6884f4",
+    "chunks": [
+      "hm-exactpath-mcp.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-cli.json",
+    "original_sha256": "0d938afd1f49e9d4cb22d69be0d3e7978a1efe7d6543f086216f79b96d65d40e",
+    "sanitized_sha256": "661d9b5be3619d912f18ee66851f14e9824f101f2d29d93901ecbe3f6687841a",
+    "chunks": [
+      "hm-exactpath-cli.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-new.json",
+    "original_sha256": "231937379861750b3f1ed20b08b62efc73b41dd01892f9e6f8e9caded3f66c85",
+    "sanitized_sha256": "e3f72e0a7c2ff41054849966009540266b7913cd7277b70a6325cc28f8c09d9c",
+    "chunks": [
+      "hm-exactpath-new.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-old.json",
+    "original_sha256": "ad0049acd99e93384ca3bc74eace72ce4555562c72968ab79b3ab76b9a93e5c0",
+    "sanitized_sha256": "de8ee40b82ac5ed09e722ed2c82e4a2793edbd66193ce1609496f8e024e58ca4",
+    "chunks": [
+      "hm-exactpath-old.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-agent-high-new.jsonl",
+    "original_sha256": "adecf8ce7c0862bb04fc80776a9e28a40417b64f9ff14079be86b2aa88131d50",
+    "sanitized_sha256": "28f94c7ae97f991ad2ca5cefa4c842726b503b45cfc995491b12807cf1ceced1",
+    "chunks": [
+      "hm-exactpath-agent-high-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-agent-low-new.jsonl",
+    "original_sha256": "a7eba37169df9e3a542de1601f5e300a755e2c70de9c3b484994a184235860b8",
+    "sanitized_sha256": "9ac06bd801aa5a0c3c392ba9c773d6fe658129598a1d03c35b08fe1a79478d3c",
+    "chunks": [
+      "hm-exactpath-agent-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-agent-high-old.jsonl",
+    "original_sha256": "c49f0b8521df54b22d621b39ac7611f86ed7b52aec6936a55188e3b8ede2994c",
+    "sanitized_sha256": "900561753c9e6fd0a99b8ff00e09ca0b847550cd7dc8c0c48ffaf40787782b47",
+    "chunks": [
+      "hm-exactpath-agent-high-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-agent-low-old.jsonl",
+    "original_sha256": "f224902f973254db69ff4635011a13daada7d5c0c5f478a471695b38fb8ad5c5",
+    "sanitized_sha256": "0bbd6cfb92e76527a7f30f2f1d601704667bb94e67b4820ad14e558ad444e751",
+    "chunks": [
+      "hm-exactpath-agent-low-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-ty-repro.log",
+    "original_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "sanitized_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "chunks": [
+      "hm-exactpath-ty-repro.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-base-test-repro.log",
+    "original_sha256": "e78cc843e4597a7e58481a254ab77883b470cd684a49ec589a2a62497d5dc3fd",
+    "sanitized_sha256": "e78cc843e4597a7e58481a254ab77883b470cd684a49ec589a2a62497d5dc3fd",
+    "chunks": [
+      "hm-exactpath-base-test-repro.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-ty.log",
+    "original_sha256": "c7e75e2c217af1e5dda472354939498d5a07720753d4bdb7c05d624475d41640",
+    "sanitized_sha256": "501df6265ce34acba752aff3769b544bc6032909301ef5358ff92668858d3896",
+    "chunks": [
+      "hm-exactpath-ty.log.00.zlib.b64",
+      "hm-exactpath-ty.log.01.zlib.b64",
+      "hm-exactpath-ty.log.02.zlib.b64",
+      "hm-exactpath-ty.log.03.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-base-test.log",
+    "original_sha256": "f625dc5f45c77afc278baa3cf25e8adabce1da31790389b9011fa2d4c874b65f",
+    "sanitized_sha256": "f625dc5f45c77afc278baa3cf25e8adabce1da31790389b9011fa2d4c874b65f",
+    "chunks": [
+      "hm-exactpath-base-test.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-integrated.log",
+    "original_sha256": "bec3afcf6d14f149a3b590152f2aef5cfdcf2e540c461e0b6f5217c36e021163",
+    "sanitized_sha256": "bec3afcf6d14f149a3b590152f2aef5cfdcf2e540c461e0b6f5217c36e021163",
+    "chunks": [
+      "hm-exactpath-integrated.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-exactpath-tests.log",
+    "original_sha256": "d82fef0d246af7510a4d9912fa27c61a348895d49d214df39bdbbe5230c55236",
+    "sanitized_sha256": "d82fef0d246af7510a4d9912fa27c61a348895d49d214df39bdbbe5230c55236",
+    "chunks": [
+      "hm-exactpath-tests.log.00.zlib.b64"
+    ]
+  }
+]

@@ -1017,3 +1017,135 @@ def test_toc_authored_fragment_terms_replace_irrelevant_partial_links_and_reads(
     assert rows[0]["declared_fragment"] == "continue-a-bounded-overlap-preview"
     assert rows[0]["target"] == "docs/reference.md"
     assert toc["negative_evidence_admissible"] is False
+
+
+def test_toc_complete_indexed_path_is_not_hidden_by_unrelated_partial_link(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(tmp_path, "README.md", "# Overview\n- [Evidence](docs/other.md)\n")
+    _write(tmp_path, "docs/other.md", "# Evidence\nUnrelated.\n")
+    _write(tmp_path, "docs/PYTHON_UV_MANIFEST_EVIDENCE.md", "# Exact source\n")
+    _write(tmp_path, "docs/denied/PYTHON_UV_MANIFEST_EVIDENCE.md", "# Hidden\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern = "docs/denied/**"\nvisibility = "deny"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.context.orient(
+                toc_query="Where do I find Python uv manifest evidence?"
+            )
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["README.md"]
+    toc = assert_object(result["documentation_toc"])
+    assert toc["entries"] == []
+    assert toc["omitted_matching_entries"] == 1
+    assert "section_followthrough" not in toc
+    paths = assert_object(toc["path_candidates"])
+    assert paths["selection"] == "all-literal-basename-terms"
+    assert assert_records(paths["shown"]) == [
+        {
+            "path": "docs/PYTHON_UV_MANIFEST_EVIDENCE.md",
+            "matched_path_terms": ["evidence", "manifest", "python", "uv"],
+        }
+    ]
+    assert paths["negative_evidence_admissible"] is False
+
+
+def test_toc_complete_path_candidates_retain_ambiguity_and_authored_precedence(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "README.md", "# Overview\n- [Evidence](docs/other.md)\n")
+    _write(tmp_path, "docs/other.md", "# Evidence\n")
+    for folder in ("a", "b", "c"):
+        _write(tmp_path, f"docs/{folder}/MANIFEST_EVIDENCE.md", "# Source\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        toc = assert_object(
+            cm.context.orient(toc_query="manifest evidence")["documentation_toc"]
+        )
+        paths = assert_object(toc["path_candidates"])
+        assert [row["path"] for row in assert_records(paths["shown"])] == [
+            "docs/a/MANIFEST_EVIDENCE.md",
+            "docs/b/MANIFEST_EVIDENCE.md",
+        ]
+        assert paths["candidate_bound_reached"] is True
+        assert paths["negative_evidence_admissible"] is False
+        _write(
+            tmp_path,
+            "README.md",
+            "# Overview\n- [Manifest evidence](docs/other.md)\n",
+        )
+        cm.index.sync()
+        authored = assert_object(
+            cm.context.orient(toc_query="manifest evidence")["documentation_toc"]
+        )
+        assert authored["selection"] == "all-literal-terms"
+        assert "path_candidates" not in authored
+        assert [row["target"] for row in assert_records(authored["entries"])] == [
+            "docs/other.md"
+        ]
+
+
+def test_toc_where_question_uses_link_and_exact_heading_not_body_context(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Overview\n- [Range receipts](receipt.md)\n- [Range](other.md)\n",
+    )
+    _write(
+        tmp_path,
+        "docs/receipt.md",
+        "# Receipts\n## Transport entry points\nDetails about transport APIs.\n",
+    )
+    _write(tmp_path, "docs/other.md", "# Range\nUnrelated.\n")
+    with CodeMap(tmp_path) as cm:
+        result = cm.context.orient(
+            toc_query=[
+                "Where do I find range receipts transport entry points?",
+                "How do I find range receipts transport entry points?",
+            ]
+        )
+    loc, body = assert_records(assert_object(result["documentation_toc"])["topics"])
+    assert len(assert_records(loc["entries"])) == 1
+    assert loc["omitted_matching_entries"] == 1
+    locator = assert_object(loc["section_followthrough"])
+    evidence = assert_records(locator["entries"])[0]
+    assert evidence["authored_excerpt"] == "## Transport entry points"
+    assert evidence["start_line"] == evidence["end_line"] == 2
+    assert evidence["locator_heading_only"] is True
+    assert locator["omitted_link_targets"] == 1
+    assert locator["negative_evidence_admissible"] is False
+    # Non-locator wording retains the previous body evidence and partial rows.
+    assert len(assert_records(body["entries"])) == 2
+    context = assert_records(assert_object(body["section_followthrough"])["entries"])[0]
+    assert "Details about transport APIs." in str(context["authored_excerpt"])
+    assert "locator_heading_only" not in context
+
+
+def test_toc_where_locator_does_not_cross_unqualified_fragment_scope(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "README.md", "# Overview\n- [Receipts](receipt.md#missing)\n")
+    _write(
+        tmp_path,
+        "receipt.md",
+        "# Receipts\n## Transport entry points\nDetails about transport APIs.\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        toc = assert_object(
+            cm.context.orient(
+                toc_query="Where do I find receipts transport entry points?"
+            )["documentation_toc"]
+        )
+    follow = assert_object(toc["section_followthrough"])
+    assert follow["entries"] == []
+    assert follow["unqualified_fragment_link_targets"] == 1
+    assert follow["negative_evidence_admissible"] is False

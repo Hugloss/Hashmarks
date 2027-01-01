@@ -1,0 +1,171 @@
+[
+  {
+    "source": "hm-section-loc-selflink-new.json",
+    "original_sha256": "4ea06e7291fadaa06cacd1db3b3dea92460683d913b9e33d13ad5717bda8321c",
+    "sanitized_sha256": "ee46e3c950ad10b146590c86e813c4560a33219fa7bcb82711d30de49f0f389a",
+    "chunks": [
+      "hm-section-loc-selflink-new.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-selflink-old.json",
+    "original_sha256": "fc35518a53f7a948fec6a062a6d1ee73f26f4abac6115c2f6c8a3368b5f9afaa",
+    "sanitized_sha256": "95ead21223023dbb22f7fb629f61e226d4e11d4ed541d8db76ac54eba28b4ead",
+    "chunks": [
+      "hm-section-loc-selflink-old.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-mcp.json",
+    "original_sha256": "e0166ae9178f126071ab6223919d9120674256d24a47c8d8310d31dc2573e19c",
+    "sanitized_sha256": "98974dc2f086e6aa068891fd1888673e86c0f852c9e28449cff3ca2436698e42",
+    "chunks": [
+      "hm-section-loc-mcp.json.00.zlib.b64",
+      "hm-section-loc-mcp.json.01.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-cli.json",
+    "original_sha256": "55f750c654c4a5aff2af805ea9f54f4ccf54906e78adc46d42f3a824151f6056",
+    "sanitized_sha256": "145bcb1d123dffe95bafdab775e39068f6f3569938ad6ed67f63e62f603199ef",
+    "chunks": [
+      "hm-section-loc-cli.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-new.json",
+    "original_sha256": "7be6984361cd86214506c6b8414d863f78ce4a15025859b0fe8cc948466f844b",
+    "sanitized_sha256": "2446902ec0d19eaf9bc275c05006350f77a13a88f5230e0627267279dd6d2c4c",
+    "chunks": [
+      "hm-section-loc-new.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-old.json",
+    "original_sha256": "4c97d2f832543f9cdfe79c6ecf09204a4e080af83971daeeec49c71f028e6fac",
+    "sanitized_sha256": "f810d1df7e21b90e5e1170e09b08612ff285a60ba79843f74ff5579a8b867982",
+    "chunks": [
+      "hm-section-loc-old.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-agent-high-new.jsonl",
+    "original_sha256": "e554978a254ad814fdf3f520f18aff261030d0ad3fa9b8f6bae84362bf10142b",
+    "sanitized_sha256": "306cdcc248e7f5aa85bb4b7502b925d40708440a23ea3f990f73f149d48eff1f",
+    "chunks": [
+      "hm-section-loc-agent-high-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-agent-low-new.jsonl",
+    "original_sha256": "3335c6409cf907580a6b8f93ad84aab70859e4800d6372a1f768fbe21e0dd5aa",
+    "sanitized_sha256": "bd47afd7a51e17287822c986c32d22142f7a5976733ff48ce39e24099024bf31",
+    "chunks": [
+      "hm-section-loc-agent-low-new.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-agent-high-old.jsonl",
+    "original_sha256": "949e1054f972cf758c24c12ec593bab7291eba4309136e62a2ef1eed3849dad9",
+    "sanitized_sha256": "93ad0e39bb902943738486a77e1001e8739b9d8ca0fceefd0fed95eb05bb45cf",
+    "chunks": [
+      "hm-section-loc-agent-high-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-agent-low-old.jsonl",
+    "original_sha256": "dcf607e0464c43cd9b143b825e9ab5431f6407b3bd8758e6c41db44d9efdc72d",
+    "sanitized_sha256": "dfb9a5b551fbb2f37585d3b2e647a01ae1b0d2abce659b83fa65e5ff3c0d6371",
+    "chunks": [
+      "hm-section-loc-agent-low-old.jsonl.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-ty.log",
+    "original_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "sanitized_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "chunks": [
+      "hm-section-loc-ty.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-baseline-tests.log",
+    "original_sha256": "5611ee83ec78cf5003b54b221f4cad9c008f921ac8e40285196e2c3b35aa997f",
+    "sanitized_sha256": "5611ee83ec78cf5003b54b221f4cad9c008f921ac8e40285196e2c3b35aa997f",
+    "chunks": [
+      "hm-section-loc-baseline-tests.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-integrated.log",
+    "original_sha256": "d333a0809c0ac1690aa3a08cf4afaa8745f299852ea821a0fe3f629cf3bcd82a",
+    "sanitized_sha256": "d333a0809c0ac1690aa3a08cf4afaa8745f299852ea821a0fe3f629cf3bcd82a",
+    "chunks": [
+      "hm-section-loc-integrated.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-tests.log",
+    "original_sha256": "edb09ee7d243ae1b262f1b3ac1a76334828415c8f1d1a42c17e43fc2b1f004dc",
+    "sanitized_sha256": "edb09ee7d243ae1b262f1b3ac1a76334828415c8f1d1a42c17e43fc2b1f004dc",
+    "chunks": [
+      "hm-section-loc-tests.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-toc-budget-trial.json",
+    "original_sha256": "c147681fa336fc55e0ee8f0a4557fd5126b269ae50b4344b4fb46560dcdab3d2",
+    "sanitized_sha256": "c147681fa336fc55e0ee8f0a4557fd5126b269ae50b4344b4fb46560dcdab3d2",
+    "chunks": [
+      "hm-toc-budget-trial.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-preflight.log",
+    "original_sha256": "e6c822f581adf32769b1b9026e7999d988609c00cd699fc6841315258ee03d82",
+    "sanitized_sha256": "e6c822f581adf32769b1b9026e7999d988609c00cd699fc6841315258ee03d82",
+    "chunks": [
+      "hm-section-loc-preflight.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-final-cli.json",
+    "original_sha256": "bfd59171e57a0e53ad58f10f58aa19c6b483b12d7a05022d551b73b2068efc74",
+    "sanitized_sha256": "54922168ff6aafa61f17c6e9d64b40edcc8584daca20fa0f61f826a5406af232",
+    "chunks": [
+      "hm-section-loc-final-cli.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-final-mcp.json",
+    "original_sha256": "69267f5c46beddf2502ca6e70b70bf6e0a60b3f25c67dd21284963371e98ab82",
+    "sanitized_sha256": "41d17769d431513860cdf44955a3f60b1a20a087537644b83c57f31d29387063",
+    "chunks": [
+      "hm-section-loc-final-mcp.json.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-integrated-final.log",
+    "original_sha256": "8944f284ed9abf4b3dcfd239f8fdb5578b2c26af91a26bd866e35ea6c2d6d167",
+    "sanitized_sha256": "8944f284ed9abf4b3dcfd239f8fdb5578b2c26af91a26bd866e35ea6c2d6d167",
+    "chunks": [
+      "hm-section-loc-integrated-final.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-preflight-final.log",
+    "original_sha256": "998adf27dec28502fef172f0b5f081f2fde8d04eeca9995f4f5e434b21127920",
+    "sanitized_sha256": "54bf253d463f7a5ad81cbbcf45270963f5b2ccdd92370f411fa72406145186cf",
+    "chunks": [
+      "hm-section-loc-preflight-final.log.00.zlib.b64"
+    ]
+  },
+  {
+    "source": "hm-section-loc-pyright.log",
+    "original_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "sanitized_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "chunks": [
+      "hm-section-loc-pyright.log.00.zlib.b64"
+    ]
+  }
+]

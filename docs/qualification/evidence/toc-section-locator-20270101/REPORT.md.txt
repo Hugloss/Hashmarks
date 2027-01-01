@@ -1,0 +1,83 @@
+Exact literal authored heading locators for explicit where questions
+2027-01-01. Implementation base 5af9b528464f0f98a2437199017f3e9a9266a6fd,
+tree 332a4bf2e6ffc1e4be0a01015ee9e0d7c24c09a4.
+Pinned public full checkout 1afcecf62ea11e561963e93c83856a0001f023bd.
+Three qualified source heading locators:
+- docs/reference/SOURCE_RANGE_RECEIPTS.md:20, Transport entry points
+- docs/reference/PYTHON_UV_MANIFEST_EVIDENCE.md:72, Workspace candidates and native membership
+- docs/reference/DEPENDENCY_EVIDENCE.md:297, Endpoint delta and independent change axes
+
+In existing bounded one-hop reads, all queries found the exact heading,
+yet each included four partial authored links and up to three lines
+of target source, even though the question asked where, not how.
+For the existing explicit where question prefixes only, prefer a
+visible source-bound ATX heading covering all missing literal terms
+in a selected authored link. Keep link + exact physical heading,
+member revision, originating link locator, and existing omitted and
+unexamined counts, with explicit heading-only basis. No rendered
+anchor, uniqueness, semantic content, or absence claim. Preserve
+ordinary and how query body context and other partial matches unless
+joint link+heading covers every required literal term. No scope or
+read budget expansion; fragment-qualified scope checks untouched.
+
+48 actual paired native observations (three alternating rounds,
+two-core affinity per invocation). Decoded MCP text/structured parity.
+Local output token proxy (not provider billing):
+case              CLI O old/new   MCP O old/new   CLI cl old/new  MCP cl old/new
+3 where locators  2078/1427        2055/1422        2041/1394      2016/1387
+3 how controls    2078/2078        2055/2055        2041/2041      2016/2016
+plain control      630/630          625/625         617/617        611/611
+unknown control    388/388          388/388         378/378        377/377
+Where response reduction 31.3% CLI, 30.8% MCP o200k.
+Median CLI wall increased 548.47→733.01ms; MCP 53.27→54.56ms.
+Other measured CLI medians how 700.89→926.70, plain 565.60→584.21,
+unknown 535.07→863.07; MCP how 54.25→55.69, plain 31.98→45.64,
+unknown 37.39→31.55. Concurrent local activity and process startup
+make timings noisy; no latency improvement claimed. Keep negative outcomes.
+
+Four independent guided low/high agent observations all scored the same
+three source headings and physical lines. One response in every arm;
+2078→1427 local output tokens, no calls saved in this task.
+Not native-host adoption evidence. No performance claim beyond output size.
+
+Additional rejected prototype: accept same-document fragment-only links.
+Real self-link AGENTS.md:42 names the same section already returned as
+the physical heading at AGENTS.md:495. Actual native CLI where locator
+baseline 414 tokens (one heading) vs prototype 456 (duplicate link plus
+heading), +10.1%, no extra location found. Keep prototype diff and raw
+receipts; do not promote. This does not claim fragment-only references
+never have value, only no first-answer value on this observed question.
+Stop this narrow TOC micro-optimization sequence rather than add metadata.
+
+202 focused tests passed; the new heading-pruning regression fails the
+pinned base, while an unqualified fragment scope negative passes both.
+No changes to caller/source-test or parallel work. Source-path scrubbed
+receipts retain original and sanitized SHA256s; concatenate chunks,
+base64 decode then zlib decompress. Replay scripts use role placeholders.
+
+Read-budget allocation counterexperiment (model-free; not a new policy):
+Three grouped partial topics, each two disjoint eligible target members,
+all six topic-order permutations, three independent witness layouts.
+Compare actual CodeMap one-hop reads with per-topic limit 2 (current)
+and limit 1 (one first target before seconds, equivalent for this
+fully occupied 3-topic/3-new-read fixture). Count actual source excerpts
+containing the independently authored witness, not read counts:
+layout                         correct facts old/new across six permutations
+alpha first weak, beta/gamma first correct           8/12
+alpha second correct, beta/gamma first correct      12/12
+alpha second correct, beta first, gamma absent       7/6
+Coverage fairness does not consistently improve requested-fact recall.
+No actual agent followup or real corpus advantage established;
+a fixed one-target policy would lose correct facts in the third layout.
+Preserve all 36 actual API observations, including misses, and do not
+promote the allocation prototype. This is a bounded counterexperiment,
+not proof that no adaptive scheduler can improve results.
+
+Initial preflight flagged topic orchestration complexity 9 > 8.
+Production fix extracts the existing exact-locator row-pruning projection
+into a bounded helper, retaining semantics. Initial failed preflight
+receipt preserved; final verification follows.
+Final refactor verification: 16 additional native CLI/MCP observations
+(1 alternating pair per case/transport) exactly byte-equal to matching
+pre-refactor receipts, including structured MCP. 202 integration tests
+repassed; full agent-preflight 1372 files, zero complexity debt.

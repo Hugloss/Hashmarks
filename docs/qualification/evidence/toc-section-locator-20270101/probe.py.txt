@@ -1,0 +1,51 @@
+"""Paired native exact heading locators on a fixed public full checkout."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,out=map(Path,sys.argv[1:4]); mode=sys.argv[4]
+workspace="/PATH/PUBLIC_CHECKOUT";state="/PATH/STATE"
+cmd=["/PATH/DEPENDENCIES/.venv/bin/hashmarks","--workspace",workspace,"--state-dir",state]
+q=["Where do I find source range receipts transport entry points?","Where do I find Python uv manifest workspace candidates and native membership?","Where do I find dependency evidence endpoint delta and independent change axes?"]
+cases={"where":q,"how":[s.replace("Where","How") for s in q],"plain":["Where do I find byte range receipts?","Where do I find semantic state owners?"],"unknown":["Where do I find unfindable unicorn term?"]}
+expected=[("docs/reference/SOURCE_RANGE_RECEIPTS.md",20,"## Transport entry points"),("docs/reference/PYTHON_UV_MANIFEST_EVIDENCE.md",72,"## Workspace candidates and native membership"),("docs/reference/DEPENDENCY_EVIDENCE.md",297,"### Endpoint delta and independent change axes")]
+rows=[]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def record(case,arm,i,start,text,structured=None):
+ body=json.loads(text);toc=body["documentation_toc"]
+ assert toc["negative_evidence_admissible"] is False
+ assert structured is None or body==structured
+ if case in {"where","how"}:
+  for topic,(path,line,heading) in zip(toc["topics"],expected,strict=True):
+   ev=topic["section_followthrough"]["entries"][0]
+   assert ev["path"]==path and ev["heading_line"]==line
+   if case=="where" and arm=="new":
+    assert len(topic["entries"])==1 and ev["authored_excerpt"]==heading
+    assert ev["start_line"]==ev["end_line"]==line and ev["locator_heading_only"] is True
+   else:
+    assert len(topic["entries"])==4 and ev["authored_excerpt"].startswith(heading)
+    assert ev["end_line"]>line and "locator_heading_only" not in ev
+ row={"case":case,"arm":arm,"round":i,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ rows.append(row);out.write_text(json.dumps(rows,separators=(",",":"))+"\n")
+def cli(case,arm,i):
+ args=[*cmd,"orient"]
+ for q in cases[case]:args.extend(["--toc",q])
+ start=time.perf_counter_ns()
+ p=subprocess.run(args,cwd=workspace,env=env(arm),capture_output=True,check=True)
+ record(case,arm,i,start,p.stdout.decode())
+async def mcp(case,arm,i):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","repository_context"],cwd=workspace,env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   arguments={"result_mode":"toc","toc_query":cases[case] if len(cases[case])>1 else cases[case][0]}
+   assert not (await c.call_tool("repository_context",arguments)).is_error
+   start=time.perf_counter_ns();reply=await c.call_tool("repository_context",arguments)
+   assert not reply.is_error
+   record(case,arm,i,start,reply.content[0].text,reply.structured_content)
+for i in range(3):
+ for case in cases:
+  for arm in (("old","new") if i%2==0 else ("new","old")):
+   if mode=="cli":cli(case,arm,i)
+   else:asyncio.run(mcp(case,arm,i))

@@ -1,0 +1,16 @@
+--- candidate/documentation_toc.py
++++ rejected-prototype/documentation_toc.py
+@@ -129,6 +129,13 @@
+         return None
+     destination = link["destination"]
+     target = _relative_destination(path, destination)
++    if target is None:
++        try:
++            parsed = urlsplit(destination.removeprefix("<").removesuffix(">"))
++        except ValueError:
++            return None
++        if not (parsed.scheme or parsed.netloc or parsed.path or parsed.query) and parsed.fragment:
++            target = path
+     if (
+         target is None
+         or target not in paths

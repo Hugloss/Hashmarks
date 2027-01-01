@@ -1,0 +1,42 @@
+"""Model-free read-budget experiment; all three groups have disjoint new targets."""
+import itertools,json,tempfile,time
+from pathlib import Path
+from unittest.mock import patch
+from hashmarks.codemap import CodeMap
+from hashmarks.codemap import documentation_toc as owner
+# import module rather than same-named exported function
+import importlib
+owner=importlib.import_module("hashmarks.codemap.documentation_toc")
+rows=[]
+for layout in ("first_weak","first_second_correct","third_weak"):
+ with tempfile.TemporaryDirectory() as td:
+  root=Path(td);(root/"docs").mkdir()
+  topics=["alpha","beta","gamma"]
+  targets={topic:[] for topic in topics}
+  links=[]
+  for topic in topics:
+   if layout=="first_weak": correct=0 if topic!="alpha" else None
+   elif layout=="first_second_correct":correct=1 if topic=="alpha" else 0
+   else:correct=1 if topic=="alpha" else (None if topic=="gamma" else 0)
+   for i in range(2):
+    path=f"docs/{topic}{i}.md";targets[topic].append(path)
+    links.append(f"- [{topic}]({topic}{i}.md)\n")
+    (root/path).write_text("# Contract\n"+("The witness is brass.\n" if i==correct else "No additional details.\n"))
+  (root/"docs/README.md").write_text("# Topics\n"+"".join(links))
+  with CodeMap(root) as cm:
+   cm.index.sync()
+   for order in itertools.permutations(topics):
+    for limit in (2,1):
+     with patch.object(owner,"_SECTION_TOPIC_LIMIT",limit):
+      start=time.perf_counter_ns()
+      result=cm.context.orient(toc_query=[f"{t} witness brass" for t in order])
+      ns=time.perf_counter_ns()-start
+     toc=result["documentation_toc"]
+     groups=toc["topics"]
+     correct=[]
+     for group in groups:
+      hits=group.get("section_followthrough",{}).get("entries",[])
+      correct.append(any("The witness is brass." in x["authored_excerpt"] for x in hits))
+     rows.append({"layout":layout,"order":order,"per_topic_limit":limit,"correct":correct,"ns":ns,"packet":toc})
+ print(layout,[(limit,sum(sum(row["correct"]) for row in rows if row["layout"]==layout and row["per_topic_limit"]==limit)) for limit in (2,1)])
+Path("/PATH/OUTPUT/budget.json").write_text(json.dumps(rows,sort_keys=True,separators=(",",":"))+"\n")
