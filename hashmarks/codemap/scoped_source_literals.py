@@ -32,6 +32,7 @@ class _LiteralSetState:
     python_option_call_context: bool = False
     reuse_member: bool = False
     balance_paths: bool = False
+    preferred_lines: Mapping[str, frozenset[int]] = field(default_factory=dict)
     members: list[dict[str, object]] = field(default_factory=list)
     observed_bytes: int = 0
     complete: bool = True
@@ -165,6 +166,7 @@ class ScopedSourceLiteralsMixin:
                 limit=state.limit,
                 ranges=ranges,
                 token_kinds=token_kinds,
+                preferred_lines=state.preferred_lines.get(path, frozenset()),
             )
             empty[literal] = hits
             counts[literal] = count
@@ -299,7 +301,9 @@ class ScopedSourceLiteralsMixin:
             "observed_match_count": count,
             "occurrences": selected,
             "selection_order": (
-                "round-robin-by-path-and-literal"
+                "indexed-line-priority-then-round-robin"
+                if state.preferred_lines
+                else "round-robin-by-path-and-literal"
                 if state.path_balanced()
                 else "round-robin-by-literal"
             ),
@@ -341,6 +345,7 @@ class ScopedSourceLiteralsMixin:
         python_option_call_context: bool = False,
         reuse_member: bool = False,
         balance_paths: bool = False,
+        preferred_lines: Mapping[str, frozenset[int]] | None = None,
     ) -> dict[str, object]:
         """One stable source read per member, with qualified per-literal counts."""
         if type(balance_paths) is not bool:
@@ -354,6 +359,18 @@ class ScopedSourceLiteralsMixin:
         selected_paths, selected_literals = self._literal_set_request(
             paths, literals, limit, max_total_bytes, max_member_bytes, context_lines
         )
+        if preferred_lines and (
+            not set(preferred_lines) <= set(selected_paths)
+            or sum(map(len, preferred_lines.values())) > 1024
+            or any(
+                type(line) is not int or line < 1
+                for lines in preferred_lines.values()
+                for line in lines
+            )
+        ):
+            raise ValueError(
+                "preferred lines must be bounded positive locators in the source scope"
+            )
         state = _LiteralSetState(
             paths=selected_paths,
             literals=selected_literals,
@@ -365,6 +382,7 @@ class ScopedSourceLiteralsMixin:
             python_option_call_context=python_option_call_context,
             reuse_member=reuse_member,
             balance_paths=balance_paths,
+            preferred_lines=preferred_lines or {},
         )
         for path in state.paths:
             record, hits, consumed = self._scoped_literal_set_member(path, state)

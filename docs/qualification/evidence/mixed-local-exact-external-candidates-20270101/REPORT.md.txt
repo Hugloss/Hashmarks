@@ -1,0 +1,79 @@
+Retain external candidate witnesses beside local exact callers
+2027-01-01. Exact local base #841 843155387106e8dfb796e57c3c1f170157129aa2,
+tree c0793b7bcbe4e46cdca9044b0986bffb5d4d7db8. Public workload is main
+1234feaa148f03a36897481e0b034acf3e6f1000.
+
+Actual public RepositorySource.member displays three exact same-file
+static-name callers (repository_source.py:679,1079,1435), but possible
+references are benchmark/docs only. Actual production source contains
+source.member syntax in other files, e.g.
+hashmarks/codemap/change_line_evidence.py:251. The existing conditional
+method candidate nomination was disabled by any exact caller, even
+only local callers. First minimal fix (allow candidates beside local
+exact callers) still surfaced only an example candidate, not the
+production path. Raw partial result retained. The next limitation was
+source selection: even a nominated path with its candidate line behind
+many earlier same-name occurrences lost that line from the bounded
+source occurrence prefix.
+
+Use existing bounded method candidate nomination when no *observed
+exact other-file caller* exists (no dominance or negative assumption).
+The existing canonical scoped source observer receives bounded
+preferred physical line locators only within the selected source
+scope. Source scanner still counts every literal match in admitted
+bytes; keep bounded preferred hits separately before ordinary hits,
+return within the original occurrence limit and existing path-balanced
+round robin. Prefer indexed candidate lines only for source-literal
+display, never promote the source match or receiver binding. Existing
+whole member/source byte bounds, count, freshness and authority remain.
+No new cache/index/parser/source read; no public MCP/CLI source argument.
+Stand-alone default source behavior remains unchanged. Explicit selection
+order records line priority in the canonical source receipt.
+Direct source count control 202 observed matches, 4 returned,
+both line-101 preferred occurrences retained, unchanged bytes,
+coverage, exact counts and absence authority. Reject out-of-scope
+priority locators. Synthetic method with local self call + 100 earlier
+comments in each external call file: actual call-candidate lines at
+101 now surface, no false exact caller. The local exact caller remains.
+Existing small scope and prior #841 real CLI/MCP loci retained.
+
+Real public method: all three local exact rows are identical;
+four positive same-name source-overlap candidate paths are visible
+including compact change_line_evidence.py:251. The initial local-only
+change found only one external example path; preferred line selection
+recovers the production path. Source coverage complete for newly
+selected bounded members (previously unknown), freshness UNKNOWN,
+151 source occurrences unexamined. This is not complete repository
+scope or qualified receiver identity.
+
+48 actual paired native CLI/MCP first answers (3 alternating rounds,
+two CPU cores, MCP decoded text/structured semantic parity).
+Local o200k_base RESPONSE tokens only:
+case                   CLI old/new       MCP old/new
+dense                  560/584           558/582
+real mixed             712/820           710/818
+prior #841 real        752/753           750/751
+small                  571/571           569/569
+Small control byte-identical; prior #841 both entrypoints retained.
+Observed median ms, concurrent qualification (not a speed claim):
+CLI dense 474.73/538.93, real 1392.69/1257.75, prior 1117.61/1162.66,
+small 529.51/494.03; MCP dense 13.56/19.42, real 521.55/654.22,
+prior 510.76/450.39, small 12.62/14.88. More useful evidence can
+cost time; no unconditional latency or response-size claim.
+Actual four independent guided low/high workers, public real method:
+one qualified same-file static-name caller and one external
+production candidate locator, no static/runtime binding or absence.
+Both baseline arms two wrapped observations (first 712 + actual
+rg 386 low / 661 high = 1098/1373 output tokens). Both candidate
+arms one (820). All four correct. 2->1 calls, conditional local
+output 25.3% lower low / 40.3% lower high. Narrow oracle shell
+could be cheaper; no model/provider accounting or voluntary adoption.
+Raw command outputs/reversible SHA-256 receipts and partial negative
+result retained. A separate member-brief probe still omits possible
+references when local exact callers exist; not claimed fixed here.
+
+786 integrated tests passed, 1 skipped, 1 baseline-reproduced local
+daemon-start test deselected (prior qualification); 3 new focused
+regressions on local-only exact, late preferred source line, counts.
+Full lint/format/hygiene/debt, types and full CI gates. No release
+or forced issue closure.

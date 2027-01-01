@@ -40,9 +40,11 @@ literal occurrences, including identifier, string and other lexical witnesses;
 even a qualified import spelling does not prove binding at each use. A
 callback or dynamic attribute spelling is not promoted to a call. A same-name
 decoy or an overlapping call line can still be a textual mention. For a
-Python method without exact callers and a clipped lexical scope, up to four
+Python method without observed exact other-file callers and a clipped lexical scope, up to four
 source-visible paths with same-spelling indexed call candidates may enter
-the same 12-path literal scope. Up to three observed candidate paths take
+the same 12-path literal scope. Indexed candidate lines prioritize positive
+name matches within the existing occurrence budget; the source observer
+still counts all matches in admitted members. Up to three observed candidate paths take
 preview priority before independent lexical kinds. If another observed candidate
 path has no represented candidate line, `unshown_call_candidate_locations`
 retains its first observed name-match line as a compact locator. It is not

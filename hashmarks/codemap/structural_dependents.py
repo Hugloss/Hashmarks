@@ -258,7 +258,9 @@ def _member_call_sites(
     node: LocalityNode, refs: Sequence[Mapping[str, object]]
 ) -> tuple[list[str], set[tuple[object, object]]]:
     """Positive same-spelling index nominations, not qualified receiver bindings."""
-    if node["kind"] != "method" or node["exact_callers"]:
+    if node["kind"] != "method" or any(
+        row["path"] != node["path"] for row in node["exact_callers"]
+    ):
         return [], set()
     dotted = "." + node["name"]
     candidates = [
@@ -274,6 +276,16 @@ def _member_call_sites(
     ]
     sites = {(row["path"], row["line"]) for row in candidates if row["path"] in paths}
     return paths, sites
+
+
+def _preferred_candidate_lines(
+    sites: set[tuple[object, object]],
+) -> dict[str, frozenset[int]]:
+    lines: dict[str, set[int]] = {}
+    for path, line in sites:
+        if type(line) is int and line > 0:
+            lines.setdefault(str(path), set()).add(line)
+    return {path: frozenset(values) for path, values in lines.items()}
 
 
 def bounded_possible_references(
@@ -331,6 +343,7 @@ def bounded_possible_references(
         context_lines=1 if context_mode != "none" else 0,
         reuse_member=reuse_member,
         balance_paths=True,
+        preferred_lines=_preferred_candidate_lines(sites),
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
     rows = _mention_rows(

@@ -599,7 +599,7 @@ class RepositorySource(
         return ranges
 
     @staticmethod
-    def _source_occurrences(
+    def _source_occurrences(  # noqa: PLR0913 - explicit bounded source selection and canonical classification
         text: str,
         literal: str,
         *,
@@ -607,17 +607,20 @@ class RepositorySource(
         limit: int,
         ranges: Sequence[_SourceSymbolRange],
         token_kinds: Mapping[int, Sequence[tuple[int, int, str]]],
+        preferred_lines: frozenset[int] = frozenset(),
     ) -> tuple[list[dict[str, object]], int]:
         """Bound returned locations, not the count over the admitted member."""
         hits: list[dict[str, object]] = []
+        preferred: list[dict[str, object]] = []
         count = 0
         python = source_grammar(str(member["path"])) == "python"
         for syntax_line, line_number, offset, line in literal_source_lines(
             text, python
         ):
+            selected = preferred if line_number in preferred_lines else hits
             cursor = byte_cursor = 0
             while (column := line.find(literal, cursor)) >= 0:
-                if len(hits) >= limit:
+                if len(selected) >= limit:
                     count += line.count(literal, column)
                     break
                 count += 1
@@ -650,9 +653,9 @@ class RepositorySource(
                         "indexed-containing-range" if owner is not None else "unknown"
                     ),
                 }
-                hits.append(fact)
+                selected.append(fact)
                 cursor = column + len(literal)
-        return hits, count
+        return ([*preferred, *hits][:limit] if preferred else hits), count
 
     @staticmethod
     def _validate_source_observation(
