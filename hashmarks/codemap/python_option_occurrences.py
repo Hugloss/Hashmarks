@@ -203,6 +203,7 @@ def observe_python_options(
     *,
     task: str = "",
     limit: int = _MAX_WITNESSES,
+    reuse_member: bool = False,
 ) -> dict[str, object]:
     """Retrieve actual long-option spelling witnesses from existing source authority."""
     selected = tuple(dict.fromkeys(anchors))[:_MAX_ANCHORS]
@@ -229,6 +230,7 @@ def observe_python_options(
             max_member_bytes=262144,
             context_lines=1,
             python_option_call_context=True,
+            reuse_member=reuse_member,
         )
         if paths
         else None

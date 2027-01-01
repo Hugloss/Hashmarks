@@ -1,0 +1,42 @@
+"""Fresh native SDK sessions; same public exact-member cases."""
+import asyncio,json,os,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,old,corpus,state,cli_receipts,out=(Path(x).resolve() for x in sys.argv[1:])
+control=json.loads(cli_receipts.read_text())
+targets={}
+for x in control:
+ if x["label"]=="new":
+  target=x["target"]; t=json.loads(x["text"])["related_tests"].get("test_definition")
+  targets[target]=t if t and t["content_complete"] else None
+records=[]
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+async def run(label,round):
+ env={**base_env,**({"PYTHONPATH":str(old)} if label=="old" else {})}
+ params=StdioServerParameters(command=str(producer/".venv/bin/hashmarks"),args=["--workspace",str(corpus),"--state-dir",str(state),"mcp","--tool","find","--tool","structural_locality"],cwd=str(corpus),env=env)
+ async with stdio_client(params,errlog=sys.stderr) as (read,write):
+  async with ClientSession(read,write,read_timeout_seconds=120) as client:
+   await client.initialize()
+   assert not (await client.call_tool("find",{"query":"git_overlay_paths","limit":4})).is_error
+   async def call(kind,target,tool,args):
+    start=time.perf_counter_ns()
+    response=await client.call_tool(tool,args)
+    ns=time.perf_counter_ns()-start
+    assert not response.is_error,response
+    records.append({"label":kind,"target":target,"round":round,"ns":ns,"text":response.content[0].text,"structured":response.structured_content})
+    out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+    return response.structured_content
+   for target,t in targets.items():
+    p=await call(label,target,"structural_locality",{"target":target,"result_mode":"member"})
+    if t:
+     if label=="old":
+      follow=await call("old-follow",target,"structural_locality",{"target":t["path"]+"::"+t["qualname"],"result_mode":"member"})
+      assert follow["definition"]["content"]==t["content"]
+     else:
+      assert p["related_tests"]["test_definition"]["content"]==t["content"]
+ print(label,round,flush=True)
+for i in range(3):
+ for label in ("old","new") if i%2==0 else ("new","old"):
+  asyncio.run(run(label,i))

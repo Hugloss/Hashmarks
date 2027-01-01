@@ -69,6 +69,12 @@ def _assert_member(packet: dict[str, object]) -> None:
         for row in exact
     )
     assert not any(row["path"] == "tests/test_legacy.py" for row in exact)
+    test_definition = assert_object(tests["test_definition"])
+    assert test_definition["basis"] == "exact-static-caller"
+    assert test_definition["path"] == "tests/test_core.py"
+    assert test_definition["content_complete"] is True
+    assert "assert total(' a ') == 'a'" in str(test_definition["content"])
+    assert test_definition["execution_authority"] is False
 
 
 def test_native_member_matches_source_and_full_root_call_evidence(
@@ -289,7 +295,16 @@ def test_member_definition_option_test_mentions_remain_advisory(tmp_path: Path) 
         'def test_command():\n    argv = ["--target"]\n    assert argv\n'
     )
     with CodeMap(root, state_dir=tmp_path / "state") as code:
-        member = code.structure.locality(_TARGET, result_mode="member")
+        code.index.sync()
+        original = code.source.member
+        with patch.object(code.source, "member", wraps=original) as reads:
+            member = code.structure.locality(_TARGET, result_mode="member")
+        test_reads = [
+            call
+            for call in reads.call_args_list
+            if call.args == ("tests/test_cli.py",) and call.kwargs.get("include_bytes")
+        ]
+        assert len(test_reads) == 1
     tests = assert_object(member["related_tests"])
     assert assert_object(tests["exact_test_callers"])["shown"] == []
     group = assert_object(tests["definition_option_test_mentions"])
@@ -297,6 +312,13 @@ def test_member_definition_option_test_mentions_remain_advisory(tmp_path: Path) 
     assert rows[0]["path"] == "tests/test_cli.py"
     assert rows[0]["enclosing_symbol"] == "test_command"
     assert rows[0]["literal"] == "--target"
+    test_definition = assert_object(tests["test_definition"])
+    assert test_definition["basis"] == "definition-option-spelling"
+    assert test_definition["member_revision"] == rows[0]["member_revision"]
+    assert test_definition["witness_line"] == rows[0]["line"]
+    assert test_definition["content_complete"] is True
+    assert "assert argv" in str(test_definition["content"])
+    assert test_definition["test_selection_authority"] is False
     assert (
         group["test_selection_authority"]
         is group["negative_evidence_admissible"]
@@ -354,3 +376,63 @@ def test_member_reuse_rejects_drift_between_capture_and_definition(
         assert "return clean('new')" in str(
             assert_object(current["definition"])["content"]
         )
+
+
+def test_member_large_test_definition_omits_body_without_hiding_locator(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repo"
+    _fixture(root)
+    test = root / "tests/test_core.py"
+    test.write_text(
+        test.read_text()
+        + "".join(f"    assert total('value{i}') == 'value{i}'\n" for i in range(100))
+    )
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        member = code.structure.locality(_TARGET, result_mode="member")
+    related = assert_object(member["related_tests"])
+    witness = assert_object(related["test_definition"])
+    assert witness["path"] == "tests/test_core.py"
+    assert witness["content_complete"] is False
+    assert witness["content_omitted"] == "source-token-bound"
+    assert "content" not in witness
+    assert witness["execution_authority"] is False
+
+
+def test_member_reused_test_body_rejects_restored_mtime_mutation(
+    tmp_path: Path,
+) -> None:
+    import os
+
+    from hashmarks.codemap.decision_session import DecisionRefreshRequired
+
+    root = tmp_path / "repo"
+    (root / "src").mkdir(parents=True)
+    (root / "tests").mkdir()
+    (root / "src/core.py").write_text(
+        'def calculate(value):\n    return value == "--target"\n'
+    )
+    path = root / "tests/test_cli.py"
+    path.write_text('def test_command():\n    argv = ["--target"]\n    assert argv\n')
+    with CodeMap(root, state_dir=tmp_path / "state") as code:
+        before = code.structure.locality(_TARGET, result_mode="member")
+        original = code.source.read
+        stat = path.stat()
+
+        def change_test(
+            query: str, *, token_budget: int = 4000, reuse_member: bool = False
+        ) -> dict[str, object]:
+            if query.startswith("tests/test_cli.py::"):
+                path.write_text(path.read_text().replace("assert argv", "assert True"))
+                os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+                assert path.stat().st_size == stat.st_size
+            return original(query, token_budget=token_budget, reuse_member=reuse_member)
+
+        with patch.object(code.source, "read", side_effect=change_test):
+            with pytest.raises(DecisionRefreshRequired):
+                code.structure.locality(_TARGET, result_mode="member")
+        after = code.structure.locality(_TARGET, result_mode="member")
+    prior = assert_object(assert_object(before["related_tests"])["test_definition"])
+    current = assert_object(assert_object(after["related_tests"])["test_definition"])
+    assert prior["member_revision"] != current["member_revision"]
+    assert "assert True" in str(current["content"])

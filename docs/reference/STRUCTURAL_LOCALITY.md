@@ -59,7 +59,13 @@ the admitted bounded definition, direct outgoing calls, exact and unresolved
 incoming callers, and ordered test-file import witnesses without recursively
 visiting callees. When exact callers are not observed it can show separate
 lexical name references; definition option spellings may expose positive
-test-path mentions when exact test callers are not observed. These do not
+test-path mentions when exact test callers are not observed. One already
+displayed exact caller or option-spelling witness can include its admitted
+containing declaration in a test path (384 estimated source tokens, 3 KiB returned
+content, 256 KiB member bound). A complete body shows actual assertions,
+not executed coverage; oversized or unavailable declarations retain their
+locator and an explicit omission. Option source bytes are reused only
+inside the current decision and requalified before reuse. These do not
 establish runtime binding or test sufficiency. It does not replace full
 locality or a portable task-evidence v5 packet. Source and display bounds are
 explicit in `hashmarks.structural-member.v1`.

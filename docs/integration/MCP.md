@@ -721,7 +721,11 @@ observation. Where no exact caller is observed, a separate bounded name
 mention group can show literal registration/reference sites; where no
 exact test caller is observed, an admitted definition's explicit option
 spellings can show positive test-path occurrences. These remain advisory
-spelling witnesses. Source size, call/ref and display bounds are in
+spelling witnesses. The first selected exact caller or definition-option
+witness may include its bounded admitted containing declaration in a test path
+(including actual assertion text, not executed coverage); token, member
+and byte bounds or missing-source omissions are explicit. Source size,
+call/ref and display bounds are in
 the packet; `max_depth` does not expand this direct mode. Supplied LSP
 relationships remain in the existing default/relationships modes.
 
