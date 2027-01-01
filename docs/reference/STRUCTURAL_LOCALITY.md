@@ -125,8 +125,13 @@ existing direct-call resolver and source/test observation owners. It returns
 the admitted bounded definition, direct outgoing calls, exact and unresolved
 incoming callers, and ordered test-file import witnesses without recursively
 visiting callees. When exact callers are not observed it can show separate
-lexical name references; definition option spellings may expose positive
-test-path mentions when exact test callers are not observed. One already
+lexical name references. A clipped Python method reference lookup with
+only observed same-file exact callers can additionally retain external
+source-observed call-candidate locators, without extra source excerpts.
+The source-tests view skips this additional candidate observation; its
+source evidence identity can therefore differ from member-brief, while
+the target source revision and source/test facts remain unchanged. Definition
+option spellings may expose positive test-path mentions when exact test callers are not observed. One already
 displayed exact caller or option-spelling witness can include its admitted
 containing declaration in a test path (384 estimated source tokens, 3 KiB returned
 content, 256 KiB member bound). A complete body shows actual assertions,

@@ -675,3 +675,91 @@ def test_external_method_candidate_line_survives_dense_local_literal_prefix(
     omitted = group["source_occurrences_not_examined"]
     assert isinstance(omitted, int) and omitted > 0
     assert packet["negative_evidence_admissible"] is False
+
+
+def test_member_brief_clipped_local_exact_callers_keep_external_locator_without_source_tests_cost(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path,
+        "core.py",
+        "class Engine:\n    def render(self, x): return x\n    def wrapper(self,x):\n"
+        + "".join("        self.render(x)\n" for _ in range(40)),
+    )
+    for idx in range(16):
+        _write(tmp_path, f"b_note{idx:02d}.md", "render\n")
+    _write(
+        tmp_path, "a_api.py", "def public(engine,value): return engine.render(value)\n"
+    )
+    _write(
+        tmp_path, "a_cli.py", "def command(engine,value): return engine.render(value)\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        brief = cm.structure.locality(
+            "core.py::Engine.render", result_mode="member-brief"
+        )
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            focus = cm.structure.locality(
+                "core.py::Engine.render", result_mode="source-tests"
+            )
+        assert not any(
+            c.args
+            and c.args[0] in {"a_api.py", "a_cli.py"}
+            and c.kwargs.get("include_bytes")
+            for c in reads.call_args_list
+        )
+    assert brief["caller_reference_bound_complete"] is False
+    exact = assert_records(assert_object(brief["exact_callers"])["shown"])
+    assert exact and all(row["path"] == "core.py" for row in exact)
+    group = assert_object(brief["possible_references"])
+    shown = assert_records(group["shown"])
+    paths = {
+        row["path"]
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    }
+    paths.update(
+        row["path"]
+        for row in assert_records(group.get("unshown_call_candidate_locations", []))
+    )
+    assert paths == {"a_api.py", "a_cli.py"}
+    assert all(
+        "context_excerpt" not in row and "line_context" not in row for row in shown
+    )
+    assert "possible_references" not in focus
+    assert focus["target_source_identity"] == brief["target_source_identity"]
+    assert focus["source_evidence_identity"] != brief["source_evidence_identity"]
+    assert (
+        assert_object(focus["definition"])["member_revision"]
+        == assert_object(brief["definition"])["member_revision"]
+    )
+    assert brief["negative_evidence_admissible"] is False
+
+
+def test_member_brief_clipped_local_only_method_does_not_scan_literals_without_external_sites(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path,
+        "core.py",
+        "class Engine:\n    def render(self, x): return x\n    def wrapper(self,x):\n"
+        + "".join("        self.render(x)\n" for _ in range(40)),
+    )
+    for idx in range(16):
+        _write(tmp_path, f"note{idx:02d}.md", "render\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(
+            cm.source, "scoped_literals", wraps=cm.source.scoped_literals
+        ) as scan:
+            brief = cm.structure.locality(
+                "core.py::Engine.render", result_mode="member-brief"
+            )
+        scan.assert_not_called()
+    assert brief["caller_reference_bound_complete"] is False
+    assert "possible_references" not in brief

@@ -351,7 +351,33 @@ def _member_tests(
     }
 
 
-def structural_member(
+def _member_possible_references(
+    structure: RepositoryStructure,
+    node: LocalityNode,
+    ref_bound: int,
+    *,
+    include_mixed_candidates: bool,
+) -> dict[str, object] | None:
+    if not node["exact_callers"]:
+        return bounded_possible_references(
+            structure, node, ref_bound, display_limit=2, context_mode="match"
+        )
+    if (
+        include_mixed_candidates
+        and node["kind"] == "method"
+        and not node["caller_reference_bound_complete"]
+        and all(row["path"] == node["path"] for row in node["exact_callers"])
+    ):
+        return (
+            bounded_possible_references(
+                structure, node, ref_bound, display_limit=2, require_call_sites=True
+            )
+            or None
+        )
+    return None
+
+
+def structural_member(  # noqa: PLR0913 - native locality bounds and explicit display scope
     structure: RepositoryStructure,
     target: str,
     *,
@@ -359,6 +385,7 @@ def structural_member(
     ref_limit: int,
     candidate_limit: int,
     sync: SyncResult | None,
+    include_mixed_candidates: bool = False,
 ) -> dict[str, object]:
     """Capture one exact declaration without recursive callee traversal."""
     structure.reads.ready()
@@ -373,12 +400,8 @@ def structural_member(
         structure, target_row, limit=call_bound, candidate_limit=candidate_limit
     )
     tests = _member_tests(structure, node, definition)
-    mentions = (
-        bounded_possible_references(
-            structure, node, ref_bound, display_limit=2, context_mode="match"
-        )
-        if not node["exact_callers"]
-        else None
+    mentions = _member_possible_references(
+        structure, node, ref_bound, include_mixed_candidates=include_mixed_candidates
     )
     exact_callers = caller_preview(
         node["exact_callers"], node["path"], limit=_MEMBER_RELATION_DISPLAY

@@ -1,0 +1,69 @@
+Retain external method candidate locators in clipped member-brief
+2027-01-01. Exact local base #842 83fe5d67f9d00688743168bc266b441a73011a08
+tree de4aed450932ef4dcddbe77c8967959e1c18e205; public workload
+main 1234feaa148f03a36897481e0b034acf3e6f1000.
+
+The #842 dependents response now exposes both local exact and external
+unqualified method candidate evidence. The real member-brief for
+RepositorySource.member still omitted possible_references whenever
+any exact callers existed, despite clipped reference bound and three
+local exact calls. A user seeking the admitted definition, local caller
+and external production locator needed a second observation.
+
+For member/member-brief only, when a Python method has observed exact
+same-file callers, incomplete reference bound, and the clipped lexical
+scope nominates external call candidate lines, reuse bounded possible
+reference observation (display two detailed rows plus compact observed
+unshown candidate paths from existing owner). Include only positive
+source-observed call-candidate evidence; no mixed scan when no candidate
+sites, no extra source excerpts. Retain the previous no-exact-caller
+behavior; small complete or no-tail result byte-identical.
+No new cache/parser/index, no source authority or receiver proof.
+source-tests explicitly skips this additional scan and output. Its
+target_source_identity and source/test facts are the same, but the
+source_evidence_identity honestly identifies the reduced actual member
+observation, which can differ from member-brief's larger packet.
+The initial new test expecting equal aggregate evidence identity
+failed; do NOT fabricate identical receipts for different scope.
+All source-tests outputs byte-identical to base on 4 cases/both transports;
+no extra external member byte reads. Clipped no-external control
+does not call scoped_literals. Synthetic clipped mixed and real
+public mixed method recover external path and keep local exact rows.
+
+96 actual native first answers (3 alternating rounds, four cases,
+two modes, two transports), 12 actual native dependents followups;
+two CPU cores, MCP decoded text/structured semantic parity.
+Local o200k_base RESPONSE text token estimates:
+member-brief          CLI old/new       MCP old/new
+dense                  605/825          602/822
+real                   1281/1571        1281/1571
+no-tail                609/609          606/606
+small                  566/566          563/563
+Conditional replacement of actual extra native dependents response:
+dense CLI 605+619=1224 ->825 (32.6%), MCP 602+617=1219 ->822 (32.6%);
+real CLI 1281+820=2101 ->1571 (25.2%), MCP 1281+818=2099 ->1571 (25.2%).
+All source-tests byte-identical (real CLI 567, MCP 566; synthetic
+380/378 or no-tail 384/382). Small/no-tail member-brief byte identical.
+Observed medians ms (concurrent qualification, not controlled speed):
+member CLI dense 580.21/647.11, real 1491.55/1220.75,
+no-tail 594.27/521.37, small 548.78/614.29; MCP dense 23.15/26.51,
+real 428.72/483.87, no-tail 19.83/20.07, small 16.29/10.93.
+Extra observation can cost time; no unconditional latency claim.
+Native source selection remains bounded; no exhaustive/negative proof.
+
+Four actual independent guided low/high workers, exact public source:
+task was target definition/revision, qualified same-file caller,
+and external production same-spelling candidate (not binding).
+All 4 correct, both base arms 2 wrapped observations, new one.
+Base first 1281 output + actual rg 944 low/867 high totals 2225/2148.
+Candidate first 1571; 29.4% fewer low, 26.9% fewer high.
+Narrow oracle shell might be cheaper; not provider usage, unprompted
+adoption, runtime identity or universal savings. Exact source locator
+repository_source.py:437-518 and revision unchanged; qualified local
+caller :679, external candidate change_line_evidence.py:251.
+Raw command outputs and reversible SHA-256 receipts retained.
+
+713 integrated tests, 2 new regressions including source-tests isolation,
+source evidence identity distinction and no-tail scan suppression;
+static lint/format/hygiene/debt, types and full CI qualification.
+No release or forced issue closure.

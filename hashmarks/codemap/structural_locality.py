@@ -999,6 +999,7 @@ class RepositoryStructure(ReadScopeOwner):
                     ref_limit=ref_limit_per_symbol,
                     candidate_limit=_LOCALITY_SYMBOL_CANDIDATE_LIMIT,
                     sync=sync,
+                    include_mixed_candidates=result_mode != "source-tests",
                 )
                 result = structural_member_view(result, result_mode)
             elif result_mode == "relationships":
