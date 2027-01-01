@@ -1,0 +1,110 @@
+"""Public native grouped witness observations; literal source oracles predeclared."""
+import asyncio, hashlib, json, os, subprocess, sys, time
+from pathlib import Path
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from hashmarks.caller_witness_text import caller_witness_text
+
+base,new,output=map(Path,sys.argv[1:4])
+source=new/"benchmarks/repository_evaluation/manifests/caller_review_v1"
+fixtures=json.loads((source/"fixtures.json").read_text())
+controls=json.loads((source/"synthetic-controls.json").read_text())
+questions={row["id"]:row["prompt"] for row in json.loads((source/"cases.json").read_text())}
+def fixture(name, files, question, expected):
+    fixtures[name]={"before":files,"before_sha256":{p:hashlib.sha256(t.encode()).hexdigest() for p,t in files.items()}}
+    questions[name]=question; controls[name]=expected
+warehouse={
+    "core.py":"class Warehouse:\n    def pack(self, value): return value\n    def send(self, value):\n        return self.pack(value)\n",
+    "a_worker.py":"def first(store, value): return store.pack(value)\ndef second(store, value): return store.pack(value+1)\n",
+    "b_worker.py":"def deliver(store, value): return store.pack(value)\n",
+    "c_worker.py":"def batch(store, value): return store.pack(value)\n",
+    "reflect.py":'def dispatch(store, value): return getattr(store, "pack")(value)\n',
+    "legacy.py":"class Archive:\n    def pack(self, value): return value\n    def archive(self, value): return self.pack(value)\n",
+}
+for i in range(16):warehouse[f"a_note{i:02}.md"]="pack\n"
+fixture("warehouse",warehouse,
+    "Review core.py::Warehouse.pack. Report local self.pack direct lines in core.py under local, external dotted .pack call sites on untyped function parameters under possible, literal getattr lookups under dynamic. Do not mix the unrelated Archive self.pack call into possible. Use ascending local integers and sorted path:line strings. Set all_receivers_confirmed to true or false. Return one bare JSON object.",
+    {"local":[4],"possible":["a_worker.py:1","a_worker.py:2","b_worker.py:1","c_worker.py:1"],"dynamic":["reflect.py:1"],"all_receivers_confirmed":False})
+alias={
+    "pricing.py":"def estimate(value): return value\n",
+    "api.py":"from pricing import estimate as draft\n",
+    "worker.py":"from api import draft as compute\ndef submit(value): return compute(value)\ndef schedule(values): return map(compute, values)\n",
+    "legacy.py":"def estimate(value): return -value\n",
+    "legacy_worker.py":"from legacy import estimate as compute\ndef submit(value): return compute(value)\n",
+}
+fixture("alias",alias,
+    "Track pricing.py::estimate through imports. For worker.py report ascending line lists for direct invocations (direct) and passing the target to map (callback). Does that callback guarantee execution even with empty input? Use guaranteed, a boolean. Return one bare JSON object.",
+    {"direct":[2],"callback":[3],"guaranteed":False})
+dense={
+    "core.py":"def transform(x): return x\n",
+    "use.py":"import core\nfrom core import transform as convert\n"
+             "def direct(row): return convert(row)\n"
+             "def pipeline(rows): return map(convert, rows)\n"
+             "def register(bus): bus.add(convert)\n"
+             "@convert\ndef decorated(): pass\n"
+             'def dynamic(row): return getattr(core, "transform")(row)\n'
+             "def computed(row, key): return getattr(core, key)(row)\n"
+             'label = "transform"\n# convert(0)\n'
+             "def shadow(convert):\n    return convert(1)\n",
+}
+fixture("dense",dense,
+    "Classify uses of core.py::transform in use.py. Report ascending line arrays for plain direct calls (direct), passing the import as a value to a function or registry (passed), decorators (decorator), attribute dispatch via getattr on the core module (lookup), and inert strings, comments or calls through shadowed names (decoy). Count each matching line once. Omit imports. Include one-line function bodies. Set registered_proves_execution to true or false. Return one bare JSON object.",
+    {"direct":[3],"passed":[4,5],"decorator":[6],"lookup":[8,9],"decoy":[10,11,13],"registered_proves_execution":False})
+cases=("mixed","saturation","facade","indirect","warehouse","alias","dense")
+targets={case:("core.py::Engine.render" if case in ("mixed","saturation") else "core.py::render") for case in cases}
+targets.update(warehouse="core.py::Warehouse.pack",alias="pricing.py::estimate",dense="core.py::transform")
+(output/"oracle.json").write_text(json.dumps({case:{"question":questions[case],"expected":controls[case],"source":fixtures[case]["before"],"source_sha256":fixtures[case]["before_sha256"],"target":targets[case]} for case in cases},indent=2)+"\n")
+rows=[]
+env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def command(arm, root, state):
+    return [str((base if arm=="baseline" else new)/".venv/bin/hashmarks"),"--workspace",str(root),"--state-dir",str(state)]
+def prepare(case,arm,transport,rep,view):
+    root=output/f"fixture-{case}-{arm}-{transport}-{rep}-{view}";root.mkdir()
+    for path,text in fixtures[case]["before"].items():
+        assert hashlib.sha256(text.encode()).hexdigest()==fixtures[case]["before_sha256"][path]
+        (root/path).write_text(text)
+    state=output/f"state-{case}-{arm}-{transport}-{rep}-{view}"
+    return root,state
+def capture(case,arm,transport,rep,view,text,packet,elapsed_ns):
+    row={"case":case,"arm":arm,"transport":transport,"replicate":rep,"view":view,"elapsed_ns":elapsed_ns,"text":text,"packet":packet}
+    rows.append(row);(output/"native.json").write_text(json.dumps(rows,ensure_ascii=False,separators=(",",":"))+"\n")
+    return packet
+def cli(case,arm,rep,view):
+    root,state=prepare(case,arm,"cli",rep,view)
+    mode="dependents-context" if arm=="baseline" else "dependents-witnesses"
+    started=time.perf_counter_ns()
+    run=subprocess.run([*command(arm,root,state),"structural-locality",targets[case],"--result-mode",mode,*(["--plain"] if view=="plain" else [])],env=env,capture_output=True,check=True)
+    text=run.stdout.decode()
+    return capture(case,arm,"cli",rep,view,text,None if view=="plain" else json.loads(text),time.perf_counter_ns()-started)
+async def mcp(case,arm,rep,view):
+    root,state=prepare(case,arm,"mcp",rep,view)
+    mode="dependents-context" if arm=="baseline" else "dependents-witnesses"
+    cmd=command(arm,root,state)
+    params=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","structural_locality"],cwd=root,env=env)
+    async with stdio_client(params,errlog=sys.stderr) as (r,w):
+        async with ClientSession(r,w) as c:
+            await c.initialize()
+            started=time.perf_counter_ns()
+            reply=await c.call_tool("structural_locality",{"target":targets[case],**({"view":"witnesses"} if view=="plain" else {"result_mode":mode})})
+            assert not reply.is_error,reply
+            text=reply.content[0].text
+            if view=="plain":assert text==caller_witness_text(reply.structured_content)
+            else:assert json.loads(text)==reply.structured_content
+            return capture(case,arm,"mcp",rep,view,text,reply.structured_content,time.perf_counter_ns()-started)
+for rep in (1,):
+    for case in cases:
+        for arm in (("baseline","candidate") if rep==1 else ("candidate","baseline")):
+            cli_packet=cli(case,arm,rep,"json")
+            mcp_packet=asyncio.run(mcp(case,arm,rep,"json"))
+            assert cli_packet==mcp_packet,(case,arm)
+            if arm=="candidate":
+                cli(case,arm,rep,"plain")
+                plain_packet=asyncio.run(mcp(case,arm,rep,"plain"))
+                assert cli_packet==plain_packet,(case,arm)
+                assert rows[-2]["text"].removesuffix("\n")==rows[-1]["text"],case
+for case in cases:
+    root=output/f"fixture-{case}-search";root.mkdir()
+    for path,text in fixtures[case]["before"].items():(root/path).write_text(text)
+    pattern={"warehouse":"pack|getattr","alias":"estimate|draft|compute","dense":"transform|convert|getattr"}.get(case,"render" if case in ("mixed","saturation") else "render|export|draw|getattr")
+    result=subprocess.run(["rg","-n","--glob","*.py",pattern,"."],cwd=root,capture_output=True,check=True)
+    (output/f"search-{case}.txt").write_bytes(result.stdout)

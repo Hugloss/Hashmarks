@@ -19,7 +19,10 @@ from hashmarks.evidence_presentation_dependencies import (
     project_dependency_consumers,
     project_dependency_projection,
 )
-from hashmarks.evidence_presentation_locality import project_bounded_locality
+from hashmarks.evidence_presentation_locality import (
+    project_bounded_locality,
+    project_caller_witnesses,
+)
 from hashmarks.evidence_presentation_orientation import project_repository_context
 from hashmarks.evidence_presentation_source import (
     explicit_source_line_packet,
@@ -1301,6 +1304,9 @@ def _projectors() -> dict[str, Any]:
         operation_schema(
             "structural_locality", "dependents-context"
         ): project_bounded_locality,
+        operation_schema(
+            "structural_locality", "dependents-witnesses"
+        ): project_caller_witnesses,
         operation_schema("structural_locality", "member"): project_bounded_locality,
         operation_schema(
             "structural_locality", "member-brief"
@@ -1388,6 +1394,10 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
             "exact_callers",
             "unresolved_caller_candidates",
             "possible_references",
+            "related_tests",
+        ),
+        operation_schema("structural_locality", "dependents-witnesses"): (
+            "member_revisions",
             "related_tests",
         ),
         operation_schema("structural_locality", "source-tests"): (

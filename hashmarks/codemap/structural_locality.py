@@ -38,7 +38,7 @@ from .repository_domains import is_test_path
 from .repository_source import RepositorySource, SourceSymbolNotFound
 from .signature_preview import signature_disclosure
 from .structural_caller_preview import ObservedCallerRows
-from .structural_dependents import structural_dependents
+from .structural_dependents import DEPENDENTS_MODES, structural_dependents
 from .structural_direct_calls import observe_direct_calls
 from .structural_locality_measurement import (
     LocalityReadReuse,
@@ -962,8 +962,7 @@ class RepositoryStructure(ReadScopeOwner):
         if result_mode not in (
             "default",
             "relationships",
-            "dependents",
-            "dependents-context",
+            *DEPENDENTS_MODES,
             "member",
             "member-brief",
             "source-tests",
@@ -972,8 +971,7 @@ class RepositoryStructure(ReadScopeOwner):
         if (
             result_mode
             in {
-                "dependents",
-                "dependents-context",
+                *DEPENDENTS_MODES,
                 "member",
                 "member-brief",
                 "source-tests",
@@ -987,7 +985,7 @@ class RepositoryStructure(ReadScopeOwner):
         sync = self.index.sync() if refresh else _prepared_sync
         with self.reads.session() as scope, self.imports._observe_call_inputs():
             scope._source_member_reads.discard_members()
-            if result_mode in {"dependents", "dependents-context"}:
+            if result_mode in DEPENDENTS_MODES:
                 result = structural_dependents(
                     self,
                     target,

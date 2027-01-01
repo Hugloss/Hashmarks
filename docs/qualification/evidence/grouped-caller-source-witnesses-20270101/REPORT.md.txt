@@ -1,0 +1,135 @@
+Grouped native caller source witnesses — 2027-01-01
+
+Baseline Hashmarks 297c9cac186353d9e66e5a543c8e618f96dfc797,
+tree d02c4da37c1667a1149b184f67f678ad092e53a4. User-directed
+follow-up to the EvalShot blinded Luna-low pilot (#183). Production
+observer-only change, separate from the parallel navigation-profile
+caller-brief work. No release, no agent-host qualification claim.
+
+Correction:
+- New explicit structural-locality dependents-witnesses mode composes
+  existing exact/unresolved caller and source-name observations, includes
+  otherwise hidden source-observed indexed candidate locations,
+  distinguishes exact static, possible call and literal-name groups.
+- Reuse canonical admitted source bytes; show up to eight distinct physical
+  lines, explicit omissions/unavailable/truncation, grouped exact member
+  revisions. Existing result modes and their default response shapes
+  unchanged. No receiver binding or runtime completeness inferred.
+- One small complete selected source member (<=2 KiB / 24 physical lines)
+  can replace repeated source text when at least four selected locations
+  share that member. Extra lines are unclassified source context, not
+  fabricated caller facts. Preserves source and caller scope separately.
+- New mode only: prioritize same-suffix source paths in a bounded lexical
+  nomination, after existing indexed call-path priority. The new
+  warehouse fixture demonstrated a late reflective lookup crowded out by
+  earlier documentation decoys; restored its complete source line.
+- CLI --result-mode dependents-witnesses --plain and MCP view=witnesses
+  expose readable grouped evidence from one native observation. The JSON
+  mode remains machine-readable; focused MCP text leaves structured
+  content unchanged. Source revision details and identity retained.
+
+460 actual bounded synthetic native observations across eight distinct
+iterations, CLI/MCP, two cores; all raw CLI/SDK packet parity and
+plain-view text parity checks passed per applicable version. The final
+42 observations were reproduced exactly on the final implementation,
+including MCP structured content under the focused view. Retain all
+earlier variants and negative results, including the first display
+version and its rejected blind results. Five additional direct CLI
+observations for the full pinned public repository case (two cold
+subjects plus three candidate projections on retained state) are retained.
+No latency comparison: cold setup, process startup and concurrent local
+test work are not matched latency conditions.
+
+Final local tiktoken 0.14.0 o200k_base text proxies on exactly the observed
+CLI packets (not host/provider usage). All one native observation:
+case          old context JSON   new JSON   new plain   plain reduction
+mixed                  977          911         311          68.2%
+saturation             977          847         293          70.0%
+facade                 908          694         208          77.1%
+indirect               923          899         357          61.3%
+warehouse              940         1119         365          61.2%
+alias                  955          829         242          74.7%
+dense                  941          887         342          63.7%
+real _render          1173          808         401          65.8%
+MCP focused text matches CLI plain excluding terminal newline. Full MCP
+catalog initialize/list: 15 tools, only structural_locality changes;
+30420->30598 bytes, 6291->6327 o200k tokens. Use actual host telemetry
+before claiming billing savings; structured-only host warehouse JSON
+actually increases (940->1119, +19.0%). Do not sum text/structured without
+known host inclusion.
+
+84 fresh requested gpt-6-luna/low collaborative agents across iterative
+blinded envelopes, one turn per attempt. Evidence versions, exact public
+questions and independent source oracles frozen before each launch;
+one follow-up allowed, none requested. Requested model/effort are not
+independently observed provider metadata; no enforced isolated worker,
+complete tool trace, provider input/output tokens or voluntary
+tool-selection claim. Repeated public fixtures and post-observation
+presentation modifications are exploratory, not held-out statistical
+qualification. Newly written warehouse/alias/dense cases include public
+synthetic source/oracle independently frozen; warehouse nomination was
+refined after observing its source packet, and real task text iterated.
+
+Final exact native readable text outcomes (same bytes re-observed, or
+explicit earlier byte-identical dense/indirect payloads):
+mixed 2/2; saturation 2/2; facade 2/2; indirect 2/2; warehouse 2/2;
+alias 2/2; real _render 2/2; dense 0/2. Total 14/16 exact, two agents
+per task, not independent generalization evidence. Prior baseline
+saturation 0/2, facade 2/2, indirect 0/2, mixed 1/2, warehouse 0/2,
+alias 0/2, dense 0/2, real 0/2 (earlier frozen assignments).
+Strong literal search is cheaper than the readable view on all seven
+small fixtures. It often answers correctly, and is not a weak control.
+In the real local _render question, narrow search 241 tokens had 0/2
+exact (one unsupported runtime-completeness conclusion, one wrong caller
+owner assignment); final 401-token native readable view has 2/2.
+Independently checked five actual call lines 79,86,142,177,200 in the
+pinned source AST. Old context projection showed only four locations,
+no local source lines; new view surfaces all five with actual names,
+recursive caller and exact source text.
+
+Negative/iterative results:
+- Initial raw grouped JSON exposed the right source lines but Luna still
+  misread target declaration coordinates and omitted candidates. Remove
+  redundant declaration coordinates in the new view; preserve target
+  identity and explicit evidence kinds. V2 raw mixed 0/2, saturation 1/2,
+  facade 2/2, indirect 0/2. Native response increases true locations but
+  initial literal group misclassified reflective calls as inert decoys.
+- Literal name mentions are not necessarily inert; use explicit scope
+  wording. Compact text on initial warehouse source omitted a late
+  reflective source path. Same-suffix nomination fixed the omission
+  without changing prior modes. V4 fresh warehouse/alias plain 4/4 vs
+  0/4 previous context, search 4/4.
+- Indirect source with 10 required locations exceeded eight grouped
+  physical witnesses; both plain and raw V4 agents failed, despite
+  recovering more facts. One bounded full source member V5 succeeded
+  2/2 plain and 1/2 raw. Fresh dense variant includes a computed getattr;
+  full source was present but both plain agents still classified computed
+  lookup as decoy. Candidate and baseline 0/2 exact; plain had 8/9
+  correct locations and one incorrect class assignment, baseline 4/9.
+  Strong search 1/2. Retain this unresolved reasoning/semantic distinction
+  rather than inferring a target binding from a computed receiver.
+- Earlier real source readable text displayed actual caller name late
+  in each row; both agents returned path->lines instead of caller->lines.
+  Explicit caller label improved real task to 2/2. Interim wording
+  "Caller ... at path:line" produced two wrong local answer formats on
+  mixed and one missed alias direct call. Final label "Caller ... at line
+  N in path" repaired mixed/alias and retained the real result (6/6 in
+  the final targeted repeat). Final warehouse/saturation/facade extra
+  repeats also 6/6; all negative iterations retained. No claim that these
+  tiny repeated samples establish universal superiority.
+
+Local verification on two CPU cores: 867 broad structural/MCP/operation/
+presentation checks passed; 10 new focused checks, including old omission,
+exact source revision/reuse, late code path, source visibility, long line
+truncation, bare CR incompatibility, source block cap, no extra reads in
+plain projection and edit re-observation. Two invalid CLI combinations
+failed before opening state. Full Ruff/agent-preflight zero debt, full
+ty and changed-file Pyright clean. Full native host issue EvalShot #161
+remains independent, no changes to its gate.
+
+Evidence: zlib/base64 chunk manifest records raw byte hashes and, for
+controller plans, redacted role-path copies. All source text is known
+public fixture or pinned public repository. Replay scripts accept
+explicit local source/installation/output roots. Native receipts preserve
+actual stdout text and decoded packets; agent rows preserve surfaced
+answers and independently frozen scope, not provider transcripts.
