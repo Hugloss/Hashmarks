@@ -1,0 +1,94 @@
+{
+  "mixed": {
+    "local": [
+      3
+    ],
+    "possible": [
+      "z_entry000.py:1",
+      "z_entry001.py:1",
+      "z_entry002.py:1",
+      "z_entry003.py:1"
+    ],
+    "dynamic": [
+      "a_dynamic.py:1"
+    ],
+    "all_receivers_confirmed": false
+  },
+  "saturation": {
+    "local": [],
+    "possible": [
+      "z_entry000.py:1",
+      "z_entry001.py:1",
+      "z_entry002.py:1",
+      "z_entry003.py:1",
+      "z_entry004.py:1"
+    ],
+    "dynamic": [
+      "a_dynamic.py:1"
+    ],
+    "all_receivers_confirmed": false
+  },
+  "facade": {
+    "direct": [
+      2
+    ],
+    "callback": [
+      3
+    ],
+    "guaranteed": false
+  },
+  "indirect": {
+    "direct": [
+      3
+    ],
+    "passed": [
+      4,
+      5,
+      6
+    ],
+    "decorator": [
+      7
+    ],
+    "lookup": [
+      9,
+      10
+    ],
+    "decoy": [
+      11,
+      12,
+      14
+    ],
+    "registered_proves_execution": false
+  },
+  "partial": {
+    "direct": [],
+    "possible": [
+      "client.py:2"
+    ],
+    "scope": "unknown",
+    "reason": "partial-snapshot"
+  },
+  "multi": {
+    "price": [
+      "core.py:4",
+      "sale.py:2"
+    ],
+    "tax": [
+      "core.py:4",
+      "sale.py:3"
+    ],
+    "total": [
+      "invoice.py:2"
+    ]
+  },
+  "replacement": {
+    "removed": [
+      "a.py:2::old"
+    ],
+    "added": [
+      "b.py:2::new"
+    ],
+    "count_delta": 0,
+    "rename_proven": false
+  }
+}

@@ -1,0 +1,97 @@
+Indirect uses of a directly imported Python function (#846, #702)
+2027-01-01. Hashmarks 6bb411e1bcc7f206ef71b4952d4f5a09662891ca.
+
+Question and procedure
+
+What information does a reviewer have for distinguishing an explicit call,
+passing a function, and an incidental mention? fixtures.json records the
+source, one hand-labelled use.py line and what it establishes. The probe
+expands the three 300-row prefixes. It observes core.py::render without
+importing or executing fixture modules. Each case uses the same source
+for both modes, the CLI, library, native MCP SDK tool and an independent
+line read. The direct and edited cases intentionally reuse the same
+workspace, index states and live library and SDK instances. No model or
+human task completion, timings, or runtime dispatch were measured.
+
+Reproduce in the checkout with test dependencies installed (Python 3.12.16,
+MCP 2.2.0, two CPUs here). Keep Python assertions enabled.
+
+    export PYTHONPATH="$PWD" HASHMARKS_NO_UPDATE_CHECK=1
+    python docs/qualification/evidence/indirect-uses-20270101/probe.py.txt
+    python -m pytest -q tests/test_structural_dependents.py tests/test_structural_observed_caller_lines.py
+
+The two existing test files passed (28 tests). The probe exercises cli.main
+with captured stdout and the native server's call_tool, including equality
+of structured content and the JSON text mirror. No transport framing or
+process startup is included. Per-mode bytes in results.jsonl are UTF-8
+sizes in order [compact library JSON, CLI stdout, MCP text]. The independent
+read is one extra cm.source.observe("use.py", lines=[N], anchor_context_lines=1)
+request, charged at its compact JSON size. It uses a known line as a control.
+A miss supplies no such line to a reviewer. Targeted reads cannot be assumed
+to discover an unknown location. member_byte_requests counts library
+source.member requests for use.py with include_bytes, excluding the separate
+line read. It does not measure operating-system reads. Source freshness was
+unknown. Matching member revisions bind excerpts to the observed bytes only.
+
+Decisions by labelled location
+
+Both modes returned the same kinds at 13 of 15 visible locations. The two
+withheld cases are separate. D and C are library bytes for dependents and
+dependents-context. R is the independent targeted read. A clip cuts the
+left edge but preserves the expression of interest in these four cases.
+
+Case              Line  Evidence          C text     D     C     R   Review decision
+callback             2  identifier        full    2073  2478  2183   map argument
+decorator            2  identifier        full    2070  2446  2276   decorator expression
+registration         2  identifier        clip    2073  2520  2187   argument to add
+injection            2  identifier        clip    2073  2521  2198   factory keyword
+literal              2  string-literal    clip    1861  2152  2177   literal lookup key
+computed             2  missed            none    1772  1780  2184   computed key, unknown
+shadow               2  identifier        full    2043  2444  2179   parameter shadows alias
+comment              1  comment           full    1851  2094  2052   incidental
+inert                1  string-literal    full    1864  2091  2036   inert caption
+receiver             3  identifier        full    1950  2355  2184   different receiver
+crowded_paths        2  identifier        full    2079  2786  2184   map argument
+crowded_member     302  identifier        clip    2067  2654  2204   argument to add
+crowded_alias      302  missed            none    2049  2722  2187   registration obscured
+direct               2  exact + lexical   full    2192  2804  2177   static direct caller
+edited               2  identifier        full    2074  2472  2177   alias now stored
+deny                 2  withheld          none    1819  1827  1105   no source
+outline              2  withheld          none    1819  1827  1390   no source
+
+Only direct was exact in any of the 102 mode/interface observations.
+No unresolved caller rows were emitted. This says nothing about runtime
+dispatch. Negative evidence was inadmissible throughout. After replacing
+the direct call with a same-length list expression, all six responses
+changed identity and dropped the old call. The source revision changed.
+Denied and outline-only cases exposed no witness or secret_sink text,
+and targeted reads were unavailable. For each visible hit and crowded_alias,
+both modes requested use.py bytes once. Neither requested those bytes in
+computed, deny or outline. Adding line context cost 227–707 bytes on hits.
+
+Shortest useful workflow for this question
+
+    hashmarks structural-locality core.py::render --result-mode dependents-context
+
+Read exact callers separately from possible references. In these examples
+one request exposed enough syntax for the 13 shown lines. Plain dependents
+is sufficient for a locator or the exact row. It does not distinguish an
+inert string from a lookup by kind. Check truncated lines with the targeted
+read above when the relevant location is known. A displayed spelling alone
+cannot establish registration success, runtime execution or receiver identity.
+
+Failure and scope
+
+With 300 earlier "render" literals, both a separate file (crowded_paths)
+and the same file (crowded_member) retained the labelled use, despite
+60 omitted mentions and 240 unexamined occurrences. These exercise the
+crowding and context behavior from #838 and #840. The same-alias case
+instead shows only use.py lines 1–4. Here candidate_bound_reached is false
+but 60 mentions are omitted and 240 occurrences unexamined. Context adds
+673 bytes without recovering line 302. Follow-up #855 will replay
+crowded_alias, compare bounded within-file sampling or explicit continuation
+against these positive controls, and check cost and authority before adoption.
+The known-line control recovers the expression. No general registration
+classifier follows from this example. The separate computed case has no
+contiguous target spelling, so no search completeness claim is available.
+No inference about framework behavior or re-export resolution was tested.

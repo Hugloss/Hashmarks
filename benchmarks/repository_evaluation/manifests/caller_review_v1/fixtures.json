@@ -1,0 +1,170 @@
+{
+  "mixed": {
+    "before": {
+      "core.py": "class Engine:\n    def render(self, x): return x\n    def show(self, x): return self.render(x)\n",
+      "a_dynamic.py": "def run(engine, x): return getattr(engine, \"render\")(x)\n",
+      "a_note00.md": "render\n",
+      "a_note01.md": "render\n",
+      "a_note02.md": "render\n",
+      "a_note03.md": "render\n",
+      "a_note04.md": "render\n",
+      "a_note05.md": "render\n",
+      "a_note06.md": "render\n",
+      "a_note07.md": "render\n",
+      "a_note08.md": "render\n",
+      "a_note09.md": "render\n",
+      "a_note10.md": "render\n",
+      "a_note11.md": "render\n",
+      "a_note12.md": "render\n",
+      "a_note13.md": "render\n",
+      "a_note14.md": "render\n",
+      "a_note15.md": "render\n",
+      "z_entry000.py": "def run(engine, value): return engine.render(value)\n",
+      "z_entry001.py": "def run(engine, value): return engine.render(value)\n",
+      "z_entry002.py": "def run(engine, value): return engine.render(value)\n",
+      "z_entry003.py": "def run(engine, value): return engine.render(value)\n"
+    },
+    "before_sha256": {
+      "core.py": "0706ad653154dcb387d5fcedb6cad5c4f08e00ccfaba90ddb3219d730106605d",
+      "a_dynamic.py": "3590df855129fb7e321fabbe6af18308b6f216f8ba60ba1cff1ab9a41ee10682",
+      "a_note00.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note01.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note02.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note03.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note04.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note05.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note06.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note07.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note08.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note09.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note10.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note11.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note12.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note13.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note14.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note15.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "z_entry000.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6",
+      "z_entry001.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6",
+      "z_entry002.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6",
+      "z_entry003.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6"
+    }
+  },
+  "saturation": {
+    "before": {
+      "core.py": "class Engine:\n    def render(self, x): return x\n",
+      "a_dynamic.py": "def run(engine, x): return getattr(engine, \"render\")(x)\n",
+      "a_note00.md": "render\n",
+      "a_note01.md": "render\n",
+      "a_note02.md": "render\n",
+      "a_note03.md": "render\n",
+      "a_note04.md": "render\n",
+      "a_note05.md": "render\n",
+      "a_note06.md": "render\n",
+      "a_note07.md": "render\n",
+      "a_note08.md": "render\n",
+      "a_note09.md": "render\n",
+      "a_note10.md": "render\n",
+      "a_note11.md": "render\n",
+      "a_note12.md": "render\n",
+      "a_note13.md": "render\n",
+      "a_note14.md": "render\n",
+      "a_note15.md": "render\n",
+      "z_entry000.py": "def run(engine, value): return engine.render(value)\n",
+      "z_entry001.py": "def run(engine, value): return engine.render(value)\n",
+      "z_entry002.py": "def run(engine, value): return engine.render(value)\n",
+      "z_entry003.py": "def run(engine, value): return engine.render(value)\n",
+      "z_entry004.py": "def run(engine, value): return engine.render(value)\n"
+    },
+    "before_sha256": {
+      "core.py": "a6fff42c5ae022dad0e3c428edc11a453d05c5f25cf49c5ddf860180e9abcf88",
+      "a_dynamic.py": "3590df855129fb7e321fabbe6af18308b6f216f8ba60ba1cff1ab9a41ee10682",
+      "a_note00.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note01.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note02.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note03.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note04.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note05.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note06.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note07.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note08.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note09.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note10.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note11.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note12.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note13.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note14.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "a_note15.md": "e93e36ced71a6e8bda55bc25b41b38f440d09d993e47ab36dd50ccaa897c9947",
+      "z_entry000.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6",
+      "z_entry001.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6",
+      "z_entry002.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6",
+      "z_entry003.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6",
+      "z_entry004.py": "3872b4972ce8988c14430d415fd54c8c93f90d7ac470156ffde087388bf458f6"
+    }
+  },
+  "facade": {
+    "before": {
+      "core.py": "def render(x): return x\n",
+      "facade.py": "from core import render as export\n",
+      "use.py": "from facade import export as draw\ndef caller(x): return draw(x)\ndef callback(xs): return map(draw, xs)\n"
+    },
+    "before_sha256": {
+      "core.py": "7d34525724837f881795b791a52a9d14d2d9d9f67c435561a2596b575d490d8f",
+      "facade.py": "90a9f856ab71c68361e76ed52c43aee1030924509d660a0bee915eb31f04ed4e",
+      "use.py": "ce5a6de6a5d552bb5ae7649e4457d08bb3f7ede3153b3b1fd457a907761d2e2c"
+    }
+  },
+  "indirect": {
+    "before": {
+      "core.py": "def render(x): return x\n",
+      "use.py": "import core\nfrom core import render as draw\ndef direct(x): return draw(x)\ndef callback(xs): return map(draw, xs)\ndef register(registry): registry.add(draw)\ndef supply(provider): return provider(factory=draw)\n@draw\ndef wrapped(): pass\ndef literal(x): return getattr(core, \"render\")(x)\ndef dynamic(x, key): return getattr(core, key)(x)\nlabel = \"render\"\n# draw(1)\ndef shadow(draw):\n    return draw(2)\n"
+    },
+    "before_sha256": {
+      "core.py": "7d34525724837f881795b791a52a9d14d2d9d9f67c435561a2596b575d490d8f",
+      "use.py": "906b52ed89de37bd737189fe946cec137d65c4bf6bdd11229f974c0447784414"
+    }
+  },
+  "partial": {
+    "before": {
+      "core.py": "def render(x): return x\n",
+      "client.py": "import core\ndef dispatch(key, x): return getattr(core, key)(x)\n",
+      "README.md": "This source export omits the downstream plugin directory.\n"
+    },
+    "before_sha256": {
+      "core.py": "7d34525724837f881795b791a52a9d14d2d9d9f67c435561a2596b575d490d8f",
+      "client.py": "96ed754d31bdbd3039214aa6631c14e859707a3ecc8faa913a55f19dc5b2565d",
+      "README.md": "d8872e2638df1f07c17a80136952d2b5baa576c37c353e03ee8006376f4105c8"
+    }
+  },
+  "multi": {
+    "before": {
+      "core.py": "def price(x): return x\ndef tax(x): return x / 5\ndef total(x):\n    return price(x) + tax(x)\n",
+      "sale.py": "from core import price as net, tax\ndef sum_two(x): return net(x) + net(x)\ndef charge(x): return tax(x)\n",
+      "invoice.py": "from core import total\ndef due(x): return total(x)\n",
+      "other.py": "def price(x): return x\ndef separate(x): return price(x)\n"
+    },
+    "before_sha256": {
+      "core.py": "f389f3f0723f84b98bb558f285e2c8d4822e1dc23d81a611283c573d9590921e",
+      "sale.py": "a3c6ab222d3cb3bb98eb36dc6479f72deebfd66047814afdb092e84f57c6e292",
+      "invoice.py": "1828c9d44edaa493136dc7212b92e26bdd13d0b4c604e0a8fd14a804e60b251f",
+      "other.py": "d6f6db4b0d03cbadd0a2289d8d56fdfd30ac9b54c613f20f9a25bfe6c2c3ff51"
+    }
+  },
+  "replacement": {
+    "before": {
+      "core.py": "def price(x): return x\n",
+      "a.py": "from core import price\ndef old(x): return price(x)\n"
+    },
+    "before_sha256": {
+      "core.py": "29341558fb06d9e2c1a92a89aa346e8929cc9a5cb346d43f4083832894532264",
+      "a.py": "3294e685f0b9def0904cb9349411635bafd21248d8e91e5b7bf576897bb64508"
+    },
+    "after": {
+      "core.py": "def price(x): return x\n",
+      "b.py": "from core import price\ndef new(x): return price(x)\n"
+    },
+    "after_sha256": {
+      "core.py": "29341558fb06d9e2c1a92a89aa346e8929cc9a5cb346d43f4083832894532264",
+      "b.py": "2bb4af48ece420cdc5d727fe2e657009a71ae3407ba2ca06678b4bd3bd13caf4"
+    }
+  }
+}
