@@ -44,7 +44,7 @@ SUPPLIED_OBSERVATIONS_HELP = (
 )
 LOCALITY_MODE_HELP = (
     "default includes bounded calls and references; relationships selects explicit "
-    "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests; dependents-context adds selected external source lines; "
+    "semantic relationship claims; dependents returns bounded incoming calls, name mentions and related tests; dependents-context adds selected caller and name-match source lines; "
     "member returns exact bounded source, direct calls and test-path witnesses without callee traversal; "
     "member-brief retains source and positive coding locators; source-tests omits call graphs for source/test focus"
 )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED
 from hashmarks.operation_contract import operation_schema
@@ -32,7 +32,12 @@ def _sample(rows: Sequence[object], limit: int = _DISPLAY_LIMIT) -> dict[str, ob
     return {"shown": list(rows[:limit]), "omitted": max(0, len(rows) - limit)}
 
 
-def _mention_context(row: Mapping[str, object]) -> dict[str, object]:
+def _mention_context(
+    row: Mapping[str, object],
+    *,
+    adjacent_call_line: bool = False,
+    bind_revision: bool = False,
+) -> dict[str, object]:
     raw = row.get("context_excerpt")
     if not isinstance(raw, list):
         return {}
@@ -41,6 +46,40 @@ def _mention_context(row: Mapping[str, object]) -> dict[str, object]:
         for item in raw
         if isinstance(item, Mapping) and item.get("role") == "match"
     ]
+    if adjacent_call_line and any(
+        not item["truncated_right"] and str(item["text"]).rstrip().endswith("(")
+        for item in shown
+    ):
+        shown.extend(
+            item
+            for item in raw
+            if isinstance(item, Mapping)
+            and item.get("line") == cast("int", row["line"]) + 1
+        )
+    if bind_revision:
+        return {
+            "line_context": {
+                "member_revision": row["member_revision"],
+                "lines": [
+                    {
+                        "line": item["line"],
+                        "text": item["text"],
+                        **(
+                            {
+                                "start_column": item["start_column"],
+                                "truncated_left": True,
+                            }
+                            if item["truncated_left"]
+                            else {}
+                        ),
+                        **(
+                            {"truncated_right": True} if item["truncated_right"] else {}
+                        ),
+                    }
+                    for item in shown
+                ],
+            }
+        }
     return {"context_excerpt": shown, "context_rows_omitted": len(raw) - len(shown)}
 
 
@@ -49,6 +88,8 @@ def _mention_rows(
     node: LocalityNode,
     aliases: Mapping[str, set[str]],
     candidate_sites: set[tuple[object, object]],
+    *,
+    adjacent_context: bool = False,
 ) -> list[dict[str, object]]:
     confirmed = {
         (row["path"], line)
@@ -82,7 +123,21 @@ def _mention_rows(
                 "column": row["column"],
                 "kind": row["occurrence_kind"],
                 "enclosing_symbol": row["enclosing_symbol"],
-                **_mention_context(row),
+                **(
+                    _mention_context(
+                        row,
+                        adjacent_call_line=adjacent_context
+                        and relation == "shares-indexed-call-candidate-line",
+                        bind_revision=adjacent_context,
+                    )
+                    if not adjacent_context
+                    or relation
+                    not in {
+                        "shares-confirmed-call-line",
+                        "shares-target-declaration-line",
+                    }
+                    else {}
+                ),
                 **(
                     {"location_relation": relation}
                     if relation != "other-name-mention"
@@ -125,6 +180,25 @@ def _mention_rows(
             ]
         )
     ]
+
+
+def _possible_sample(
+    rows: Sequence[dict[str, object]], limit: int
+) -> dict[str, object]:
+    """One displayed source context per observed physical location."""
+    shown = []
+    seen: set[tuple[object, object]] = set()
+    for row in rows[:limit]:
+        site = (row["path"], row["line"])
+        if "line_context" in row:
+            if site in seen:
+                row = {
+                    key: value for key, value in row.items() if key != "line_context"
+                }
+            else:
+                seen.add(site)
+        shown.append(row)
+    return {"shown": shown, "omitted": max(0, len(rows) - limit)}
 
 
 def _direct_alias_spellings(
@@ -188,7 +262,7 @@ def bounded_possible_references(
     ref_limit: int,
     *,
     display_limit: int = _DISPLAY_LIMIT,
-    include_context: bool = False,
+    context_mode: Literal["none", "match", "call-line"] = "none",
     reuse_member: bool = False,
 ) -> dict[str, object]:
     """Nominate bounded indexed paths, then reuse the existing source observer."""
@@ -234,14 +308,22 @@ def bounded_possible_references(
         limit=_OCCURRENCE_LIMIT,
         max_total_bytes=_TOTAL_BYTES,
         max_member_bytes=_MEMBER_BYTES,
-        context_lines=1 if include_context else 0,
+        context_lines=1 if context_mode != "none" else 0,
         reuse_member=reuse_member,
         balance_paths=True,
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
-    rows = _mention_rows(occurrences, node, aliases, sites)
+    rows = _mention_rows(
+        occurrences, node, aliases, sites, adjacent_context=context_mode == "call-line"
+    )
     return {
         "scope": "source-visible-indexed-name-candidates",
+        **(
+            {"line_context_basis": "bounded literal context; not binding proof"}
+            if context_mode == "call-line"
+            and any("line_context" in row for row in rows[:display_limit])
+            else {}
+        ),
         "candidate_bound_reached": bounded,
         "candidate_path_count": len(selected),
         **(
@@ -275,7 +357,7 @@ def bounded_possible_references(
         "source_occurrences_not_examined": (
             cast("int", observed["observed_match_count"]) - len(occurrences)
         ),
-        **_sample(rows, limit=display_limit),
+        **_possible_sample(rows, display_limit),
     }
 
 
@@ -320,7 +402,11 @@ def structural_dependents(
     ]
     tests.sort(key=lambda row: ("exact-caller" not in row["basis"], row["path"]))
     mentions = bounded_possible_references(
-        structure, node, ref_limit, reuse_member=result_mode == "dependents-context"
+        structure,
+        node,
+        ref_limit,
+        context_mode="call-line" if result_mode == "dependents-context" else "none",
+        reuse_member=result_mode == "dependents-context",
     )
     exact_callers = caller_preview(
         node["exact_callers"], node["path"], limit=_DISPLAY_LIMIT

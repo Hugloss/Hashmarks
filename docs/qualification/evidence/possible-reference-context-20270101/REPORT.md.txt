@@ -1,0 +1,71 @@
+Bounded source context for independent possible references
+2027-01-01. Exact public base main 1234feaa148f03a36897481e0b034acf3e6f1000
+tree 58efee90205e4bf57edabfe70bb5522010acfb3f, #839 merged.
+
+Real current main RepositoryStructure.locality has a fresh call
+candidate path in hashmarks/codemap/find_member_context.py:95.
+The existing 3-path nomination now displays it and mcp_surface.py:1155
+plus a benchmark. It no longer displays repository_cli.py:586;
+the first probe expecting the historical two entrypoints failed.
+The raw failed first answer is retained separately. This path budget
+problem is distinct from the present source-context change.
+
+Existing dependents-context supplied physical lines for qualified
+callers, but not independent possible references, including the
+unqualified method call candidates surfaced by #839. A first answer
+gave their locators but not the source. Same canonical scoped literal
+byte capture now provides compact revision-bound line_context for up
+to four displayed independent name witnesses; do not repeat context
+on the target declaration, confirmed call line, or duplicate displayed
+physical location. For an indexed call candidate whose visible match
+line ends in an open parenthesis, include the next physical line.
+Not a resolved receiver, full call expression or argument binding.
+Keep explicit truncation and the original source scope/byte bounds.
+No new source reader, parser, index, state or authority; reuse the
+existing source capture and existing explicit context mode. Ordinary
+dependents output and member match-only behavior remain unchanged.
+
+Final actual alternating 3 rounds, two CPU cores, 48 native CLI/MCP
+first answers (24/transport) and 12 shell observations; MCP decoded
+text and structured content equal. Complete ordinary dependents
+responses byte identical in both transports. Synthetic crowded
+method + actual public main target; exact independently observed
+call-shaped source lines appear with member revision and bounded next
+line for multiline calls. Source reads equality proved for two
+independent nominated paths. Hidden/outline, truncation, duplicate
+confirmed/declaration and non-binding controls covered.
+
+Local o200k_base RESPONSE text token estimates only (not model/provider):
+                                      CLI       MCP
+crowded ordinary old/new              563/563   561/561
+real ordinary old/new                 709/709   707/707
+crowded context old/new               568/848   566/846
+real context old/new                  718/1002  716/1000
+Conditional native-only followup replacement, same two locator
+source witnesses: old CLI context plus two actual source-observation
+calls, crowded 568+980+859=2407 -> 848 (64.8% fewer), real
+718+1019+991=2728 -> 1002 (63.3%). MCP old context plus actual
+source_observation scope with exact spelling and context: crowded
+566+773=1339 -> 846 (36.8% fewer), real 716+903=1619 -> 1000
+(38.2%). These are conditional, not universal agent adoption or
+equivalent complete source packets; fallback contains other evidence.
+No claim of complete call expression or all uses.
+
+Negative shell control: actual oracle-selected rg -n -A1 of the two
+known files costs only 37 (crowded) / 82 (real) output tokens.
+Old CLI context+rg 605/800 vs new 848/1002; MCP 603/798 vs
+846/1000. Rich source context costs more than narrow shell; keep
+it explicit, never automatically add it to ordinary dependents.
+Earlier unrefined CLI prototype context 851/1109 retained (MCP
+prototype overlaps refinement; not qualified final samples).
+
+Concurrent qualification, no controlled speed claim: median CLI
+ordinary crowded 628.84/682.11 ms, real 1620.74/1626.97;
+context crowded 629.57/724.25, real 1500.82/1574.04. MCP
+ordinary crowded 14.06/12.53, real 572.57/517.32;
+context crowded 12.82/12.16, real 512.24/459.49.
+Raw SHA-256 verified reversible receipts, fixtures and probe retained.
+708 broad tests on initial context refinement; 43 focused final,
+including two regressions (original baseline first regression fails
+missing source context). Full static lint/format/hygiene/debt, ty
+and Pyright clean. Full CI required. No forced issue closure or release.

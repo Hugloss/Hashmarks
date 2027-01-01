@@ -178,8 +178,10 @@ bounded by the observed evidence, not the whole repository. An empty preview
 cannot rule out other uses. For a signature change, check `observed_call_lines` inside grouped callers,
 not just the representative `line`. Several calls may share one line.
 When source text helps, use `--result-mode dependents-context` for bounded
-external `line_context` from the exact admitted member; use targeted source
-when the call spans more lines or the candidate/reference bound is incomplete.
+external `line_context` from the admitted member. Possible name witnesses
+can also carry their matched physical line, plus one following line when an
+indexed call-candidate match visibly ends in an open parenthesis. These are not qualified receiver bindings
+or complete call expressions; read targeted source when more is needed.
 
 ```bash
 hashmarks structural-locality prices.py::total --result-mode dependents

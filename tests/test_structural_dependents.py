@@ -432,3 +432,103 @@ def test_unqualified_member_nomination_preserves_visibility_and_independent_lite
         for row in after_shown
     )
     assert after["negative_evidence_admissible"] is False
+
+
+def test_dependents_context_surfaces_unqualified_call_source_without_extra_reads(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(tmp_path, "core.py", "class Engine:\n    def render(self, x): return x\n")
+    for idx in range(16):
+        _write(tmp_path, f"a_note{idx:02d}.md", "render\n")
+    _write(
+        tmp_path,
+        "z_api.py",
+        "def public(engine, value):\n    return engine.render(\n        value,\n    )\n",
+    )
+    _write(
+        tmp_path,
+        "z_cli.py",
+        "def command(engine, value): return engine.render(value)\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        default = cm.structure.locality(
+            "core.py::Engine.render", result_mode="dependents"
+        )
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.structure.locality(
+                "core.py::Engine.render", result_mode="dependents-context"
+            )
+        for path in ("z_api.py", "z_cli.py"):
+            byte_reads = [
+                call
+                for call in reads.call_args_list
+                if call.args == (path,) and call.kwargs.get("include_bytes")
+            ]
+            assert len(byte_reads) == 1
+        canonical = cm.source.observe("z_api.py", lines=[2, 3], anchor_context_lines=1)
+    old = assert_records(assert_object(default["possible_references"])["shown"])
+    new = assert_records(assert_object(result["possible_references"])["shown"])
+    assert all("line_context" not in row for row in old)
+    api = next(row for row in new if row["path"] == "z_api.py")
+    assert api["location_relation"] == "shares-indexed-call-candidate-line"
+    assert (
+        assert_object(api["line_context"])["member_revision"]
+        == assert_object(canonical["member"])["member_revision"]
+    )
+    assert [
+        (row["line"], row["text"])
+        for row in assert_records(assert_object(api["line_context"])["lines"])
+    ] == [(2, "    return engine.render("), (3, "        value,")]
+    cli = next(row for row in new if row["path"] == "z_cli.py")
+    assert len(assert_records(assert_object(cli["line_context"])["lines"])) == 1
+    assert result["negative_evidence_admissible"] is False
+    assert assert_records(assert_object(result["exact_callers"])["shown"]) == []
+
+
+def test_dependents_context_independent_literals_keep_truncation_and_no_exact_binding(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "core.py", "def render(x): return x\n")
+    _write(
+        tmp_path,
+        "dynamic.py",
+        'import core\ndef dynamic(x): return getattr(core, "render")('
+        + "'"
+        + "v" * 450
+        + "'"
+        + ")\n",
+    )
+    _write(
+        tmp_path, "direct.py", "from core import render\ndef use(): return render(1)\n"
+    )
+    _write(tmp_path, "hidden.py", 'def secret(): return "render"\n')
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="hidden.py"\nvisibility="outline"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(
+            "core.py::render", result_mode="dependents-context"
+        )
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    dynamic = next(
+        row
+        for row in shown
+        if row["path"] == "dynamic.py" and row["kind"] == "string-literal"
+    )
+    line = assert_records(assert_object(dynamic["line_context"])["lines"])[0]
+    assert line["line"] == 2 and line["truncated_right"] is True
+    assert 'getattr(core, "render")' in str(line["text"])
+    assert all(row["path"] != "hidden.py" for row in shown)
+    assert all(
+        "line_context" not in row
+        for row in shown
+        if row.get("location_relation")
+        in {"shares-confirmed-call-line", "shares-target-declaration-line"}
+    )
+    assert packet["negative_evidence_admissible"] is False
