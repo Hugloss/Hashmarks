@@ -6,16 +6,50 @@ verification sufficiency or execution authority.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from copy import deepcopy
 from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
 from hashmarks.operation_contract import operation_response, operation_schema
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
-
     from .evidence_verification import RepositoryVerification
     from .task_evidence_types import TaskVerificationPlan
+
+
+CANDIDATE_REFERENCE_DISPLAY_ROWS = 3
+
+
+def candidate_reference_locators(
+    row: Mapping[str, object],
+) -> tuple[list[dict[str, object]], int]:
+    """Existing positive source locators, not source-revision or runtime claims."""
+    bases = row.get("source_candidate_basis", [])
+    if not isinstance(bases, list):
+        return [], 0
+    return [
+        {
+            key: basis[key]
+            for key in (
+                "path",
+                "symbol",
+                "scope",
+                "start_line",
+                "end_line",
+                "ownership_authority",
+                "reference_strength",
+                "direct_reference",
+                "indirect_reference",
+            )
+            if key in basis
+        }
+        for basis in bases
+        if isinstance(basis, Mapping)
+        and (
+            basis.get("direct_reference") is True
+            or basis.get("indirect_reference") is True
+        )
+    ], len(bases)
 
 
 def verification_qualification(

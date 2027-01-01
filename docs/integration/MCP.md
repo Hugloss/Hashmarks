@@ -836,7 +836,18 @@ unresolved or non-reference bases. `candidate_rows_omitted` counts native
 candidate rows not shown. These are locators, not complete revision records;
 inspect the native packet for full basis evidence. A reference to a class is
 not a proven reference to a particular method. The witness does not change
-the selected verifier or resolve the edit owner. `display_qualified` requires
+the selected verifier or resolve the edit owner. A later `post_change` can
+report `verification-candidate-reference-locators` as invalidated, even when
+the selected `verification-surface` and `verification-plan` are reusable.
+`verification_candidate_references` compares returned positive candidate
+locators separately from those selected roles: up to three changed candidate
+paths, each with before/after samples of up to three reference-bearing source
+bases and exact omitted counts. A null endpoint means no positive locator in
+that bounded observation, not that the reference is absent from the repository.
+Source/test revisions, test behavior, and unobserved evidence are not compared
+by this locator summary; an unchanged or omitted comparison does not certify
+reuse. The focused text and structured agent view retain this native delta.
+`display_qualified` requires
 current freshness and the producer's completed ownership proof. An unresolved
 call keeps a null target. These displays confer neither repository absence nor
 test sufficiency. The readable initial text (including CLI `task-evidence --plain`)

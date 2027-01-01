@@ -1115,6 +1115,7 @@ def _impact(
             ("changed", "source", "records"),
             ("changed_line_evidence", "source", "record"),
             ("path_changes", "source", "records"),
+            ("verification_candidate_references", "verification", "record"),
             ("invalidated", "source", "values"),
             ("reused", "source", "values"),
             ("replacement", "source", "record"),

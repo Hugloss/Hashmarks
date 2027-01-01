@@ -803,7 +803,31 @@ def read_post_change_delta(value: object) -> TaskPostChangeDelta:
     for key in ("semantic_relationships", "semantic_invalidation"):
         if key in row:
             _record(row[key], f"{path}.{key}")
+    if "verification_candidate_references" in row:
+        _candidate_reference_delta(row["verification_candidate_references"], path)
     return cast("TaskPostChangeDelta", row)
+
+
+def _candidate_reference_delta(value: object, path: str) -> None:
+    path += ".verification_candidate_references"
+    row = _record(value, path)
+    _field(row, "scope", str, path)
+    _fields(
+        row, path, bool, ("source_revisions_compared", "negative_evidence_admissible")
+    )
+    _field(row, "changed_rows_omitted", int, path)
+    for changed in _records(row.get("changes"), f"{path}.changes"):
+        _field(changed, "path", str, path)
+        for key in ("before", "after"):
+            _nullable(changed, key, dict, path)
+            if changed[key] is not None:
+                endpoint = _record(changed[key], f"{path}.{key}")
+                basis = _record(
+                    endpoint.get("source_candidate_basis"),
+                    f"{path}.{key}.source_candidate_basis",
+                )
+                _records(basis.get("shown"), f"{path}.{key}.shown")
+                _field(basis, "omitted", int, path)
 
 
 def _delta_replacements(row: dict[str, object], path: str) -> None:

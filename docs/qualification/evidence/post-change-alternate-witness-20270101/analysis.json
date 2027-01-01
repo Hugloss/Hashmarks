@@ -1,0 +1,441 @@
+{
+  "tiktoken": "0.12.0",
+  "payload_scope": "Actual response text/structured content or CLI stdout only; no model, prompt, catalog framing, host-selected channel or total session tokens.",
+  "receipts": {
+    "base": {
+      "before-agent": {
+        "text": {
+          "bytes": 2380,
+          "o200k_base": 617,
+          "cl100k_base": 600
+        },
+        "structured": {
+          "bytes": 6489,
+          "o200k_base": 3552,
+          "cl100k_base": 3619
+        }
+      },
+      "before-full": {
+        "text": {
+          "bytes": 13785,
+          "o200k_base": 3588,
+          "cl100k_base": 3519
+        },
+        "structured": {
+          "bytes": 13785,
+          "o200k_base": 3588,
+          "cl100k_base": 3519
+        }
+      },
+      "before-tests": {
+        "text": {
+          "bytes": 1023,
+          "o200k_base": 242,
+          "cl100k_base": 236
+        },
+        "structured": {
+          "bytes": 1023,
+          "o200k_base": 242,
+          "cl100k_base": 236
+        }
+      },
+      "reroute-delta": {
+        "text": {
+          "bytes": 910,
+          "o200k_base": 270,
+          "cl100k_base": 264
+        },
+        "structured": {
+          "bytes": 1559,
+          "o200k_base": 442,
+          "cl100k_base": 431
+        }
+      },
+      "reroute-agent": {
+        "text": {
+          "bytes": 2382,
+          "o200k_base": 609,
+          "cl100k_base": 592
+        },
+        "structured": {
+          "bytes": 6461,
+          "o200k_base": 3542,
+          "cl100k_base": 3573
+        }
+      },
+      "reroute-full": {
+        "text": {
+          "bytes": 13785,
+          "o200k_base": 3587,
+          "cl100k_base": 3520
+        },
+        "structured": {
+          "bytes": 13785,
+          "o200k_base": 3587,
+          "cl100k_base": 3520
+        }
+      },
+      "reroute-tests": {
+        "text": {
+          "bytes": 819,
+          "o200k_base": 190,
+          "cl100k_base": 188
+        },
+        "structured": {
+          "bytes": 819,
+          "o200k_base": 190,
+          "cl100k_base": 188
+        }
+      },
+      "reroute-source": {
+        "text": {
+          "bytes": 2847,
+          "o200k_base": 823,
+          "cl100k_base": 803
+        },
+        "structured": {
+          "bytes": 2847,
+          "o200k_base": 823,
+          "cl100k_base": 803
+        }
+      },
+      "reverse-delta": {
+        "text": {
+          "bytes": 910,
+          "o200k_base": 260,
+          "cl100k_base": 253
+        },
+        "structured": {
+          "bytes": 1559,
+          "o200k_base": 432,
+          "cl100k_base": 419
+        }
+      },
+      "reverse-agent": {
+        "text": {
+          "bytes": 2380,
+          "o200k_base": 593,
+          "cl100k_base": 576
+        },
+        "structured": {
+          "bytes": 6484,
+          "o200k_base": 3491,
+          "cl100k_base": 3553
+        }
+      },
+      "reverse-full": {
+        "text": {
+          "bytes": 13785,
+          "o200k_base": 3581,
+          "cl100k_base": 3510
+        },
+        "structured": {
+          "bytes": 13785,
+          "o200k_base": 3581,
+          "cl100k_base": 3510
+        }
+      },
+      "body-delta": {
+        "text": {
+          "bytes": 910,
+          "o200k_base": 273,
+          "cl100k_base": 267
+        },
+        "structured": {
+          "bytes": 1559,
+          "o200k_base": 448,
+          "cl100k_base": 437
+        }
+      },
+      "body-full": {
+        "text": {
+          "bytes": 13785,
+          "o200k_base": 3590,
+          "cl100k_base": 3523
+        },
+        "structured": {
+          "bytes": 13785,
+          "o200k_base": 3590,
+          "cl100k_base": 3523
+        }
+      },
+      "cli-none": {
+        "bytes": 744,
+        "o200k_base": 234,
+        "cl100k_base": 232
+      },
+      "cli-text": {
+        "bytes": 7322,
+        "o200k_base": 1728,
+        "cl100k_base": 1696
+      }
+    },
+    "candidate": {
+      "before-agent": {
+        "text": {
+          "bytes": 2380,
+          "o200k_base": 614,
+          "cl100k_base": 597
+        },
+        "structured": {
+          "bytes": 6484,
+          "o200k_base": 3550,
+          "cl100k_base": 3620
+        }
+      },
+      "before-full": {
+        "text": {
+          "bytes": 13785,
+          "o200k_base": 3583,
+          "cl100k_base": 3513
+        },
+        "structured": {
+          "bytes": 13785,
+          "o200k_base": 3583,
+          "cl100k_base": 3513
+        }
+      },
+      "before-tests": {
+        "text": {
+          "bytes": 1023,
+          "o200k_base": 242,
+          "cl100k_base": 236
+        },
+        "structured": {
+          "bytes": 1023,
+          "o200k_base": 242,
+          "cl100k_base": 236
+        }
+      },
+      "reroute-delta": {
+        "text": {
+          "bytes": 2163,
+          "o200k_base": 558,
+          "cl100k_base": 543
+        },
+        "structured": {
+          "bytes": 4065,
+          "o200k_base": 1002,
+          "cl100k_base": 973
+        }
+      },
+      "reroute-agent": {
+        "text": {
+          "bytes": 2382,
+          "o200k_base": 633,
+          "cl100k_base": 616
+        },
+        "structured": {
+          "bytes": 6461,
+          "o200k_base": 3570,
+          "cl100k_base": 3599
+        }
+      },
+      "reroute-full": {
+        "text": {
+          "bytes": 13785,
+          "o200k_base": 3595,
+          "cl100k_base": 3528
+        },
+        "structured": {
+          "bytes": 13785,
+          "o200k_base": 3595,
+          "cl100k_base": 3528
+        }
+      },
+      "reroute-tests": {
+        "text": {
+          "bytes": 819,
+          "o200k_base": 190,
+          "cl100k_base": 188
+        },
+        "structured": {
+          "bytes": 819,
+          "o200k_base": 190,
+          "cl100k_base": 188
+        }
+      },
+      "reroute-source": {
+        "text": {
+          "bytes": 2847,
+          "o200k_base": 823,
+          "cl100k_base": 803
+        },
+        "structured": {
+          "bytes": 2847,
+          "o200k_base": 823,
+          "cl100k_base": 803
+        }
+      },
+      "reverse-delta": {
+        "text": {
+          "bytes": 2163,
+          "o200k_base": 548,
+          "cl100k_base": 532
+        },
+        "structured": {
+          "bytes": 4065,
+          "o200k_base": 992,
+          "cl100k_base": 961
+        }
+      },
+      "reverse-agent": {
+        "text": {
+          "bytes": 2380,
+          "o200k_base": 617,
+          "cl100k_base": 600
+        },
+        "structured": {
+          "bytes": 6484,
+          "o200k_base": 3543,
+          "cl100k_base": 3592
+        }
+      },
+      "reverse-full": {
+        "text": {
+          "bytes": 13785,
+          "o200k_base": 3583,
+          "cl100k_base": 3512
+        },
+        "structured": {
+          "bytes": 13785,
+          "o200k_base": 3583,
+          "cl100k_base": 3512
+        }
+      },
+      "body-delta": {
+        "text": {
+          "bytes": 910,
+          "o200k_base": 279,
+          "cl100k_base": 273
+        },
+        "structured": {
+          "bytes": 1559,
+          "o200k_base": 454,
+          "cl100k_base": 443
+        }
+      },
+      "body-full": {
+        "text": {
+          "bytes": 13785,
+          "o200k_base": 3591,
+          "cl100k_base": 3523
+        },
+        "structured": {
+          "bytes": 13785,
+          "o200k_base": 3591,
+          "cl100k_base": 3523
+        }
+      },
+      "cli-none": {
+        "bytes": 2738,
+        "o200k_base": 645,
+        "cl100k_base": 638
+      },
+      "cli-text": {
+        "bytes": 12732,
+        "o200k_base": 2882,
+        "cl100k_base": 2814
+      }
+    }
+  },
+  "conditional_savings": {
+    "text": {
+      "reroute-agent": {
+        "bytes": {
+          "old_delta": 910,
+          "old_followup": 2382,
+          "new_delta": 2163,
+          "conditional_reduction_percent": 34.295,
+          "break_even_followup_percent": 52.603
+        },
+        "o200k_base": {
+          "old_delta": 270,
+          "old_followup": 609,
+          "new_delta": 558,
+          "conditional_reduction_percent": 36.519,
+          "break_even_followup_percent": 47.291
+        },
+        "cl100k_base": {
+          "old_delta": 264,
+          "old_followup": 592,
+          "new_delta": 543,
+          "conditional_reduction_percent": 36.565,
+          "break_even_followup_percent": 47.128
+        }
+      },
+      "reroute-full": {
+        "bytes": {
+          "old_delta": 910,
+          "old_followup": 13785,
+          "new_delta": 2163,
+          "conditional_reduction_percent": 85.281,
+          "break_even_followup_percent": 9.09
+        },
+        "o200k_base": {
+          "old_delta": 270,
+          "old_followup": 3587,
+          "new_delta": 558,
+          "conditional_reduction_percent": 85.533,
+          "break_even_followup_percent": 8.029
+        },
+        "cl100k_base": {
+          "old_delta": 264,
+          "old_followup": 3520,
+          "new_delta": 543,
+          "conditional_reduction_percent": 85.65,
+          "break_even_followup_percent": 7.926
+        }
+      }
+    },
+    "structured": {
+      "reroute-agent": {
+        "bytes": {
+          "old_delta": 1559,
+          "old_followup": 6461,
+          "new_delta": 4065,
+          "conditional_reduction_percent": 49.314,
+          "break_even_followup_percent": 38.787
+        },
+        "o200k_base": {
+          "old_delta": 442,
+          "old_followup": 3542,
+          "new_delta": 1002,
+          "conditional_reduction_percent": 74.849,
+          "break_even_followup_percent": 15.81
+        },
+        "cl100k_base": {
+          "old_delta": 431,
+          "old_followup": 3573,
+          "new_delta": 973,
+          "conditional_reduction_percent": 75.699,
+          "break_even_followup_percent": 15.169
+        }
+      },
+      "reroute-full": {
+        "bytes": {
+          "old_delta": 1559,
+          "old_followup": 13785,
+          "new_delta": 4065,
+          "conditional_reduction_percent": 73.508,
+          "break_even_followup_percent": 18.179
+        },
+        "o200k_base": {
+          "old_delta": 442,
+          "old_followup": 3587,
+          "new_delta": 1002,
+          "conditional_reduction_percent": 75.13,
+          "break_even_followup_percent": 15.612
+        },
+        "cl100k_base": {
+          "old_delta": 431,
+          "old_followup": 3520,
+          "new_delta": 973,
+          "conditional_reduction_percent": 75.373,
+          "break_even_followup_percent": 15.398
+        }
+      }
+    }
+  },
+  "fixture_tree": "46dbbe9007e62d6fccf72ee6b6de593c8c291203"
+}

@@ -1,0 +1,108 @@
+"""Verify exact receipt hashes, native semantic differences and local token accounting."""
+import base64
+import hashlib
+import importlib.metadata
+import json
+from pathlib import Path
+import sys
+import zlib
+
+import tiktoken
+
+root = Path(sys.argv[1])
+protocol = json.loads((root/'protocol.json').read_text())
+assert importlib.metadata.version('tiktoken') == '0.12.0'
+encodings = {x:tiktoken.get_encoding(x) for x in ('o200k_base','cl100k_base')}
+LABEL='verification-candidate-reference-locators'
+KEY='verification_candidate_references'
+raw_packets={}
+parsed={}
+summary={'tiktoken':'0.12.0','payload_scope':'Actual response text/structured content or CLI stdout only; no model, prompt, catalog framing, host-selected channel or total session tokens.', 'receipts':{},'conditional_savings':{}}
+
+
+def unpack(record):
+    value=zlib.decompress(base64.b64decode(record['raw_zlib_base64']))
+    assert len(value)==record['bytes']
+    assert hashlib.sha256(value).hexdigest()==record['sha256']
+    assert not any(prefix in value for prefix in (b'/tmp/',b'/home/',b'/workspace/'))
+    return value
+
+
+def counts(raw):
+    return {'bytes':len(raw),**{n:len(e.encode_ordinary(raw.decode())) for n,e in encodings.items()}}
+
+for variant in ('base','candidate'):
+    data=json.loads((root/f'{variant}.json').read_text())
+    assert data['oracle']==protocol['oracle']
+    summary['fixture_tree']=data['fixture_tree']
+    summary['receipts'][variant]={}
+    for key,record in data['receipts'].items():
+        summary['receipts'][variant][key]={}
+        for channel in ('text','structured'):
+            raw=unpack(record[channel]); raw_packets[variant,key,channel]=raw
+            parsed[variant,key,channel]=json.loads(raw)
+            summary['receipts'][variant][key][channel]=counts(raw)
+        if 'agent' in key or 'delta' in key:
+            a=parsed[variant,key,'structured']; b=parsed[variant,key,'text']
+            assert {k:v for k,v in a.items() if k not in ('schema','result')}==b
+        if key in ('reroute-delta','reverse-delta','body-delta'):
+            previous={'reroute-delta':'before-agent','reverse-delta':'reroute-delta','body-delta':'reverse-delta'}[key]
+            assert record['args']['previous_evidence']==parsed[variant,previous,'text']['next_reference']
+    cli=json.loads((root/f'{variant}-cli.json').read_text())
+    for format,record in cli.items():
+        raw=unpack(record); value=json.loads(raw)
+        summary['receipts'][variant][f'cli-{format}']=counts(raw)
+        expected=parsed[variant,'reroute-delta','structured']['result']
+        if format=='text':
+            assert value['result']==expected
+            if variant=='candidate':
+                assert any(f['kind']==KEY and f['details']==expected[KEY] for group in value['presentation']['groups'] for f in group['findings'])
+        else:
+            assert value==expected
+    for label,source in (('before-full','src/live.py'),('reroute-full','src/legacy.py'),('reverse-full','src/live.py'),('body-full','src/live.py')):
+        full=parsed[variant,label,'structured']; before=parsed[variant,'before-full','structured']
+        assert full['verification']['selected']==before['verification']['selected']
+        assert before['verification']['selected']['path']=='tests/test_archive.py'
+        assert full['verification']['plan']==before['verification']['plan']
+        assert full['verification']['relevance']['selected']==before['verification']['relevance']['selected']
+        row=next(row for row in full['verification']['relevance']['candidates'] if row['path']=='tests/test_frontend.py')
+        references=[base for base in row['source_candidate_basis'] if base['direct_reference'] or base['indirect_reference']]
+        assert len(references)==1 and references[0]['path']==source and references[0]['symbol']=='Worker'
+        assert references[0]['ownership_authority'] is False
+        assert row['test_symbol']=='test_response' and row['verification_selection_authority'] is False
+    assert any(row['path']=='tests/test_frontend.py' for row in parsed[variant,'before-tests','structured']['tests'])
+    assert parsed[variant,'reroute-tests','structured']['tests']==[]
+    assert parsed[variant,'reroute-tests','structured']['negative_evidence_admissible'] is False
+
+for label in ('before-full','reroute-full','reverse-full','body-full'):
+    # Absolute repository/task receipt identity may differ across disposable workspaces.
+    assert parsed['base',label,'structured']['verification']==parsed['candidate',label,'structured']['verification']
+for label,old,new in [('reroute-delta','src/live.py','src/legacy.py'),('reverse-delta','src/legacy.py','src/live.py')]:
+    base=parsed['base',label,'structured']['result']; candidate=dict(parsed['candidate',label,'structured']['result'])
+    assert LABEL not in base['invalidated'] and KEY not in base
+    comparison=candidate.pop(KEY)
+    assert comparison['scope']=='bounded-positive-candidate-reference-locators'
+    assert comparison['source_revisions_compared'] is comparison['negative_evidence_admissible'] is False
+    assert comparison['changed_rows_omitted']==0
+    rows=comparison['changes']; assert len(rows)==1 and rows[0]['path']=='tests/test_frontend.py'
+    for key,path in [('before',old),('after',new)]:
+        endpoint=rows[0][key]; bases=endpoint['source_candidate_basis']
+        assert endpoint['test_symbol']=='test_response'
+        assert endpoint['verification_selection_authority'] is endpoint['negative_evidence_admissible'] is False
+        assert endpoint['edit_relationship']=='unestablished'
+        assert bases['omitted']==3 and len(bases['shown'])==1
+        assert bases['shown'][0]['path']==path and bases['shown'][0]['symbol']=='Worker'
+    assert LABEL in candidate['invalidated']
+    candidate['invalidated']=[x for x in candidate['invalidated'] if x!=LABEL]
+    assert candidate==base
+    assert 'verification-plan' in base['reused'] and 'verification-surface' in base['reused']
+assert parsed['base','body-delta','structured']['result']==parsed['candidate','body-delta','structured']['result']
+assert KEY not in parsed['candidate','body-delta','structured']['result']
+for channel in ('text','structured'):
+    summary['conditional_savings'][channel]={}
+    for followup in ('reroute-agent','reroute-full'):
+        before=summary['receipts']['base']['reroute-delta'][channel]
+        extra=summary['receipts']['base'][followup][channel]
+        candidate=summary['receipts']['candidate']['reroute-delta'][channel]
+        summary['conditional_savings'][channel][followup]={metric:{'old_delta':before[metric],'old_followup':extra[metric],'new_delta':candidate[metric], 'conditional_reduction_percent':round(100*(1-candidate[metric]/(before[metric]+extra[metric])),3),'break_even_followup_percent':round(100*(candidate[metric]-before[metric])/extra[metric],3)} for metric in ('bytes',*encodings)}
+print(json.dumps(summary,indent=2))
