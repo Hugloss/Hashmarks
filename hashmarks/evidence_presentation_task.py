@@ -991,6 +991,31 @@ def _initial_relevance_text(
     ]
 
 
+def _initial_option_witnesses_text(retrieval: Mapping[str, Any]) -> list[str]:
+    group = retrieval.get("option_witnesses")
+    if not isinstance(group, Mapping):
+        return []
+    shown = group["shown"][:2]
+    lines = [
+        f"Option spelling witnesses: bounded Python paths; {group['observed_boundary_matches']} observed, "
+        f"{len(shown)} displayed; ownership and negative authority: false."
+    ]
+    for row in shown:
+        fields = {
+            key: row[key]
+            for key in (
+                "literal",
+                "path",
+                "line",
+                "enclosing_symbol",
+                "path_role",
+                "quoted_spelling",
+            )
+        }
+        lines.append("Option spelling: " + encode_record(fields) + ".")
+    return lines
+
+
 def initial_evidence_text(packet: Mapping[str, object]) -> str:
     """Describe admitted initial locators; their native qualifications still govern."""
     from hashmarks.evidence_declaration_text import declaration_scopes_text
@@ -1041,6 +1066,7 @@ def initial_evidence_text(packet: Mapping[str, object]) -> str:
     lines.extend(
         (*_initial_ambiguity_text(ambiguity), *_initial_next_read_text(ownership))
     )
+    lines.extend(_initial_option_witnesses_text(retrieval))
     for index, row in enumerate(retrieval.get("results", [])):
         lines.append(
             f"Source candidate: {_initial_inline_text(str(row['path']) + '::' + str(row.get('symbol', row.get('qualname', ''))))} ({row.get('start_line', 'unknown')}:{row.get('end_line', 'unknown')}; basis: {row.get('supplement', 'canonical-retrieval')}; @ /retrieval/results/{index})."

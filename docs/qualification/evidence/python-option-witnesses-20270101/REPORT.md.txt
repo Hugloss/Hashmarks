@@ -1,0 +1,156 @@
+# Python long-option witnesses for actual coding questions
+
+Producer base: merged PR 819, e16522c834f50f7adbb321a2311ffe9235eff2ef,
+tree d3a9d5b9597b53f4e82f76c022ce9754b95ee38e. Independent observation
+corpus: exact public archive d7501b22631c301da5ceac225cf24d37c7b497ac,
+tree b8532ea3778d146c2ab04987be80cc78a1f71a7a. Executed directly in
+the ChatGPT Dot coding environment, installed Python 3.11.18/MCP 2.2.0;
+two-core affinity per measured arm, warm index and unrelated SDK warmup.
+No registered external ChatGPT/Claude MCP model-host transcript or billed
+token observations are claimed. Other work occasionally ran on different
+core pairs, so latency is descriptive.
+
+## Real gap and ownership
+
+During actual Python work on PR 819, the natural query about where
+task-evidence --plain was implemented returned only test candidates at
+limit 8 and incorrect MCP source candidates at limit 12. Ordinary
+source inspection located the actual registration at
+hashmarks/repository_cli.py:1337 (_add_task_evidence_cli) and its test
+tests/test_cli_plain_evidence.py:27. Old find -- --plain returned
+unrelated names containing plain, and old grep conflated token matches
+with the exact punctuation-bearing spelling. Those native negative
+receipts are preserved.
+
+A lexical path-pool attempt over split words missed the exact
+--source-selection-json option even with 20 source/test paths. An
+intersection of split words on the same line recovered that rare option
+but still missed common --result-mode, --per-role and --limit in some
+bounds. A broader contextual path pool recovered some, not all. These
+rejected exploration logs are retained; they are not shipped mechanisms.
+
+Preserve exact ASCII long-option spellings as additive line candidates in
+the existing Python lexical index. Use the already-owned scoped literal
+source observer to check actual current bytes, case, whole-option
+boundaries, enclosing indexed symbol, revision and occurrence identity.
+Only explicit direct option queries and task questions containing option
+spellings consume the new index terms. Existing broad term/identifier
+retrieval, ownership, runtime bindings and verification selection remain
+unchanged. No new graph, cache, parser-specific runtime contract or
+agent executor. Python parser artifact version advances v29 to v30;
+an actual two-file v29 state directly queried by v30 rebuilt to
+generation 2 and gained two option rows without a manual sync.
+
+The real archive was indexed twice: 1,613 files, zero parse errors in
+both. Exact SQL EXCEPT in both directions found zero changed symbol
+rows (17,767) or edge rows (195,522); zero old lexical rows removed,
+zero unrelated lexical rows added. 2,545,651 to 2,547,410 lexical rows,
+only 1,759 new raw option rows (+0.069%). The cold index cost is excluded
+from warm query comparison. No general indexing speed claim.
+
+Scope is bounded source-visible Python paths, not repository-wide
+completeness. Candidate selection and quote/neighboring call spellings
+are only positive retrieval order. An option spelling can be in a comment,
+test, benchmark or a different command. No runtime argument binding,
+test sufficiency, uniqueness, negative authority or ownership is
+inferred. Missing, stale, denied and outline-only inputs remain
+unqualified; case, longer prefixes, embedded names, Unicode continuation
+and same-size/restored-mtime deletion controls are covered by native
+tests. The test-role witness is a test path spelling, not a proof of
+reference to the selected implementation.
+
+## Independent Python declaration/test oracle
+
+Before final candidate measurements, independently parse the public
+source using stdlib AST (no Hashmarks imports). An exact argument of
+add_argument/option/argument/Option is a declaration locator; an exact
+string constant in a test path is a test occurrence. Ten real options:
+five development cases and five additional held-out spellings, plus one
+nonexistent name. Score both facts in one returned response at exact
+path/line (old range hits may cover a qualifying line). This is
+model-free observation, not an external blinded model or full task
+correctness study. A common option like --workspace may have multiple
+valid declarations; exact spelling witnesses need not identify the
+one particular command the user meant.
+
+Three alternating CLI pairs and three fresh equivalent SDK sessions
+per variant; ten existing options per repeat:
+
+| Actual native response | Both facts | Median ms | Local o200k stdout/text tokens |
+|---|---:|---:|---:|
+| Old CLI find, limit 2 | 0/30 | 496.35 | 421.5 |
+| New CLI option find, limit 2 | 30/30 | 550.59 | 816.5 |
+| Old warm MCP find, limit 2 | 0/30 | 19.70 | 295.5 |
+| New warm MCP option find, limit 2 | 30/30 | 64.52 | 815.5 |
+| Native shell rg entire literal list | 10/10 | 10.63 | 378.5 |
+
+The shell control is deliberately genuine, not weakened: ordinary rg
+is much faster and generally cheaper for an exact literal lookup by
+itself. Its first two/four lines contain both facts on 0/10 and 3/10
+respectively; the entire output contains both on 10/10. Hashmarks adds
+evidenced enclosing symbol, context, source revision, role and bounded
+scope for the input decision; no universal speed or token superiority
+over direct code search. Old find produced irrelevant candidate rows
+even for the missing control; new returns empty with negative and
+uniqueness evidence expressly not-admissible in all six final native
+controls. No claim of absence.
+
+An initial wider candidate/result scope (limit 4) produced the same
+30/30 facts with CLI 663.87 ms and 1,369 tokens; MCP 89.72 ms and
+1,368 tokens. The final limit-2 native route therefore retains these
+stipulated facts with 40% less response context and lower warm time.
+Reduce admitted path selection with the requested witness count. A
+subsequent single limit-4 optimization retained all ten facts, and
+extra locator-only rows omit their excerpts explicitly. Earlier wide
+and negative results remain archived. Do not compare the wider and
+narrower measurements as if they were identical full-scope answers.
+
+## One first task question and multiple known options
+
+Four natural first-question paired native CLI observations (limit 8,
+per-role 3, source budget 1200), before cold costs. The new
+option_witnesses group is independent of ownership, and carries
+positive exact code/test locators when admitted:
+
+- --plain: old 4.087 s, new 4.162 s, actual registration and dedicated
+  test recovered, ownership still unresolved. This identifies the
+  registration, not the complete downstream renderer body. First
+  response is more useful, not universally faster.
+- --source-selection-json: 5.185 to 5.054 s; exact declaration and test.
+- --previous-evidence: 4.064 to 3.758 s; exact declaration and test.
+- --result-mode and --per-role for task-evidence: 16.563 to 15.543 s.
+  Both anchors survive; initial output pointed --result-mode at the
+  source-observation command, a genuine context-specific miss. Ranking
+  by observed enclosing-symbol lexical overlap corrected it to
+  repository_cli.py:1343 (_add_task_evidence_cli) and :1304
+  (_add_task_bounds), plus positive test locators, 15.967 s. This
+  remains expensive; no general task latency improvement is claimed.
+
+Direct multi-option find reuses the same existing bounded source observer
+in one request, with source/test roles balanced across requested anchors:
+six paired CLI trials, two single queries vs one combined query, exact
+both-option path-role facts verified in every round. The combined
+projection may choose different valid declarations, and no completeness
+is asserted.
+
+| Workflow | Queries | Median ms | Local o200k stdout tokens |
+|---|---:|---:|---:|
+| Two single option queries | 2 | 1107.34 | 1633 |
+| One combined option query | 1 | 601.05 | 1204 |
+
+This measured specific two-option route is 45.7% less query time and 26.3%
+less context. It does not replace full task ownership evidence.
+
+## Reproduction and limits
+
+Hashed raw native packets, public AST oracle, index parity receipt,
+migration, exploratory misses, timing controls and all positive/negative
+measurements in receipts-*.json (zlib/base64). Scripts are repository-only;
+account.py.txt verifies exact SHA-256/byte counts and computes local
+tokenizer estimates (optional tiktoken, no runtime dependency). All
+source is from the public pinned project or authored synthetic fixtures.
+Actual path-pool exploration used a temporary line-scope store query
+which was reverted; its logs are evidence of the rejected path, not a
+shipping API. Local developer errors were corrected (wrong import module,
+fixture method name, catalog intent wording, multi-anchor display budget);
+no source qualifier was weakened.

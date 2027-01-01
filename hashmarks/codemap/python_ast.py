@@ -22,6 +22,7 @@ from .model import (
     PYTHON_SIGNATURE_PREVIEW_BYTES,
     allocate_symbol_occurrence,
 )
+from .option_literals import long_option_spellings
 from .python_binding_scope import (
     PythonReferenceVisitor,
     annotated_assignment_expressions,
@@ -579,7 +580,9 @@ def _split_identifier(value: str) -> tuple[str, ...]:
 _cached_identifier_terms = lru_cache(maxsize=16384)(_split_identifier)
 
 
-def lexical_records(source: str) -> tuple[LexicalRecord, ...]:
+def lexical_records(
+    source: str, *, include_option_spellings: bool = False
+) -> tuple[LexicalRecord, ...]:
     # Case affects word boundaries. Reuse exact spellings for this member
     # only, and keep normalizing every token outside the retention limits.
     by_spelling: dict[str, tuple[str, ...]] = {}
@@ -599,6 +602,8 @@ def lexical_records(source: str) -> tuple[LexicalRecord, ...]:
                 ):
                     by_spelling[token] = terms
             tokens.update(terms)
+        if include_option_spellings:
+            tokens.update(option.lower() for option in long_option_spellings(line))
         for token in sorted(tokens):
             append(LexicalRecord(token, line_no))
     return tuple(records)
@@ -622,7 +627,7 @@ def parse_python(source: str | bytes, *, file_digest: str) -> ParsedArtifact:
             parser=signature,
             full_tokens=estimate_tokens(text),
             outline="",
-            lexical=lexical_records(text),
+            lexical=lexical_records(text, include_option_spellings=True),
             parse_error=(
                 python_ast_cache.UNQUALIFIED_SOURCE_ENCODING
                 if isinstance(
@@ -650,5 +655,5 @@ def parse_python(source: str | bytes, *, file_digest: str) -> ParsedArtifact:
         outline="\n".join(outline_lines),
         symbols=tuple(collector.symbols),
         edges=tuple(collector.edges),
-        lexical=lexical_records(text),
+        lexical=lexical_records(text, include_option_spellings=True),
     )

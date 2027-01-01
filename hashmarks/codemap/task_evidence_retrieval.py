@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.records import EvidenceVisibility
 
 from .model import SearchHit
+from .option_literals import long_option_spellings
+from .python_option_occurrences import observe_python_options
 from .repository_domains import RepositoryDomain, classify_repository_path
 from .task_retrieval import TaskRetrievalMixin
 
@@ -822,7 +824,20 @@ class TaskEvidenceRetrievalMixin:
         self._task_evidence_attach_direct_call_declarations(result)
         self._task_evidence_attach_field_declarations(result)
         self._task_evidence_attach_source_context(result)
+        self._task_evidence_attach_retrieval_witnesses(result, task, limit=limit)
+
+    def _task_evidence_attach_retrieval_witnesses(
+        self, result: TaskEvidenceDraft, task: str, *, limit: int
+    ) -> None:
+        if TYPE_CHECKING:
+            self = cast("RepositoryTasks", self)
         self._task_evidence_attach_candidate_verifiers(result, task)
+        query = self._task_evidence_retrieval_query(task)
+        anchors = long_option_spellings(query)
+        if anchors:
+            result["retrieval"]["option_witnesses"] = observe_python_options(
+                self.source, anchors, task=query, limit=min(limit, 6)
+            )
 
     def _task_evidence_requested_identifiers(
         self,

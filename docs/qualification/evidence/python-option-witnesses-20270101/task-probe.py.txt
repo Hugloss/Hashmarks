@@ -1,0 +1,23 @@
+"""Actual native first-question workflow, preindexed public corpus."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+producer,old_source,corpus,old_state,new_state,out=(Path(x).resolve() for x in sys.argv[1:])
+tasks=(
+    "Where does task-evidence --plain render readable native CLI evidence, and which tests protect its output?",
+    "Where is --source-selection-json accepted for repository declaration selection and which tests cover it?",
+    "How does post-change accept --previous-evidence and which tests verify it?",
+    "Where are --result-mode and --per-role accepted for task-evidence?",
+)
+records=[]
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+for i,task in enumerate(tasks):
+    for label in ("old","new") if i%2==0 else ("new","old"):
+        state=old_state if label=="old" else new_state
+        env={**base_env,"PYTHONPATH":str(old_source)} if label=="old" else base_env
+        start=time.perf_counter_ns()
+        proc=subprocess.run([str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state),"task-evidence",task,"--brief","--limit","8","--per-role","3","--budget","1200"],cwd=corpus,env=env,capture_output=True,check=True)
+        ns=time.perf_counter_ns()-start
+        records.append({"label":label,"task":task,"ns":ns,"text":proc.stdout.decode()})
+        out.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+        print(label,i,round(ns/1e6),flush=True)

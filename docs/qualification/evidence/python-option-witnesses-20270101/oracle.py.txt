@@ -1,0 +1,28 @@
+"""Independent Python AST oracle: exact literal option call and test occurrences."""
+import ast,json,sys
+from pathlib import Path
+root,out=(Path(x).resolve() for x in sys.argv[1:])
+# First five are development cases; latter five plus missing are held-out
+# public spellings. Freeze the oracle before observing the final candidate.
+flags=("--plain","--source-selection-json","--result-mode","--per-role","--limit",
+       "--budget","--workspace","--previous-evidence","--changed","--line",
+       "--hashmarks-unpublished-option-control")
+result={flag:{"declarations":[],"test_literals":[]} for flag in flags}
+for path in sorted(root.rglob("*.py")):
+    rel=path.relative_to(root).as_posix()
+    parts=path.relative_to(root).parts
+    test=any(p in ("test","tests","testing") for p in parts) or path.name.startswith("test_")
+    try:tree=ast.parse(path.read_bytes())
+    except (SyntaxError,ValueError):continue
+    for node in ast.walk(tree):
+        if isinstance(node,ast.Call):
+            name=node.func.attr if isinstance(node.func,ast.Attribute) else node.func.id if isinstance(node.func,ast.Name) else ""
+            if name in {"add_argument","option","argument","Option"}:
+                for arg in node.args:
+                    if isinstance(arg,ast.Constant) and isinstance(arg.value,str) and arg.value in result:
+                        result[arg.value]["declarations"].append({"path":rel,"line":arg.lineno,"callee":name})
+        if test and isinstance(node,ast.Constant) and isinstance(node.value,str) and node.value in result:
+            result[node.value]["test_literals"].append({"path":rel,"line":node.lineno})
+for info in result.values():
+    for key in info:info[key]=sorted({(r["path"],r["line"]) for r in info[key]})
+out.write_text(json.dumps(result,indent=2)+"\n")

@@ -95,7 +95,7 @@ MCP_SERVER_INSTRUCTIONS = (
     "using one stable source read per member, not regex or repository-wide search. "
     "Use native read for "
     "a unique known path, a targeted next-read, or a source body needed for editing. For "
-    "a known exact symbol whose path is unknown, use find. After edits, pass a retained "
+    "a known exact symbol whose path is unknown or explicit Python long option, use find. After edits, pass a retained "
     "reference to post_change before any call advances the generation; use change_impact independently. "
     "Caller-visible tool failures carry "
     "hashmarks.mcp-error.v1 JSON with consumer-owned recovery. Hashmarks does not replace "

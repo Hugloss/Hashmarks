@@ -492,7 +492,9 @@ def _find_code(args: Namespace) -> int:
         args,
         lambda codemap: codemap.search.packet(args.query, limit=args.limit),
     )
-    _print_operation("find", value)
+    _print_operation(
+        "find", value, compact=value.get("query_intent") == "option-literal"
+    )
     return 0
 
 

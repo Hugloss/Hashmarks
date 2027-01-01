@@ -290,6 +290,7 @@ class TaskRetrievalProjection(TypedDict):
     canonical_omitted_results: NotRequired[int]
     supplemental_results: NotRequired[int]
     supplemental_authority: NotRequired[bool]
+    option_witnesses: NotRequired[Mapping[str, object]]
 
 
 class TaskRetrievalDraft(TaskRetrievalProjection):

@@ -32,7 +32,7 @@ for the measurement required before a structural change.
 `hashmarks/cli.py` starts the process. `hashmarks/repository_cli.py` registers
 repository commands. `hashmarks/codemap/` implements indexing and queries.
 
-- Read a known path directly. To locate an exact symbol, try `hashmarks find git_overlay_paths`.
+- Read a known path directly. For an exact symbol, try `hashmarks find git_overlay_paths`; for an explicit Python CLI flag, use `hashmarks find --limit 2 -- --plain` (positive source/test spelling witnesses, not runtime ownership).
 - For an unknown owner or relevant test question, try `hashmarks task-evidence "why is Git status missing?" --brief` or MCP `task_evidence` with that question and `view="brief"`. A CLI `--save-full PATH` exports the same observation's portable baseline; in MCP pass its retained `next_reference` unchanged to `post_change(view="brief")` on the same server. Read targeted source when evidence remains incomplete or ambiguous.
 - Use `make init` for setup. Check the affected behavior with focused tests or
   `make dev-check-batch DEV_BATCH=N`.

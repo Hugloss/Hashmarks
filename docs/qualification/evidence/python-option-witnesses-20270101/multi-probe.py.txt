@@ -1,0 +1,23 @@
+"""One native multi-option answer versus two single-option answers."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+producer,corpus,state,out=(Path(x).resolve() for x in sys.argv[1:])
+records=[]
+flags=("--result-mode","--per-role")
+def call(query,limit,round,label):
+    start=time.perf_counter_ns()
+    run=subprocess.run([str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state),"find","--limit",str(limit),"--",query],cwd=corpus,env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"},capture_output=True,check=True)
+    ns=time.perf_counter_ns()-start
+    text=run.stdout.decode()
+    packet=json.loads(text)
+    records.append({"label":label,"round":round,"query":query,"ns":ns,"text":text})
+    out.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+    return {(r["literal"],r["path_role"]) for r in packet["results"]}
+for i in range(6):
+    for mode in ("single","pair") if i%2==0 else ("pair","single"):
+        if mode=="single":
+            coverage=set()
+            for flag in flags:coverage|=call(flag,2,i,mode)
+        else:coverage=call(" ".join(flags),4,i,mode)
+        assert coverage=={(flag,role) for flag in flags for role in ("non-test-path","test-path")}
+    print(i,flush=True)
