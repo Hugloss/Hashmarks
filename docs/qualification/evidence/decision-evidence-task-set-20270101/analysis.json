@@ -1,0 +1,557 @@
+{
+  "tiktoken": "0.12.0",
+  "scope": "Response text/structured content or stdout only; no prompts, model inference, catalog framing, host exposure or total session usage. CLI JSON formatting differs from MCP compact JSON.",
+  "observations": [
+    {
+      "phase": "before",
+      "channel": "shell",
+      "label": "literal-amount",
+      "seconds": 0.004442,
+      "records": {
+        "stdout": {
+          "bytes": 420,
+          "o200k_base": 115,
+          "cl100k_base": 115
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "shell",
+      "label": "alias-and-dynamic-spellings",
+      "seconds": 0.003973,
+      "records": {
+        "stdout": {
+          "bytes": 586,
+          "o200k_base": 161,
+          "cl100k_base": 161
+        }
+      }
+    },
+    {
+      "phase": "setup",
+      "channel": "cli",
+      "label": "map-sync",
+      "seconds": 0.841846,
+      "records": {
+        "stdout": {
+          "bytes": 3905,
+          "o200k_base": 1207,
+          "cl100k_base": 1195
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "cli",
+      "label": "find",
+      "seconds": 0.834123,
+      "records": {
+        "stdout": {
+          "bytes": 3443,
+          "o200k_base": 1009,
+          "cl100k_base": 1007
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "cli",
+      "label": "retail-calls",
+      "seconds": 0.85679,
+      "records": {
+        "stdout": {
+          "bytes": 4769,
+          "o200k_base": 1410,
+          "cl100k_base": 1383
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "cli",
+      "label": "legacy-calls",
+      "seconds": 0.757014,
+      "records": {
+        "stdout": {
+          "bytes": 4651,
+          "o200k_base": 1396,
+          "cl100k_base": 1374
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "cli",
+      "label": "retail-tests",
+      "seconds": 0.682344,
+      "records": {
+        "stdout": {
+          "bytes": 2806,
+          "o200k_base": 749,
+          "cl100k_base": 748
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "cli",
+      "label": "legacy-tests",
+      "seconds": 0.82186,
+      "records": {
+        "stdout": {
+          "bytes": 1407,
+          "o200k_base": 375,
+          "cl100k_base": 374
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "cli",
+      "label": "task-plain",
+      "seconds": 0.757453,
+      "records": {
+        "stdout": {
+          "bytes": 5499,
+          "o200k_base": 1364,
+          "cl100k_base": 1374
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "mcp",
+      "label": "find",
+      "seconds": 0.103638,
+      "records": {
+        "text": {
+          "bytes": 2358,
+          "o200k_base": 633,
+          "cl100k_base": 627
+        },
+        "structured": {
+          "bytes": 2358,
+          "o200k_base": 633,
+          "cl100k_base": 627
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "mcp",
+      "label": "retail-calls",
+      "seconds": 0.04665,
+      "records": {
+        "text": {
+          "bytes": 731,
+          "o200k_base": 206,
+          "cl100k_base": 203
+        },
+        "structured": {
+          "bytes": 4768,
+          "o200k_base": 1414,
+          "cl100k_base": 1383
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "mcp",
+      "label": "legacy-calls",
+      "seconds": 0.014957,
+      "records": {
+        "text": {
+          "bytes": 731,
+          "o200k_base": 200,
+          "cl100k_base": 197
+        },
+        "structured": {
+          "bytes": 4650,
+          "o200k_base": 1400,
+          "cl100k_base": 1374
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "mcp",
+      "label": "retail-tests",
+      "seconds": 0.004484,
+      "records": {
+        "text": {
+          "bytes": 2040,
+          "o200k_base": 508,
+          "cl100k_base": 501
+        },
+        "structured": {
+          "bytes": 2040,
+          "o200k_base": 508,
+          "cl100k_base": 501
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "mcp",
+      "label": "legacy-tests",
+      "seconds": 0.003078,
+      "records": {
+        "text": {
+          "bytes": 1136,
+          "o200k_base": 266,
+          "cl100k_base": 262
+        },
+        "structured": {
+          "bytes": 1136,
+          "o200k_base": 266,
+          "cl100k_base": 262
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "mcp",
+      "label": "alias-source",
+      "seconds": 0.007104,
+      "records": {
+        "text": {
+          "bytes": 9259,
+          "o200k_base": 2809,
+          "cl100k_base": 2770
+        },
+        "structured": {
+          "bytes": 9259,
+          "o200k_base": 2809,
+          "cl100k_base": 2770
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "channel": "mcp",
+      "label": "task-agent",
+      "seconds": 0.065883,
+      "records": {
+        "text": {
+          "bytes": 3158,
+          "o200k_base": 813,
+          "cl100k_base": 785
+        },
+        "structured": {
+          "bytes": 7672,
+          "o200k_base": 4101,
+          "cl100k_base": 4135
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "mcp",
+      "label": "post-agent",
+      "seconds": 0.056502,
+      "records": {
+        "text": {
+          "bytes": 2073,
+          "o200k_base": 608,
+          "cl100k_base": 592
+        },
+        "structured": {
+          "bytes": 6438,
+          "o200k_base": 1693,
+          "cl100k_base": 1646
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "mcp",
+      "label": "retail-calls",
+      "seconds": 0.018087,
+      "records": {
+        "text": {
+          "bytes": 649,
+          "o200k_base": 182,
+          "cl100k_base": 180
+        },
+        "structured": {
+          "bytes": 4645,
+          "o200k_base": 1384,
+          "cl100k_base": 1358
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "mcp",
+      "label": "legacy-calls",
+      "seconds": 0.020215,
+      "records": {
+        "text": {
+          "bytes": 814,
+          "o200k_base": 231,
+          "cl100k_base": 226
+        },
+        "structured": {
+          "bytes": 4774,
+          "o200k_base": 1435,
+          "cl100k_base": 1409
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "mcp",
+      "label": "retail-tests",
+      "seconds": 0.003309,
+      "records": {
+        "text": {
+          "bytes": 1645,
+          "o200k_base": 406,
+          "cl100k_base": 402
+        },
+        "structured": {
+          "bytes": 1645,
+          "o200k_base": 406,
+          "cl100k_base": 402
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "mcp",
+      "label": "legacy-tests",
+      "seconds": 0.003085,
+      "records": {
+        "text": {
+          "bytes": 1531,
+          "o200k_base": 366,
+          "cl100k_base": 359
+        },
+        "structured": {
+          "bytes": 1531,
+          "o200k_base": 366,
+          "cl100k_base": 359
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "mcp",
+      "label": "alias-source",
+      "seconds": 0.005127,
+      "records": {
+        "text": {
+          "bytes": 4889,
+          "o200k_base": 1496,
+          "cl100k_base": 1476
+        },
+        "structured": {
+          "bytes": 4889,
+          "o200k_base": 1496,
+          "cl100k_base": 1476
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "mcp",
+      "label": "task-agent",
+      "seconds": 0.055329,
+      "records": {
+        "text": {
+          "bytes": 3203,
+          "o200k_base": 823,
+          "cl100k_base": 800
+        },
+        "structured": {
+          "bytes": 7777,
+          "o200k_base": 4135,
+          "cl100k_base": 4183
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "shell",
+      "label": "alias-and-dynamic-spellings",
+      "seconds": 0.00306,
+      "records": {
+        "stdout": {
+          "bytes": 586,
+          "o200k_base": 161,
+          "cl100k_base": 161
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "cli",
+      "label": "retail-calls",
+      "seconds": 0.758543,
+      "records": {
+        "stdout": {
+          "bytes": 4646,
+          "o200k_base": 1380,
+          "cl100k_base": 1358
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "cli",
+      "label": "legacy-calls",
+      "seconds": 0.823126,
+      "records": {
+        "stdout": {
+          "bytes": 4775,
+          "o200k_base": 1431,
+          "cl100k_base": 1409
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "cli",
+      "label": "retail-tests",
+      "seconds": 0.761824,
+      "records": {
+        "stdout": {
+          "bytes": 2192,
+          "o200k_base": 590,
+          "cl100k_base": 591
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "cli",
+      "label": "legacy-tests",
+      "seconds": 0.757349,
+      "records": {
+        "stdout": {
+          "bytes": 2021,
+          "o200k_base": 532,
+          "cl100k_base": 529
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "channel": "cli",
+      "label": "task-plain",
+      "seconds": 0.774269,
+      "records": {
+        "stdout": {
+          "bytes": 5517,
+          "o200k_base": 1369,
+          "cl100k_base": 1377
+        }
+      }
+    }
+  ],
+  "native_semantic_parity": [
+    [
+      "before",
+      "retail-calls"
+    ],
+    [
+      "before",
+      "legacy-calls"
+    ],
+    [
+      "before",
+      "retail-tests"
+    ],
+    [
+      "before",
+      "legacy-tests"
+    ],
+    [
+      "before",
+      "find"
+    ],
+    [
+      "after",
+      "retail-calls"
+    ],
+    [
+      "after",
+      "legacy-calls"
+    ],
+    [
+      "after",
+      "retail-tests"
+    ],
+    [
+      "after",
+      "legacy-tests"
+    ]
+  ],
+  "oracles": {
+    "before-original": [],
+    "before-mutant": [
+      "test_batch.py",
+      "test_dispatch.py",
+      "test_frontend.py"
+    ],
+    "before-restored": [],
+    "after-original": [],
+    "after-mutant": [
+      "test_batch.py",
+      "test_dispatch.py"
+    ],
+    "after-restored": []
+  },
+  "baseline": {
+    "before": {
+      "retail_callers": [
+        "retail/checkout.py"
+      ],
+      "legacy_callers": [
+        "legacy/checkout.py"
+      ],
+      "retail_tests": [
+        "tests/test_decoy.py",
+        "tests/test_batch.py",
+        "tests/test_dispatch.py",
+        "tests/test_frontend.py"
+      ],
+      "legacy_tests": [
+        "tests/test_archive.py"
+      ]
+    },
+    "after": {
+      "retail_callers": [],
+      "legacy_callers": [
+        "legacy/checkout.py",
+        "retail/checkout.py"
+      ],
+      "retail_tests": [
+        "tests/test_decoy.py",
+        "tests/test_batch.py",
+        "tests/test_dispatch.py"
+      ],
+      "legacy_tests": [
+        "tests/test_archive.py",
+        "tests/test_frontend.py"
+      ]
+    },
+    "before_task_owner": [
+      "retail/ledger.py"
+    ],
+    "post_change_owner": [
+      "legacy/ledger.py"
+    ],
+    "post_change_reused": [
+      "task-candidate",
+      "verification-surface",
+      "verification-plan",
+      "selection-provenance",
+      "candidate-source-revision"
+    ],
+    "after_task_owner": [
+      "legacy/ledger.py"
+    ]
+  }
+}

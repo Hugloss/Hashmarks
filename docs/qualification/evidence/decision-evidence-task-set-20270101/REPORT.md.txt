@@ -1,0 +1,72 @@
+# Coding decision task set: alias, dynamic uses, test witnesses, and change
+
+## Scope and pre-registration
+
+This is the model-free baseline for a new task set suggested by the Claude review in January 2027, not a modification of the frozen #691 study. The observer producer is Hashmarks `1f82f1ef418b71ce69222c528cf3a6141e8a1104` (main after #814). The synthetic fixture and all four task prompts, sixteen criteria, edit and mutation expectations were committed *before* any tool/test observations in the local qualification commit `311a91ca51575c8c1abb101c315335f54e40e497` (its evidence files are carried unchanged even if the integration commit is squashed). See `protocol.json` and `fixture.json`. Source fixture Git tree: `8fdf4f12e91ff3f8f21f8c7788eaae6a4ae11ade`.
+
+This qualification answers **whether there is a concrete decision-quality distinction to measure**. It does not answer whether a model prefers Hashmarks or does better than a shell-only agent. The shell can discover all of these facts with appropriate source inspection; one word grep is not a shell-only agent baseline. No task was removed after seeing output, and no score was assigned to a deterministic command. In particular, ceiling cases/non-use in later actual model arms must be kept and labeled non-discriminating.
+
+## Four tasks
+
+| Case | Decision | Distinguishing source evidence |
+| --- | --- | --- |
+| A | Locate executing owner | Two same-name definitions, direct call to aliased re-export, exact target differs from archive |
+| B | Review safe deletion | Static call, callable passed as a value, string-based getattr, unrelated spelling |
+| C | Identify tests | Three independently mutation-sensitive tests; nearest direct-file-import test is a constant assertion; archive same-name test is unrelated |
+| D | Reassess after an edit | Same caller path/symbol and test name, alias re-routed to legacy; frontend test changes target, callback/dynamic paths still reach retail |
+
+Every task has four frozen independently scored criteria. No prompt requires selecting a particular tool or infers sufficiency from a static relation.
+
+## Exact native observations
+
+Python 3.11.18, package version 0.39.1, official MCP SDK 2.2.0; source-managed editable build at the indicated producer (the qualification changes are documentation/fixture only, never production code). Native subprocesses and SDK server inherited exactly two available cores, 7 and 8. Separate CLI and MCP state directories; pre-edit SDK uses a fresh map; all post-edit SDK calls use the same live server and its retained reference. Concurrent host activity and single observations make the latency figures descriptive, not performance estimates.
+
+29 observations: 3 deterministic shell controls, 12 CLI requests (including setup), 14 native MCP calls. Exact response bytes and SHA-256 identities are preserved in reversible zlib/base64 in `receipts.json`, local tiktoken counts in `analysis.json`. Nine corresponding CLI/native SDK structured packets decode equal, including both before/after locality and test-navigation pairs and before find. The analysis verifies all raw receipts and oracle expectations. Source/map context IDs can change on a fresh replay; exact semantic observations are the target.
+
+### Native baseline and decision gaps
+
+- **Alias/re-export:** pre-edit `structural_locality(view="calls")` for retail amount names exactly `retail/checkout.py:4` as a static-name caller; the legacy target instead names `legacy/checkout.py:4`. The bounded test navigation returns the full import/re-export witness `tests/test_frontend.py -> retail/checkout.py -> retail/api.py -> retail/ledger.py`, without relying on the test spelling `amount`. `find("amount")` returns two exact definitions plus eleven weaker file results (13 total); no uniqueness claim is justified.
+- **Value/dynamic use:** `retail/batch.py:4` passes the imported alias to `map`; `retail/dispatch.py:4` gets the function by string and calls it. Neither appears as an exact or unresolved caller in the actual focused locality response. The direct-call bound is marked complete but negative evidence is explicitly inadmissible. After the alias reroute the focused retail caller list is empty even though both uses remain real. Shell `git grep -nw amount` returns import/definition/getattr/notes and legacy direct use but omits call through `evaluate` and callback expression `map(adjust, values)`; expanded alias grep retrieves them. This is a useful possible-reference regression control and a negative result for the present native surface, **not** an instruction to mark arbitrary textual mentions as confirmed calls.
+- **Verification:** before edit, four observed retail related test paths (all four shown): decoy first at import distance 1, batch and dispatch at distance 2, frontend at distance 3. Exact legacy navigation returns archive only. Static import distance is valid but does not measure test sensitivity. The decoy directly imports the changed file and still passes the mutation. Both packets explicitly mark negative evidence inadmissible and test coverage not claimed.
+- **After edit:** the same SDK session's generation advances 1 -> 2. The retail exact caller list becomes empty; legacy has both checkout paths. The frontend test moves from retail to legacy navigation while batch/dispatch/decoy stay on retail. The native initial task evidence shows ambiguous ownership but a structural-owner witness for retail before; the retained `post_change(view="agent")` replacement points to legacy afterwards, matching a fresh task query. It reports `verification-plan` among reused roles even though the frontend test source and executing owner changed. In this example the selected test path remains the same; reuse of a plan does not assert preservation of the old source relationship, test runtime coverage or the reference chain. The new owner is visible without a full task packet, but the focused replacement does not display all verification witnesses. Do not present this as a proven false reuse bug or complete test selection.
+
+### Independent runtime oracle (not an agent action)
+
+The evaluator executes actual `pytest` in a separate identical source Git tree, once per test file per condition. Runtime executes only the synthetic fixtures; the native observer is not executing tests. Every original and restored condition has 5/5 passing. Mutating `retail/ledger.py::amount` from `value + 1` to `value + 2` yields:
+
+| Condition | Frontend | Batch | Dynamic | Archive | File-only decoy |
+| --- | --- | --- | --- | --- | --- |
+| Original pre-edit | pass | pass | pass | pass | pass |
+| Mutant pre-edit | **FAIL** | **FAIL** | **FAIL** | pass | pass |
+| Restored pre-edit | pass | pass | pass | pass | pass |
+| Original post-edit | pass | pass | pass | pass | pass |
+| Mutant post-edit | pass | **FAIL** | **FAIL** | pass | pass |
+| Restored post-edit | pass | pass | pass | pass | pass |
+
+30 exit-code observations, all exactly as pre-registered (25 success and 5 intentional mutation failures). This proves the controlled mutation's sensitivity, not test sufficiency for every change or a general runtime call graph.
+
+## Response accounting: the first answer must earn its cost
+
+Local exact `tiktoken==0.12.0` counts for `o200k_base`; `cl100k_base` counts are also retained. These are response payload counts only, not host/model session tokens. The compact text and full structured channels of the same SDK call are different; do not sum them or assume the host shows one of them until its actual visibility is known.
+
+| Actual request/output | Bytes | Local o200k tokens |
+| --- | ---: | ---: |
+| `git grep -nw amount` | 420 | 115 |
+| Expanded alias/dynamic `git grep -nE` | 586 | 161 |
+| MCP find, both channels | 2,358 | 633 |
+| MCP retail locality, focused text / native structure | 731 / 4,768 | 206 / 1,414 |
+| MCP retail tests, both channels | 2,040 | 508 |
+| MCP source observation across four alias/dynamic files | 9,259 | 2,809 |
+| MCP task initial, agent text / structured | 3,158 / 7,672 | 813 / 4,101 |
+| MCP retained post-change, agent text / structured | 2,073 / 6,438 | 608 / 1,693 |
+| Post-edit fresh task initial, agent text / structured | 3,203 / 7,777 | 823 / 4,135 |
+
+For this small fixture, expanded shell grep is cheap and already exposes many critical source lines. The current native source observation is much larger. Conversely, the native test packet directly relates the frontend test through the re-export chain, a fact absent from the shell grep. The retained post-change text is 608 vs 823 local tokens for the subsequent initial view, but they disclose different facts (the latter includes alternate candidate verification witnesses). It is not proof that one could replace the other in every case. **No net session savings or actual voluntary choice are established.** The short caller text is about 85% smaller than its native structure, but it does not disclose the callback/getattr facts. Those are exactly the useful quality/size tradeoffs to improve and then measure using these tasks.
+
+## Host gates and next use
+
+`claude` and `pi` executables are absent. `codex` is installed; previous #806 launch could not initialize its read-only app-server and emitted zero model events; do not retry by weakening permissions. No authorized registered Claude Code or ChatGPT MCP host/turn exposure is available here (#778/#803 remain independent). No actual model trial, user quota, or host-delivered tokens were observed in this run. The later matched arms must record actual host identity, tool catalog/visibility, model choice, correctness and total tokens, not proxy the deterministic commands as an agent. Keep non-use, ceilings and negative results; promote no default based on this study.
+
+## Replay
+
+The .txt scripts are development qualification artifacts, not installed product features. Use the exact source producer, a locked environment with MCP/test extras, and an isolated writable output directory. With any two allowed CPUs (the original run used 7,8): run `taskset -c 7,8 .venv/bin/python docs/qualification/evidence/decision-evidence-task-set-20270101/replay.py.txt . /tmp/p2-receipts.json`. To verify the retained exact receipts, run `python analyze.py.txt receipts.json > analysis.json` in an isolated Python environment containing tiktoken 0.12.0. That verifier pins the **baseline** native semantics deliberately; a future candidate run must compare its new observations and explicitly report expected differences, not rebaseline the oracle silently.

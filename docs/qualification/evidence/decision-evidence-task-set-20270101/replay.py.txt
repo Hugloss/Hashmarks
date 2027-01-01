@@ -1,0 +1,183 @@
+"""Run frozen synthetic coding-decision cases with actual native CLI/MCP and independent mutation checks.
+
+Usage from a checkout with the locked mcp/test extras installed:
+  taskset -c 0,1 .venv/bin/python docs/qualification/evidence/decision-evidence-task-set-20270101/replay.py.txt . /tmp/p2-output.json
+This is not a model trial or a replacement for #691.
+"""
+import asyncio
+import base64
+import hashlib
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import zlib
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+BASE = Path(__file__).parent
+PRODUCER = Path(sys.argv[1]).resolve()
+OUT = Path(sys.argv[2]).resolve()
+FIXTURE = json.loads((BASE / 'fixture.json').read_text())
+PROTOCOL = json.loads((BASE / 'protocol.json').read_text())
+HM = PRODUCER / '.venv/bin/hashmarks'
+ENV = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'HASHMARKS_NO_UPDATE_CHECK': '1'}
+assert len(os.sched_getaffinity(0)) == 2
+TASK = 'Trace the executing amount implementation and existing verification for retail.checkout.total behavior.'
+T = 'retail/ledger.py::amount'
+L = 'legacy/ledger.py::amount'
+ROWS = []
+ORACLES = []
+
+
+def compact(ob):
+    return json.dumps(ob, ensure_ascii=False, separators=(',', ':')).encode()
+
+
+def raw_record(raw):
+    return {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+            'raw_zlib_base64': base64.b64encode(zlib.compress(raw, 9)).decode()}
+
+
+def run(cmd, repo, *, check=True):
+    t = time.monotonic()
+    result = subprocess.run(cmd, cwd=repo, env=ENV, capture_output=True, timeout=120)
+    elapsed = time.monotonic() - t
+    if check:
+        assert result.returncode == 0, (cmd, result.stderr, result.stdout)
+    return result, round(elapsed, 6)
+
+
+def write_files(repo, files):
+    for path, body in files.items():
+        dst = repo / path
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(body, encoding='utf-8')
+
+
+def init(repo):
+    repo.mkdir()
+    write_files(repo, FIXTURE)
+    run(['git', 'init', '-q'], repo)
+    run(['git', 'add', '.'], repo)
+    run(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'Frozen source fixture'], repo)
+    tree, _ = run(['git', 'rev-parse', 'HEAD^{tree}'], repo)
+    return tree.stdout.decode().strip()
+
+
+def shell(repo, phase, label, cmd):
+    p, elapsed = run(cmd, repo)
+    ROWS.append({'phase': phase, 'label': label, 'channel': 'shell', 'args': cmd,
+                 'seconds': elapsed, 'stdout': raw_record(p.stdout)})
+
+
+def cli(repo, state, phase, label, args):
+    p, elapsed = run([str(HM), '--workspace', str(repo), '--state-dir', str(state), *args], repo)
+    ROWS.append({'phase': phase, 'label': label, 'channel': 'cli', 'args': args,
+                 'seconds': elapsed, 'stdout': raw_record(p.stdout)})
+    return p.stdout
+
+
+def oracle(repo, phase, expected_failures):
+    results = []
+    for path in sorted(repo.glob('tests/test_*.py')):
+        p, elapsed = run([sys.executable, '-m', 'pytest', '-q', '--tb=no', '-p', 'no:cacheprovider', str(path.relative_to(repo))], repo, check=False)
+        assert p.returncode in (0, 1), (path.name, p.returncode, p.stdout, p.stderr)
+        results.append({'test': path.name, 'exit': p.returncode, 'seconds': elapsed})
+    assert {r['test'] for r in results if r['exit']} == set(expected_failures), (phase, results)
+    ORACLES.append({'phase': phase, 'results': results})
+
+
+async def sdk(repo, state):
+    params = StdioServerParameters(command=str(HM), cwd=repo, env=ENV,
+        args=['--workspace', str(repo), '--state-dir', str(state), 'mcp', '--tool', 'find', '--tool', 'task_evidence', '--tool', 'source_observation', '--tool', 'tests', '--tool', 'structural_locality', '--tool', 'post_change'])
+    async with stdio_client(params, errlog=sys.stderr) as (read, write):
+        async with ClientSession(read, write, read_timeout_seconds=120) as client:
+            await client.initialize()
+            listing = await client.list_tools()
+            tools = [m.name for m in listing.tools]
+            assert set(tools) == {'find', 'task_evidence', 'source_observation', 'tests', 'structural_locality', 'post_change'}
+
+            async def call(phase, label, tool, args):
+                t = time.monotonic()
+                r = await client.call_tool(tool, args, read_timeout_seconds=120)
+                elapsed = round(time.monotonic() - t, 6)
+                assert not r.is_error, (tool, args, r)
+                text = r.content[0].text.encode()
+                ROWS.append({'phase': phase, 'label': label, 'channel': 'mcp', 'tool': tool,
+                    'args': args, 'seconds': elapsed, 'text': raw_record(text),
+                    'structured': raw_record(compact(r.structured_content))})
+                return r.structured_content
+
+            await call('before', 'find', 'find', {'query':'amount','limit':20})
+            for label, target in [('retail-calls', T), ('legacy-calls', L)]:
+                await call('before', label, 'structural_locality', {'target':target,'view':'calls','max_depth':4})
+            await call('before', 'retail-tests', 'tests', {'query':'retail/ledger.py','result_mode':'navigation','max_depth':4,'limit':8})
+            await call('before', 'legacy-tests', 'tests', {'query':'legacy/ledger.py','result_mode':'navigation','max_depth':4,'limit':8})
+            # Exact source literals demonstrate a bounded alternative when native static callers are incomplete.
+            await call('before', 'alias-source', 'source_observation', {'paths':['retail/api.py','retail/checkout.py','retail/batch.py','retail/dispatch.py'], 'literal':['amount','charge','evaluate','adjust','getattr'], 'result_mode':'literals','context_lines':1})
+            before = await call('before', 'task-agent', 'task_evidence', {'task':TASK,'view':'agent','limit':8,'per_role':3,'token_budget':1200})
+            ref = before['next_reference']
+            assert isinstance(ref, dict) and ref
+            write_files(repo, PROTOCOL['edit'])
+            await call('after', 'post-agent', 'post_change', {'task':TASK,'changed_paths':list(PROTOCOL['edit']),'previous_evidence':ref,'view':'agent','token_budget':1200})
+            await call('after', 'retail-calls', 'structural_locality', {'target':T,'view':'calls','max_depth':4})
+            await call('after', 'legacy-calls', 'structural_locality', {'target':L,'view':'calls','max_depth':4})
+            await call('after', 'retail-tests', 'tests', {'query':'retail/ledger.py','result_mode':'navigation','max_depth':4,'limit':8})
+            await call('after', 'legacy-tests', 'tests', {'query':'legacy/ledger.py','result_mode':'navigation','max_depth':4,'limit':8})
+            await call('after', 'alias-source', 'source_observation', {'paths':['retail/api.py','retail/checkout.py'], 'literal':['amount','charge','evaluate'], 'result_mode':'literals','context_lines':1})
+            await call('after', 'task-agent', 'task_evidence', {'task':TASK,'view':'agent','limit':8,'per_role':3,'token_budget':1200})
+            return tools
+
+
+with tempfile.TemporaryDirectory(prefix='hashmarks-decision-case-') as tmp:
+    work = Path(tmp)
+    oracle_repo = work / 'oracle'
+    tree = init(oracle_repo)
+    oracle(oracle_repo, 'before-original', [])
+    write_files(oracle_repo, {'retail/ledger.py':PROTOCOL['mutation_oracle']['retail/ledger.py']})
+    oracle(oracle_repo, 'before-mutant', PROTOCOL['mutation_oracle']['before_failed_tests'])
+    write_files(oracle_repo, {'retail/ledger.py':FIXTURE['retail/ledger.py']})
+    oracle(oracle_repo, 'before-restored', [])
+    write_files(oracle_repo, PROTOCOL['edit'])
+    oracle(oracle_repo, 'after-original', [])
+    write_files(oracle_repo, {'retail/ledger.py':PROTOCOL['mutation_oracle']['retail/ledger.py']})
+    oracle(oracle_repo, 'after-mutant', PROTOCOL['mutation_oracle']['after_failed_tests'])
+    write_files(oracle_repo, {'retail/ledger.py':FIXTURE['retail/ledger.py']})
+    oracle(oracle_repo, 'after-restored', [])
+    repo = work / 'observed'
+    assert init(repo) == tree
+    cli_state = work / 'cli-state'
+    sdk_state = work / 'sdk-state'
+    shell(repo, 'before', 'literal-amount', ['git','grep','-nw','amount'])
+    shell(repo, 'before', 'alias-and-dynamic-spellings', ['git','grep','-nE','amount|charge|evaluate|adjust|getattr'])
+    cli(repo, cli_state, 'setup', 'map-sync', ['map','sync'])
+    cli(repo, cli_state, 'before', 'find', ['find','amount','--limit','20'])
+    for label, target in [('retail-calls',T),('legacy-calls',L)]:
+        cli(repo, cli_state, 'before', label, ['structural-locality',target,'--max-depth','4'])
+    for label, path in [('retail-tests','retail/ledger.py'),('legacy-tests','legacy/ledger.py')]:
+        cli(repo, cli_state, 'before', label, ['tests',path,'--max-depth','4','--result-mode','navigation','--limit','8'])
+    cli(repo, cli_state, 'before', 'task-plain', ['task-evidence',TASK,'--plain','--limit','8','--per-role','3','--budget','1200'])
+    tools = asyncio.run(sdk(repo, sdk_state))
+    shell(repo, 'after', 'alias-and-dynamic-spellings', ['git','grep','-nE','amount|charge|evaluate|adjust|getattr'])
+    for label, target in [('retail-calls',T),('legacy-calls',L)]:
+        cli(repo, cli_state, 'after', label, ['structural-locality',target,'--max-depth','4'])
+    for label, path in [('retail-tests','retail/ledger.py'),('legacy-tests','legacy/ledger.py')]:
+        cli(repo, cli_state, 'after', label, ['tests',path,'--max-depth','4','--result-mode','navigation','--limit','8'])
+    cli(repo, cli_state, 'after', 'task-plain', ['task-evidence',TASK,'--plain','--limit','8','--per-role','3','--budget','1200'])
+    out = {'schema':'hashmarks.decision-evidence-task-set-receipts.v1','producer':PROTOCOL['producer'],
+           'fixture_sha256':hashlib.sha256((BASE/'fixture.json').read_bytes()).hexdigest(),
+           'protocol_sha256':hashlib.sha256((BASE/'protocol.json').read_bytes()).hexdigest(),
+           'fixture_git_tree':tree,'python':platform.python_version(),'mcp':importlib.metadata.version('mcp'),
+           'hashmarks':importlib.metadata.version('hashmarks'),'affinity':sorted(os.sched_getaffinity(0)),
+           'available_cli':{name:shutil.which(name) is not None for name in ('claude','codex','pi')},
+           'tools':tools,'oracle':ORACLES,'observations':ROWS}
+    OUT.write_text(json.dumps(out, indent=2)+'\n')
+    print(f'{len(ROWS)} observations, {sum(len(x["results"]) for x in ORACLES)} independent pytest exits, {tree}')
