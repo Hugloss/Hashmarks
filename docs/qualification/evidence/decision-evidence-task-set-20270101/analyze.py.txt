@@ -1,0 +1,86 @@
+"""Verify native receipt identities, parity, mutation oracle and local tokenizer accounting.
+
+Usage: python analyze.py.txt receipts.json > analysis.json
+Requires tiktoken==0.12.0. This estimates local response tokens, not model-visible session tokens.
+"""
+import base64
+import hashlib
+import importlib.metadata
+import json
+from pathlib import Path
+import sys
+import zlib
+
+import tiktoken
+
+receipts = json.loads(Path(sys.argv[1]).read_text())
+rows = {(x['phase'], x['channel'], x['label']): x for x in receipts['observations']}
+assert len(rows) == len(receipts['observations'])
+assert importlib.metadata.version('tiktoken') == '0.12.0'
+encodings = {x:tiktoken.get_encoding(x) for x in ('o200k_base','cl100k_base')}
+
+
+def unpack(record):
+    raw = zlib.decompress(base64.b64decode(record['raw_zlib_base64']))
+    assert len(raw) == record['bytes']
+    assert hashlib.sha256(raw).hexdigest() == record['sha256']
+    return raw
+
+
+def decoded(phase, channel, label):
+    return json.loads(unpack(rows[phase, channel, label]['structured' if channel == 'mcp' else 'stdout']))
+
+
+summary = {'tiktoken':'0.12.0','scope':'Response text/structured content or stdout only; no prompts, model inference, catalog framing, host exposure or total session usage. CLI JSON formatting differs from MCP compact JSON.', 'observations':[], 'native_semantic_parity':[], 'oracles':{}}
+for (phase, channel, label), row in rows.items():
+    packet = {'phase':phase,'channel':channel,'label':label,'seconds':row['seconds'],'records':{}}
+    for key in ('stdout','text','structured'):
+        if key in row:
+            raw = unpack(row[key]); value = raw.decode()
+            packet['records'][key] = {'bytes':len(raw), **{n:len(e.encode_ordinary(value)) for n,e in encodings.items()}}
+    summary['observations'].append(packet)
+for phase in ('before','after'):
+    labels = ['retail-calls','legacy-calls','retail-tests','legacy-tests'] + (['find'] if phase == 'before' else [])
+    for label in labels:
+        assert decoded(phase,'cli',label) == decoded(phase,'mcp',label)
+        summary['native_semantic_parity'].append([phase,label])
+for oracle in receipts['oracle']:
+    summary['oracles'][oracle['phase']] = [row['test'] for row in oracle['results'] if row['exit']]
+assert summary['oracles'] == {
+    'before-original':[],'before-mutant':['test_batch.py','test_dispatch.py','test_frontend.py'],'before-restored':[],
+    'after-original':[],'after-mutant':['test_batch.py','test_dispatch.py'],'after-restored':[]}
+
+
+def view(phase, label):
+    return json.loads(unpack(rows[phase,'mcp',label]['text']))
+
+
+def callers(phase,label):
+    x = view(phase,label)
+    assert x['coverage'] == 'direct-calls-only' and x['negative_evidence_admissible'] is False
+    return [r['path'] for r in x['exact_callers']['shown']]
+
+
+def tests(phase,label):
+    x = view(phase,label)
+    assert x['negative_evidence_admissible'] is False and x['omitted_test_count'] == 0
+    return [r['path'] for r in x['tests']]
+
+
+summary['baseline'] = {
+    'before': {'retail_callers':callers('before','retail-calls'),'legacy_callers':callers('before','legacy-calls'),'retail_tests':tests('before','retail-tests'),'legacy_tests':tests('before','legacy-tests')},
+    'after': {'retail_callers':callers('after','retail-calls'),'legacy_callers':callers('after','legacy-calls'),'retail_tests':tests('after','retail-tests'),'legacy_tests':tests('after','legacy-tests')},
+    'before_task_owner':view('before','task-agent')['view']['structural_owners']['shown'],
+    'post_change_owner':view('after','post-agent')['view']['replacement']['structural_owners']['shown'],
+    'post_change_reused':view('after','post-agent')['view']['reused'],
+    'after_task_owner':view('after','task-agent')['view']['structural_owners']['shown']}
+assert summary['baseline']['before']['retail_callers'] == ['retail/checkout.py']
+assert summary['baseline']['after']['retail_callers'] == []
+assert summary['baseline']['before']['legacy_callers'] == ['legacy/checkout.py']
+assert summary['baseline']['after']['legacy_callers'] == ['legacy/checkout.py','retail/checkout.py']
+assert 'tests/test_frontend.py' in summary['baseline']['before']['retail_tests']
+assert 'tests/test_frontend.py' not in summary['baseline']['after']['retail_tests']
+assert 'tests/test_frontend.py' in summary['baseline']['after']['legacy_tests']
+assert summary['baseline']['before_task_owner'] == ['retail/ledger.py']
+assert summary['baseline']['post_change_owner'] == summary['baseline']['after_task_owner'] == ['legacy/ledger.py']
+print(json.dumps(summary,indent=2))

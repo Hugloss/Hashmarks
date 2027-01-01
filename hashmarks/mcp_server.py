@@ -702,7 +702,8 @@ def _register_agent_evidence_tools(
         max_depth: _MaxDepth = 2,
         presentation: _Presentation = "none",
         result_mode: Annotated[
-            Literal["default", "relationships"], _SdkHelp(_help.LOCALITY_MODE_HELP)
+            Literal["default", "relationships", "dependents"],
+            _SdkHelp(_help.LOCALITY_MODE_HELP),
         ] = "default",
         supplied_observations: _SuppliedObservations = None,
         view: Annotated[

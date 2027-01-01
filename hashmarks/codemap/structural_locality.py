@@ -36,6 +36,7 @@ from .python_exports import (
 from .python_receiver import ReceiverGroup, note_module_receiver, receiver_groups
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
+from .structural_dependents import structural_dependents
 from .structural_locality_measurement import (
     LocalityReadReuse,
     call_candidates,
@@ -984,8 +985,10 @@ class RepositoryStructure(ReadScopeOwner):
         )
 
         captures = normalize_lsp_captures(supplied_observations)
-        if result_mode not in ("default", "relationships"):
-            raise ValueError("result_mode must be default or relationships")
+        if result_mode not in ("default", "relationships", "dependents"):
+            raise ValueError("unsupported structural locality result_mode")
+        if result_mode == "dependents" and captures:
+            raise ValueError("dependents does not accept supplied observations")
         self._validate_locality_bounds(
             max_depth, call_limit_per_symbol, ref_limit_per_symbol
         )
@@ -993,7 +996,11 @@ class RepositoryStructure(ReadScopeOwner):
             self.index.sync()
         with self.reads.session() as scope, self.imports._observe_call_inputs():
             scope._source_member_reads.discard_members()
-            if result_mode == "relationships":
+            if result_mode == "dependents":
+                result = structural_dependents(
+                    self, target, ref_limit=ref_limit_per_symbol
+                )
+            elif result_mode == "relationships":
                 result = semantic_relationship_observation(
                     self, exact_relationship_target(self, target), captures
                 )

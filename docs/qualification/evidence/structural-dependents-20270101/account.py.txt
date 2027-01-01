@@ -1,0 +1,28 @@
+"""Recompute exact local payload counts; these are not provider usage."""
+import hashlib
+import json
+from pathlib import Path
+
+import tiktoken
+
+root = Path(__file__).parent
+receipt = root / "receipts.json"
+raw = receipt.read_bytes()
+rows = []
+for record in json.loads(raw):
+    row = {key: record[key] for key in ("arm", "stage", "surface", "mode", "seconds")}
+    if record["surface"] == "mcp":
+        result = record["result"]
+        channels = {"text": result["content"][0]["text"],
+                    "structured": json.dumps(result["structuredContent"], ensure_ascii=False, separators=(",", ":"))}
+    else:
+        channels = {"stdout": record["stdout"]}
+    row["channels"] = {
+        key: {"bytes": len(value.encode()), "sha256": hashlib.sha256(value.encode()).hexdigest(),
+              **{name: len(tiktoken.get_encoding(name).encode(value)) for name in ("o200k_base", "cl100k_base")}}
+        for key, value in channels.items()
+    }
+    rows.append(row)
+out = {"receipt_sha256": hashlib.sha256(raw).hexdigest(),
+       "tokenizer": "tiktoken " + tiktoken.__version__, "rows": rows}
+print(json.dumps(out, indent=2))

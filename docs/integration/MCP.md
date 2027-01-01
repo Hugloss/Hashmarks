@@ -353,7 +353,7 @@ all selectors and limits:
 | --- | --- | --- |
 | Broad orientation / exact lookup | `orient`, `find`; no presentation selector or `max_areas` on `orient` | `repository_context` may set `max_areas`; both tools accept presentation |
 | Task evidence | `--result-mode default` is the full v5 default; `--budget`, `--limit`, `--per-role` | `result_mode=initial` default; `token_budget`, `limit`, `per_role`; `view=source` forces default, `first_look` only narrows text; `agent` is opt-in structured locators/reference |
-| Structural locality | `--max-depth`, `--call-limit`, `--ref-limit`; default or relationships | `max_depth` (1–6); producer-default call/reference limits; `view=calls` forces default and narrows text |
+| Structural locality | `--max-depth`, `--call-limit`, `--ref-limit`; default, relationships or dependents | `max_depth` (1–6); producer-default call/reference limits; `view=calls` forces default; `result_mode=dependents` returns the same bounded incoming evidence in both channels |
 | Change impact / post-change | `--changed`, additional impact and candidate limits; `post-change` requires saved unwrapped full v5 JSON | `changed_paths`; impact exposes depth and optional changed-line spans; `post_change` reuses baseline candidate limits and accepts same-server retained evidence/reference as well as a full packet |
 | Explicit source facts | `source-observation` selects one path in member, range, ecmascript or bindings mode | `source_observation` supports literal scope/multi-literal modes for up to 32 explicit paths as well; one path in the other modes |
 | Navigation | `--table` is a short human view instead of JSON; overlap bounds are independent | Native structured result plus text, optional overlap has the same meanings and limits |

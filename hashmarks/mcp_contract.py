@@ -410,7 +410,7 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "structural_locality",
         operation_description("structural_locality")
-        + " view=calls limits text to direct calls.",
+        + " dependents: callers, name mentions, tests. view=calls: direct calls text.",
         "structural_locality",
     ),
     McpToolContract(

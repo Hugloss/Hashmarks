@@ -1,0 +1,17 @@
+{
+  "retail/__init__.py": "",
+  "retail/ledger.py": "def amount(value):\n    return value + 1\n",
+  "retail/api.py": "from retail.ledger import amount as charge\n",
+  "retail/checkout.py": "from retail.api import charge as evaluate\n\ndef total(value):\n    return evaluate(value)\n",
+  "retail/batch.py": "from retail.ledger import amount as adjust\n\ndef apply_all(values):\n    return list(map(adjust, values))\n",
+  "retail/dispatch.py": "from retail import ledger\n\ndef by_name(value):\n    return getattr(ledger, 'amount')(value)\n",
+  "legacy/__init__.py": "",
+  "legacy/ledger.py": "def amount(value):\n    return value - 1\n",
+  "legacy/checkout.py": "from legacy.ledger import amount\n\ndef total(value):\n    return amount(value)\n",
+  "notes.txt": "amount appears here as a spelling, not a call.\n",
+  "tests/test_frontend.py": "from retail.checkout import total\n\ndef test_total():\n    assert total(4) == 5\n",
+  "tests/test_batch.py": "from retail.batch import apply_all\n\ndef test_sequence():\n    assert apply_all([4]) == [5]\n",
+  "tests/test_dispatch.py": "from retail.dispatch import by_name\n\ndef test_dynamic():\n    assert by_name(4) == 5\n",
+  "tests/test_archive.py": "from legacy.checkout import total\n\ndef test_total():\n    assert total(4) == 3\n",
+  "tests/test_decoy.py": "import retail.ledger\n\ndef test_constant():\n    assert 4 == 4\n"
+}

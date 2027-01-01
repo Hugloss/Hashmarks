@@ -1,0 +1,110 @@
+# Incoming dependency evidence: P3
+
+Baseline: `1f82f1ef418b71ce69222c528cf3a6141e8a1104`. Candidate source
+checkpoint: `6a6df77a165c69a8b2f3fe119571f8de2ae9f5f8`; tree
+`40f09565f302d48ac5fa9b207ae93e7318c8e109`. Two CPU cores
+(affinity 0,1), locked CPython 3.11.18 and native MCP SDK 2.2.0.
+
+## Observer boundary and acceptance
+
+The four-case fixture and independent mutation rubric were frozen in the
+sibling decision-evidence-task-set-20270101 record before the initial probes.
+The observer reports repository source locations, indexed static caller
+evidence, source-bound lexical candidates and existing verification relations;
+it does not decide whether a deletion is safe or a test sufficient. The
+existing exact locality target, reverse-call/import owner, lexical index,
+source literal observer and verification relationship owner are reused. No
+new graph, cache, storage or MCP tool. The new **explicit** result mode defines
+a compact independent schema rather than weakening the legacy structural
+locality contract. The previous default and focused calls mode stay available;
+the tool capability/catalog identity necessarily changes because of the new
+advertised selector. This is not a default-routing change or release.
+
+## Actual native receipts
+
+The 22 observations in receipts.json are native MCP stdio calls and installed
+CLI commands, initial / same-session re-export reroute / restored source.
+Before the reroute, the ordinary calls view confirms checkout's exact static
+call. It does not expose the callback, dynamic spelling or test paths; the
+full result contains test paths but still no possible callback/getattr
+references. The new dependents view contains:
+
+- exact static caller retail/checkout.py:4, not legacy/checkout.py:4;
+- candidate retail/batch.py:4 (aliased adjust, passed to map);
+- candidate retail/dispatch.py:4 (string literal in getattr);
+- notes.txt:1 (text); legacy/checkout.py:4 (unrelated same-name spelling);
+- four bounded file-impact test paths, including the decoy; no claim that any
+  one of those tests exercises the symbol or that others are unaffected.
+
+After the re-export reroutes to legacy, the exact retail caller disappears and
+the frontend test is no longer an observed retail file-impact path. Both
+callback and string witnesses remain; restoring the source restores the
+caller and frontend relation. The independently frozen P2 mutation oracle
+shows why this matters: after reroute, both callback and string tests still
+fail on a retail body mutation even though direct incoming calls are empty.
+This does not prove a runtime binding of a lexical mention or a safe deletion.
+
+The new per-group preview is four rows. In this example seven additional
+observed mention rows are omitted. Candidate nomination, source coverage,
+lexical occurrence and row-output bounds are separately qualified. Bounded
+source visibility, same-line literal/call overlap, same-name reroute and
+one-character unsupported cases have regressions. Source literal freshness
+is not upgraded to match the locality producer's sync label.
+
+## Payload economics
+
+Exact local tiktoken 0.12.0 counts; no provider/model usage data:
+
+| Initial response | Bytes | o200k | cl100k |
+| --- | ---: | ---: | ---: |
+| Baseline MCP calls text (missing possible refs/tests) | 731 | 212 | 209 |
+| Baseline MCP calls structured / full | 4,768 | 1,427 | 1,397 |
+| Candidate MCP dependents, each channel | 2,178 | 602 | 596 |
+| Baseline CLI full | 4,769 | 1,423 | 1,397 |
+| Baseline CLI grep | 1,823 | 530 | 529 |
+| Baseline CLI refs | 1,198 | 337 | 336 |
+| Candidate CLI dependents | 2,179 | 604 | 596 |
+
+The compact dual-channel answer is 58% fewer structured response tokens than
+the old full packet, while adding the missing evidence. If a text consumer
+would otherwise use calls then fetch the full packet, 1,639 -> 602 o200k
+tokens (63% fewer); it costs 390 extra versus calls text alone and is not
+universally cheaper. Even full plus ordinary grep does not identify an alias
+callback's use unless the caller reads the alias or additional source.
+This is a conditional observer payload comparison, not model adoption,
+model preference or an end-to-end shell baseline. The 2.18 KB actual rich
+fixture answer exceeds the approximately 1.5 KB aspiration; the original
+1.5 KB target is not declared met. Retain the qualifier and omission fields
+rather than remove them to hit a nominal byte count. Both candidate channels
+are identical actual data; a host still needs to choose the new mode.
+
+The three same-session results are 2,178 / 2,038 / 2,178 bytes with no full
+packet embedded. Cold/warm wall times are single runs while other
+qualification work was active; no speedup claim. The actual registered
+Claude Code / ChatGPT hosts and voluntary preference remain unqualified.
+
+## Verification
+
+200 focused tests covering core producer, exact member identity, native MCP
+interop, CLI/MCP descriptions, schema/owner registries and full structural
+locality passed. The prior five focused regressions also passed after the
+bounded preview changes. See exact receipts and accounting.json. Recompute
+with account.py.txt (local tokenizer). The probe.py.txt accepts pinned
+baseline and candidate roots, the native CLI executable, frozen fixture JSON,
+and an output path. It creates temporary workspaces and restores the
+re-export source before ending. No source from a private repository or
+actual provider messages are used.
+
+### Full-suite contract correction
+
+The first remote full-suite run 53108330497 correctly rejected the candidate:
+the all-mode presentation fixture did not include the new mode, the
+presentation registry lacked its pure projection, and a tool description
+exceeded the existing 220-character budget (also failing the optional SDK
+fake-catalog subprocess). The corrected candidate adds the native fixture
+and a pure, grouped projection preserving every observed row and omission,
+requires the four record groups, and shortens the tool description without
+changing the response mode. The exact targeted regression set (54 tests,
+including the previously failing contract and subprocess cases) passed
+locally. Existing admission and full-suite gates are not weakened. Earlier
+native receipts remain tied to the exact earlier source checkpoint.
