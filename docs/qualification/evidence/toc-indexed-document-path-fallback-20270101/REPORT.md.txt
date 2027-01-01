@@ -1,0 +1,85 @@
+Documentation TOC without a curated catalog: bounded indexed path fallback
+2027-01-01. Exact local base PR #863 2174f8594bb10cbfaae524f619e9603998fc3758,
+tree fc0225344807db41bcf43c3c9457a5c4ad5e6411; public workload
+main 1afcecf62ea11e561963e93c83856a0001f023bd.
+Distinct documentation surface; active caller branches untouched.
+
+The exact public Git source archive intentionally excludes
+docs/README.md (export-ignore). #861 normalizes questions, and
+#863's prose link recovery gives exact semantic-state path and
+Secure MCP Tunnel declared fragment. Only byte-range receipts
+still has no authored entry in the selected documents.
+The original #863 report described a broader archive miss; corrected
+that paragraph here to match its retained final native responses.
+No catalog link is not evidence that the file is absent.
+
+For partial literal topics without a displayed authored link, use
+admitted indexed Markdown basenames as explicit PATH nominations.
+Require at least two matched terms and at least half the literal
+topic terms; rank matched term count then shorter basename and path.
+Return up to two, one lookahead for visible bound, no negative authority,
+no fabricated authored link. Exact basename match requires no source
+read. Partial basename candidates can use the SAME bounded one-hop
+read budget after authored link follow-through for all topics.
+Observe one positive exact heading (if fully matches) or existing
+bounded source line window adding missing literal terms. Preserve
+member revision, source size/line scope and source visibility.
+Source read unavailable/budget exhaustion explicitly recorded; never
+infer content from path alone. No new parser/index/cache or source
+reader. Default orientation untouched, exact authored link responses
+unchanged except scope wording.
+
+Real archive first topic now nominates
+docs/reference/SOURCE_RANGE_RECEIPTS.md (range/receipts basename match),
+then observes authored line 1 "# Exact source byte-range receipts",
+which independently adds "byte". Both other exact authored paths
+and declared tunnel fragment unchanged. Initial prototype included
+three source lines/actual API excerpt, final uses complete authored
+heading only (852 ->835 response tokens) to avoid body flood.
+Synthetic catalog-less fixture, denied path, oversized first candidate,
+visible candidate cap, exact basename no-read, shared 3-member
+authored-link+path fallback budget, and complete-heading controls.
+No exact or negative authority promoted.
+
+48 actual paired native CLI/MCP first answers (3 alternating rounds,
+two CPU cores, decoded MCP semantic parity).
+Local o200k_base RESPONSE text token estimates:
+case                  CLI old/new       MCP old/new
+archive grouped       572/835           571/834
+checkout exact        732/726           727/721
+synthetic absent      253/588           252/586
+unknown               331/325           331/325
+Positive path evidence costs extra first-answer tokens on absent
+catalog cases. Checkout exact authored entries and unknown empty
+result preserved; scope wording shrinks six tokens.
+Observed medians ms, concurrent qualification (not controlled speed):
+CLI archive 561.70/561.64, checkout 584.13/651.75,
+synthetic 606.51/635.01, unknown 826.89/767.35;
+MCP archive 28.82/31.14, checkout 37.11/45.74,
+synthetic 3.14/3.99, unknown 30.06/26.01.
+No unconditional latency or response-size claim.
+
+Actual old native fallback when asked for byte-range heading:
+CLI find limit3 correctly finds file but no heading (444 output
+tokens), actual source-observation --line 1 supplies heading (930);
+old TOC 572+444+930=1946 ->835 (57.1% fewer, 3->1 native calls).
+MCP actual find 297, actual scoped Source literal context 484;
+old TOC 571+297+484=1352 ->834 (38.3% fewer, 3->1).
+Conditional replacement only; fallback packets carry other evidence.
+
+Actual guided independent low/high workers, exact exported archive:
+three doc locators, actual authored byte-range heading or excerpt,
+separate path/source/link authority; no rendered anchor or absence.
+Both baseline arms two wrapped observations, 572+actual rg 203
+low /935 high =775/1507. Final two fresh candidate arms one
+observation, 835 tokens; all correct. High -44.6%, low +60 tokens
+(negative token-only result). Both fewer questions. Initial two
+candidate prototype runs also one observation/852 tokens, retained.
+No universal savings or provider/account/host preference claim.
+Workspace paths labeled in public receipts; original response
+hashes and pre-normalization token counts retained;
+SHA-256 reversible normalized manifest, fixtures, probe included.
+
+379 integrated tests, 27 focused orientation tests, baseline
+catalog-absent regression fails; full lint/format/hygiene/debt, types
+and full CI gates. No release or forced issue closure.

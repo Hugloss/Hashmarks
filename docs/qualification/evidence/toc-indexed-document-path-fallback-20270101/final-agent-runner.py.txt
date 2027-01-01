@@ -1,0 +1,12 @@
+"""Public checkout TOC question benchmark; all actual stdout captured."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+arm,cmd=sys.argv[1:3]
+cores,old={"low-old":("2,3",True),"low-new":("2,3",False),"high-old":("4,5",True),"high-new":("4,5",False)}[arm]
+env={**os.environ,"PATH":"/tmp/hm-orient/.venv/bin:"+os.environ.get("PATH",""),"PYTHONPATH":"/tmp/hm-fallback-base" if old else "/tmp/hm-orient","HASHMARKS_TRIAL_STATE":"/tmp/hm-orient-real-state","HASHMARKS_NO_UPDATE_CHECK":"1"}
+start=time.perf_counter_ns()
+p=subprocess.run(["taskset","-c",cores,"/bin/bash","-c",cmd],cwd="/tmp/hm-orient-base",env=env,capture_output=True,check=False)
+row={"command":cmd,"returncode":p.returncode,"ns":time.perf_counter_ns()-start,"stdout":p.stdout.decode("utf-8",errors="replace"),"stderr":p.stderr.decode("utf-8",errors="replace")}
+with Path("/tmp/hm-fallback-final-agent-"+arm+".jsonl").open("a",encoding="utf-8") as file:file.write(json.dumps(row,separators=(",",":"))+"\n")
+sys.stdout.buffer.write(p.stdout);sys.stderr.buffer.write(p.stderr)
+sys.exit(p.returncode)

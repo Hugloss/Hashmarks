@@ -1,0 +1,71 @@
+"""Actual paired CLI/MCP indexed documentation path fallback."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,out=map(Path,sys.argv[1:4]);transport=sys.argv[4]
+real=("/tmp/hm-orient-checkout","/tmp/hm-orient-checkout-state")
+archive=("/tmp/hm-orient-base","/tmp/hm-orient-real-state")
+questions=["Where do I find byte range receipts?","Where do I find semantic state owners?","Where is the private secure MCP tunnel?"]
+cases={"checkout":(*real,questions),"archive":(*archive,questions),
+       "synthetic":("/tmp/hm-fallback-synthetic","/tmp/hm-fallback-synthetic-state",questions[:2]),
+       "unknown":(*archive,["Where do I find unfindable unicorn term?"])}
+records=[]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def command(case):
+ corpus,state,_=cases[case]
+ return [str(new/".venv/bin/hashmarks"),"--workspace",corpus,"--state-dir",state]
+def record(case,arm,i,start,text,structured=None):
+ row={"case":case,"arm":arm,"round":i,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row);out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+ return json.loads(text)
+def check(case,arm,p):
+ toc=p["documentation_toc"];topics=toc.get("topics",[toc])
+ assert toc["negative_evidence_admissible"] is False
+ if case in {"archive","synthetic"}:
+  first=topics[0]
+  assert "path_candidates" not in first if arm=="old" else first["path_candidates"]["shown"][0]["path"].endswith("SOURCE_RANGE_RECEIPTS.md")
+  if arm=="new":
+   evidence=first["path_candidate_context"]["entries"][0]
+   assert evidence["additional_literal_terms"]==["byte"]
+   assert evidence["path"].endswith("SOURCE_RANGE_RECEIPTS.md")
+   if case=="archive":assert evidence["authored_excerpt"]=="# Exact source byte-range receipts" and evidence["start_line"]==evidence["end_line"]==1
+  if case=="archive":
+   assert topics[1]["entries"][0]["target"]=="docs/reference/STATE_AND_SEMANTIC_OWNERS.md"
+   assert topics[2]["entries"][0]["declared_fragment"]=="chatgpt-through-secure-mcp-tunnel"
+  elif arm=="new":
+   assert topics[1]["path_candidates"]["shown"][0]["path"].endswith("STATE_AND_SEMANTIC_OWNERS.md")
+   assert "path_candidate_context" not in topics[1]
+ elif case=="checkout":
+  assert all(t["selection"]=="all-topic-terms" and "path_candidates" not in t for t in topics)
+ else:assert "path_candidates" not in toc and not toc["entries"]
+def cli(case,arm,i):
+ corpus,_,queries=cases[case];cmd=command(case)
+ start=time.perf_counter_ns();args=[*cmd,"orient"]
+ for q in queries:args.extend(["--toc",q])
+ r=subprocess.run(args,cwd=corpus,env=env(arm),capture_output=True,check=True)
+ check(case,arm,record(case,arm,i,start,r.stdout.decode()))
+async def mcp(case,arm,i):
+ corpus,_,queries=cases[case];cmd=command(case)
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","repository_context"],cwd=corpus,env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   args={"result_mode":"toc","toc_query":queries if len(queries)>1 else queries[0]}
+   assert not (await c.call_tool("repository_context",args)).is_error
+   start=time.perf_counter_ns();reply=await c.call_tool("repository_context",args)
+   assert not reply.is_error,reply
+   body=record(case,arm,i,start,reply.content[0].text,reply.structured_content)
+   assert body==reply.structured_content
+   check(case,arm,body)
+corpus=Path(cases["synthetic"][0]);(corpus/"docs").mkdir(parents=True,exist_ok=True)
+(corpus/"README.md").write_text("# Overview\n")
+(corpus/"docs/SOURCE_RANGE_RECEIPTS.md").write_text("# Range receipts\nByte bounds are zero-based.\n")
+(corpus/"docs/STATE_AND_SEMANTIC_OWNERS.md").write_text("# State and semantic owners\n")
+subprocess.run([*command("synthetic"),"map","sync"],env=env("new"),cwd=corpus,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
+for i in range(3):
+ for case in cases:
+  for arm in (("old","new") if i%2==0 else ("new","old")):
+   if transport=="cli":cli(case,arm,i)
+   else:asyncio.run(mcp(case,arm,i))

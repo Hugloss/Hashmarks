@@ -823,3 +823,164 @@ def test_toc_inline_link_duplicates_do_not_consume_distinct_fragment_slots(
     ]
     assert toc["duplicate_link_matches_omitted"] == 1
     assert toc["omitted_matching_entries"] == 1
+
+
+def test_toc_catalog_absent_falls_back_to_bounded_source_visible_document_names(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    _write(tmp_path, "README.md", "# Overview\n")
+    _write(
+        tmp_path,
+        "docs/reference/SOURCE_RANGE_RECEIPTS.md",
+        "# Source range receipts\nByte bounds are zero-based.\n",
+    )
+    _write(
+        tmp_path,
+        "docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "# State and semantic owners\n",
+    )
+    _write(tmp_path, "docs/private/BYTE_RANGE_RECEIPTS.md", "# Secret bytes\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="docs/private/**"\nvisibility="deny"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.context.orient(
+                toc_query=[
+                    "Where do I find byte range receipts?",
+                    "Where do I find semantic state owners?",
+                ]
+            )
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["README.md", "docs/reference/SOURCE_RANGE_RECEIPTS.md"]
+    toc = assert_object(result["documentation_toc"])
+    first, second = assert_records(toc["topics"])
+    paths = assert_records(assert_object(first["path_candidates"])["shown"])
+    assert paths == [
+        {
+            "path": "docs/reference/SOURCE_RANGE_RECEIPTS.md",
+            "matched_path_terms": ["range", "receipts"],
+        }
+    ]
+    evidence = assert_records(
+        assert_object(first["path_candidate_context"])["entries"]
+    )[0]
+    assert evidence["path"] == paths[0]["path"]
+    assert evidence["additional_literal_terms"] == ["byte"]
+    assert "Byte bounds" in str(evidence["authored_excerpt"])
+    assert evidence["member_revision"]
+    assert assert_records(assert_object(second["path_candidates"])["shown"]) == [
+        {
+            "path": "docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+            "matched_path_terms": ["owners", "semantic", "state"],
+        }
+    ]
+    assert "path_candidate_context" not in second
+    assert toc["negative_evidence_admissible"] is False
+
+
+def test_toc_path_fallback_retains_bounded_unavailable_and_distinct_visible_candidates(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "README.md", "# Overview\n")
+    _write(
+        tmp_path, "docs/a_range_receipts.md", "# Range receipts\n" + "x" * 100000 + "\n"
+    )
+    _write(
+        tmp_path,
+        "docs/b_range_receipts.md",
+        "# Range receipts\nByte bounds are zero-based.\n",
+    )
+    _write(tmp_path, "docs/c_range_receipts.md", "# Range receipts\nByte data.\n")
+    _write(tmp_path, "docs/private/byte_range_receipts.md", "# Hidden\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="docs/private/**"\nvisibility="deny"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        toc = assert_object(
+            cm.context.orient(toc_query="Where do I find byte range receipts?")[
+                "documentation_toc"
+            ]
+        )
+    paths = assert_object(toc["path_candidates"])
+    assert paths["candidate_bound_reached"] is True
+    assert [row["path"] for row in assert_records(paths["shown"])] == [
+        "docs/a_range_receipts.md",
+        "docs/b_range_receipts.md",
+    ]
+    docs = assert_records(toc["section_documents"])
+    assert docs[0]["reason"] == "source-size-bound"
+    evidence = assert_records(assert_object(toc["path_candidate_context"])["entries"])[
+        0
+    ]
+    assert evidence["path"] == "docs/b_range_receipts.md"
+    assert evidence["additional_literal_terms"] == ["byte"]
+    assert toc["negative_evidence_admissible"] is False
+
+
+def test_toc_path_fallback_shares_existing_one_hop_read_budget(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n- [Alpha A](alpha_a.md)\n- [Alpha B](alpha_b.md)\n- [Beta](beta.md)\n",
+    )
+    for path in ("alpha_a.md", "alpha_b.md", "beta.md"):
+        _write(tmp_path, f"docs/{path}", "# Topic\nNo matching content.\n")
+    _write(
+        tmp_path,
+        "docs/SOURCE_RANGE_RECEIPTS.md",
+        "# Range receipts\nByte bounds are zero-based.\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.context.orient(
+                toc_query=["alpha rare", "beta rare", "byte range receipts"]
+            )
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["docs/README.md", "docs/alpha_a.md", "docs/alpha_b.md", "docs/beta.md"]
+    third = assert_records(assert_object(result["documentation_toc"])["topics"])[2]
+    assert (
+        assert_records(assert_object(third["path_candidates"])["shown"])[0]["path"]
+        == "docs/SOURCE_RANGE_RECEIPTS.md"
+    )
+    context = assert_object(third["path_candidate_context"])
+    assert (
+        context["examined_paths"] == 0
+        and context["omitted_paths"] == 1
+        and context["entries"] == []
+    )
+
+
+def test_toc_path_fallback_uses_complete_authored_heading_without_body_flood(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "README.md", "# Overview\n")
+    _write(
+        tmp_path,
+        "docs/SOURCE_RANGE_RECEIPTS.md",
+        "# Exact source byte-range receipts\n" + "Extra body content.\n" * 50,
+    )
+    with CodeMap(tmp_path) as cm:
+        toc = assert_object(
+            cm.context.orient(toc_query="Where do I find byte range receipts?")[
+                "documentation_toc"
+            ]
+        )
+    evidence = assert_records(assert_object(toc["path_candidate_context"])["entries"])[
+        0
+    ]
+    assert evidence["start_line"] == evidence["end_line"] == 1
+    assert evidence["authored_excerpt"] == "# Exact source byte-range receipts"
+    assert evidence["additional_literal_terms"] == ["byte"]

@@ -1,0 +1,120 @@
+[
+  {
+    "raw_name": "hm-fallback-cli.json",
+    "encoded_name": "hm-fallback-cli.json.zlib.b64",
+    "normalized_bytes": 56399,
+    "serialized_sha256": "5618fc82ab39637dffa9476e7df8ccab901ffb821321dfa7827f1fd744fd13d4",
+    "original_file_sha256": "e62ab6471860a548cf6d0c3ea60d1d7a6ac79ab9222e5f694b9949bb485967ab",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-mcp.json",
+    "encoded_name": "hm-fallback-mcp.json.zlib.b64",
+    "normalized_bytes": 104057,
+    "serialized_sha256": "06a581fac07ed456efd1a3c47a823d24a13b1df441624514028c87b4108fa41f",
+    "original_file_sha256": "a2b883bec469dcd0fb8afa69edb370cfabbe9591f30f231ad80a5b467cd5c4c6",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-toc-fallback-archive-new.json",
+    "encoded_name": "hm-toc-fallback-archive-new.json.zlib.b64",
+    "normalized_bytes": 3283,
+    "serialized_sha256": "8f550d05a83925f6d5f4d799dfcd5c307a14c9f6db43b19f085d6580c2a12e7f",
+    "original_file_sha256": "930b202721bb1d98dc80b421ca17acf80f46d92b01723d297c3cce60fa68fcbb",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-toc-fallback-archive-prototype.json",
+    "encoded_name": "hm-toc-fallback-archive-prototype.json.zlib.b64",
+    "normalized_bytes": 3283,
+    "serialized_sha256": "8f550d05a83925f6d5f4d799dfcd5c307a14c9f6db43b19f085d6580c2a12e7f",
+    "original_file_sha256": "930b202721bb1d98dc80b421ca17acf80f46d92b01723d297c3cce60fa68fcbb",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-toc-fallback-archive-final.json",
+    "encoded_name": "hm-toc-fallback-archive-final.json.zlib.b64",
+    "normalized_bytes": 3199,
+    "serialized_sha256": "bb536d7d5a62dbd13787d62b84d2d3fa63f4d1d5db4d2f8e03153a52f2e8a8ea",
+    "original_file_sha256": "d7e9574fd81605e59dbd412a677cb123c11aee4a50906101e58c40651b273144",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-native-find.json",
+    "encoded_name": "hm-fallback-native-find.json.zlib.b64",
+    "normalized_bytes": 1316,
+    "serialized_sha256": "85745c5338c9ffee0bf84c78e0903e8f197d44a74285dcdbd95108ed5353bc83",
+    "original_file_sha256": "ed7876a1fb357dcc58909eec1fe624b7977e06cc3688166a2e09aa2fb9c797cb",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-native-source.json",
+    "encoded_name": "hm-fallback-native-source.json.zlib.b64",
+    "normalized_bytes": 2396,
+    "serialized_sha256": "964171c99bb4f71797f29eb871aebc40ac297a078ca22d470081b1b54cbb77a8",
+    "original_file_sha256": "455b83ad5e6000b352cbcc51897066f154ccc2c93b10b76a0a39d33414539cd1",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-native-mcp.json",
+    "encoded_name": "hm-fallback-native-mcp.json.zlib.b64",
+    "normalized_bytes": 6552,
+    "serialized_sha256": "b98d65300d4c0c3d16432b21143dc59126b62ba99659577f005ed9171654a376",
+    "original_file_sha256": "dfcde60edaf612d1a80e0e35a1a44f385f02352c6c9a0808ae5dd6e2cd6a4415",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-agent-low-old.jsonl",
+    "encoded_name": "hm-fallback-agent-low-old.jsonl.zlib.b64",
+    "normalized_bytes": 3855,
+    "serialized_sha256": "cfc48ffc9f8404b687ba2e7b1d1df104f7f45b4f06e54642767217d4a205fb42",
+    "original_file_sha256": "e8eba1672572b9bdefaf5c72b00f506655052d446d5e9aedc4d351331bf60af8",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-agent-low-new.jsonl",
+    "encoded_name": "hm-fallback-agent-low-new.jsonl.zlib.b64",
+    "normalized_bytes": 3843,
+    "serialized_sha256": "bcad31c7c6c2965e4d909b90f880d1b534ae641815617c750590d3953b247ea2",
+    "original_file_sha256": "cd90669ce325dce302a66efa2a14723e93005b6b8de60883f09e8a701f8eb855",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-agent-high-old.jsonl",
+    "encoded_name": "hm-fallback-agent-high-old.jsonl.zlib.b64",
+    "normalized_bytes": 6923,
+    "serialized_sha256": "036bf3a58ff26f26a5099f267df9a8fb8f71704f2e8de7a3275eff5117d141aa",
+    "original_file_sha256": "424c2fd2cbc86338d90713527f94170f86b03594d52be03c57b6a640bb06253b",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-agent-high-new.jsonl",
+    "encoded_name": "hm-fallback-agent-high-new.jsonl.zlib.b64",
+    "normalized_bytes": 3843,
+    "serialized_sha256": "357d597d7335260607536fa3bb7dbb7bf3c5015afa609506b6a424034211b5a8",
+    "original_file_sha256": "6f79ab83f27119a1fc2c058a4f396802b0afc9ad31fb2b2885170aa288e72c8b",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-final-agent-low-new.jsonl",
+    "encoded_name": "hm-fallback-final-agent-low-new.jsonl.zlib.b64",
+    "normalized_bytes": 3757,
+    "serialized_sha256": "ed93c25298217dde9deb8ce401576ba055aa3b08fc8ce00a00dfa7b1daea99bd",
+    "original_file_sha256": "b52e7a978a9031b9586ff8ce13973944e693f60fb440aa3dc3c83b0eb90388c8",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "hm-fallback-final-agent-high-new.jsonl",
+    "encoded_name": "hm-fallback-final-agent-high-new.jsonl.zlib.b64",
+    "normalized_bytes": 3758,
+    "serialized_sha256": "610619017f5221b6e02b736be3984934e110746fb673e6a029b91782896c9532",
+    "original_file_sha256": "8ca0cc14fec1aab1638366f64d562325f1f7b76e53e6fca5053743722d70af5f",
+    "normalization": "workspace paths labeled; original per-response hashes/token estimates retained"
+  },
+  {
+    "raw_name": "fixtures.json",
+    "encoded_name": "fixtures.json.zlib.b64",
+    "normalized_bytes": 179,
+    "serialized_sha256": "48140b3855849faee26967042ec3e110184c72ccddf0a00d101b3f6cf4ee0d15"
+  }
+]
