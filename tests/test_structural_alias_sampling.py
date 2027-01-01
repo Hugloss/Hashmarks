@@ -310,3 +310,24 @@ def test_interior_anchors_for_identical_shapes_refresh_after_an_edit(
     )
     assert all(row["line"] != hidden[-1] for row in assert_records(changed["shown"]))
     assert after["negative_evidence_admissible"] is False
+
+
+@pytest.mark.parametrize("mode", ["dependents", "dependents-context"])
+@pytest.mark.parametrize("prefix", ["", "'draw' + " * 64], ids=["wide", "prefix"])
+def test_one_argument_line_cannot_exhaust_the_alias_sample(
+    tmp_path: Path, mode: str, prefix: str
+) -> None:
+    wide = "many(" + ", ".join(["draw"] * 64) + ")\n"
+    _write(tmp_path, "log(draw)\n" * 7 + prefix + wide + _USE)
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode=mode)
+    group = assert_object(packet["possible_references"])
+    shown = assert_records(group["shown"])
+    assert [row["line"] for row in shown] == [302, 303, 309, 310]
+    assert shown[2]["column"] == len(prefix) + 6
+    assert group["omitted"] == 60
+    assert group["source_occurrences_not_examined"] == 311 + prefix.count("draw")
+    assert (
+        len(validated_scoped_anchors(group["unshown_alias_locations"])["use.py"]) == 4
+    )
+    assert packet["negative_evidence_admissible"] is False

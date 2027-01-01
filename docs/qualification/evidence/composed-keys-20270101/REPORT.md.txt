@@ -77,3 +77,22 @@ the hashmarks package at the base revision. Run from this candidate tree.
 
 Use a separate copy of the receipt tree to verify newly generated JSON
 lines. Keep the sibling dense-interior-20270101 results for comparison.
+
+## Preserving alias locations under additional key nominations
+
+At f53231cfd9ff72a9992e4215dde36107a48fff89, ten extra files importing
+core and looking up an unrelated name could displace three of four
+previously returned anchors. Each file contained six unrelated draw
+assignments. The eight sink(draw) lines in use.py had yielded anchors
+[4, 5, 6, 8]. Both modes retained only [4] once the extra files competed
+in the 64-occurrence sample. No additional key matched.
+
+Extra paths now use only the remaining occurrence budget after the
+original paths, as they do for source bytes. The four anchors survive.
+Of 71 observed matches, 53 other-path alias occurrences were examined
+but filtered out, and seven stayed outside the 64-row sample. Both
+regression checks passed. Run test_extra_lookup_candidates_cannot_displace_alias_anchors
+in tests/test_structural_attribute_keys.py. The replay above uses the
+earlier #885 base. Its 39 rows were unchanged by the subsequent
+single-line saturation correction integrated here from #885.
+All 61 rows also matched byte for byte with both review corrections.

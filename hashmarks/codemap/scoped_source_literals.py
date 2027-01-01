@@ -29,6 +29,7 @@ class _AliasArgument:
     keyword: str
     after_comma: bool
     split: bool
+    column: int = field(compare=False)
 
     @property
     def shape(self) -> tuple[bool, ...]:
@@ -61,8 +62,9 @@ class _AliasSample:
     recent: tuple[str, ...] = ()
     heads: list[tuple[str, ...]] = field(default_factory=list)
 
-    def _record(self, name: str, line: int, start: int) -> None:
-        selected = self.lines[name]
+    def _record(self, token: tokenize.TokenInfo, start: int) -> None:
+        line, column = token.start
+        selected = self.lines[token.string]
         if line in selected:
             return
         selected[line] = _AliasArgument(
@@ -70,6 +72,7 @@ class _AliasSample:
             self.recent[-2] if self.keyword_value else "",
             self.recent[0 if self.keyword_value else -1] == ",",
             start + 1 == line,
+            column,
         )
         if len(selected) > MAX_SCOPED_ANCHORS:
             _thin_alias_lines(selected)
@@ -80,7 +83,7 @@ class _AliasSample:
         start = self.delimiter_line or self.keyword_value
         line = token.start[0]
         if start and kind == "identifier" and token.string in self.lines:
-            self._record(token.string, line, start)
+            self._record(token, start)
         # Keep the name or dotted spelling before the opener across nested
         # expressions, keyword arguments, comments and physical line breaks.
         if token.type == tokenize.OP:
@@ -145,6 +148,8 @@ class _LiteralSetState:
     counts: dict[str, int] = field(init=False)
     hits: dict[str, list[dict[str, object]]] = field(init=False)
     path_hits: list[list[dict[str, object]]] = field(default_factory=list)
+    additional_hits: list[list[dict[str, object]]] = field(default_factory=list)
+    additional_count: int = 0
 
     def __post_init__(self) -> None:
         self.counts = dict.fromkeys(self.literals, 0)
@@ -162,10 +167,17 @@ class _LiteralSetState:
         if not isinstance(counts, dict):
             self.complete = False
             return
+        for literal in self.literals:
+            self.counts[literal] += cast("int", counts[literal])
+        # Include every observed match in the counts. Extra lookup files
+        # may fill unused slots only after the original sample is complete.
+        if self.attribute_keys and record["path"] in self.attribute_keys.additional:
+            self.additional_hits.append(self._round_robin(list(hits.values())))
+            self.additional_count += sum(counts.values())
+            return
         if self.balance_paths:
             self.path_hits.append(self._round_robin(list(hits.values())))
         for literal in self.literals:
-            self.counts[literal] += cast("int", counts[literal])
             selected = self.hits[literal]
             selected.extend(hits[literal][: max(0, self.limit - len(selected))])
 
@@ -183,14 +195,17 @@ class _LiteralSetState:
         return (
             self.balance_paths
             and len(self.path_hits) > 1
-            and sum(self.counts.values()) > self.limit
+            and sum(self.counts.values()) - self.additional_count > self.limit
         )
 
     def selected_hits(self) -> list[dict[str, object]]:
         """Balance capped rows across literals and optionally across observed paths."""
-        if self.path_balanced():
-            return self._round_robin(self.path_hits)
-        return self._round_robin(list(self.hits.values()))
+        groups = self.path_hits if self.path_balanced() else list(self.hits.values())
+        selected = self._round_robin(groups)
+        if self.additional_count and len(selected) < self.limit:
+            more = self._round_robin(self.additional_hits)
+            selected.extend(more[: self.limit - len(selected)])
+        return selected
 
 
 class ScopedSourceLiteralsMixin:
@@ -289,9 +304,7 @@ class ScopedSourceLiteralsMixin:
                 ranges=ranges,
                 token_kinds=token_kinds,
                 preferred_lines=state.preferred_lines.get(path, frozenset()),
-                sampled_lines={line: value.split for line, value in sample.items()}
-                if sample
-                else None,
+                sampled_lines=sample,
             )
             if sample and not state.preferred_lines.get(path):
                 _prioritize_alias_lines(hits, sample)
@@ -428,7 +441,9 @@ class ScopedSourceLiteralsMixin:
             "observed_match_count": count,
             "occurrences": selected,
             "selection_order": (
-                "indexed-line-priority-then-round-robin"
+                "lexical-sample-then-additional-lookup-paths"
+                if state.additional_count
+                else "indexed-line-priority-then-round-robin"
                 if state.preferred_lines
                 else "delimited-identifier-sample-then-round-robin"
                 if state.alias_paths

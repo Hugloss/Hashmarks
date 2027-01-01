@@ -69,10 +69,10 @@ and exact callers. Adjacent strings also qualify. Use `dependents-context`
 for the authored lookup and key lines from the same source revision.
 
 The search intersects bounded Python module imports with indexed
-`getattr` calls. It uses spare path slots and the same byte budget as
-`possible_references`. Only direct literal arguments on a qualified
-module spelling are considered. A third positional default does not change
-the key. Variables, arbitrary expressions and
+`getattr` calls. Additional paths use only the remaining path, byte and
+occurrence budgets after the original candidates. Only direct literal
+arguments on a qualified module spelling are considered. A third positional
+default does not change the key. Variables, arbitrary expressions and
 shadowed names may leave no row. Runtime binding remains unknown.
 
 ## Find the missing evidence

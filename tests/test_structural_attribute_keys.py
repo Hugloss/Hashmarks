@@ -213,3 +213,25 @@ def test_composed_key_requires_current_bytes_on_reused_index(tmp_path: Path) -> 
         )
     assert "possible_attribute_keys" not in after
     assert after["negative_evidence_admissible"] is False
+
+
+@pytest.mark.parametrize("mode", ["dependents", "dependents-context"])
+def test_extra_lookup_candidates_cannot_displace_alias_anchors(
+    tmp_path: Path, mode: str
+) -> None:
+    _write(tmp_path, "from core import render as draw\n" + "sink(draw)\n" * 8)
+    with CodeMap(tmp_path) as cm:
+        before = cm.structure.locality(_TARGET, result_mode=mode)
+        for i in range(10):
+            (tmp_path / f"decoy{i}.py").write_text(
+                'import core\ngetattr(core, "other")\n' + "x = draw\n" * 6
+            )
+        after = cm.structure.locality(_TARGET, result_mode=mode)
+    original = assert_object(before["possible_references"])
+    expanded = assert_object(after["possible_references"])
+    assert "possible_attribute_keys" not in after
+    assert expanded["shown"] == original["shown"]
+    assert expanded["unshown_alias_locations"] == original["unshown_alias_locations"]
+    assert expanded["other_path_alias_occurrences"] == 53
+    assert expanded["source_occurrences_not_examined"] == 7
+    assert after["negative_evidence_admissible"] is False
