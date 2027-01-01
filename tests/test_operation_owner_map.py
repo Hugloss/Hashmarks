@@ -30,6 +30,10 @@ _MODE_OWNERS = {
         "default": "repository_context:orient",
         "toc": "repository_context:orient",
     },
+    "find": {
+        "default": "find_engine:packet",
+        "member-brief": "find_member_context:_projection",
+    },
     "evidence_presentation": {
         "projection": "hashmarks.evidence_presentation:present_repository_evidence",
         "envelope": "hashmarks.evidence_presentation_response:presentation_response",

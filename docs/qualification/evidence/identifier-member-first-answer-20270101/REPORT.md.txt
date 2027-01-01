@@ -62,3 +62,11 @@ Code host qualification is claimed.
 Receipts: manifest SHA256 binds originals and path-normalized public payloads.
 Concatenate base64 parts in order, decode and zlib-decompress to reproduce
 the normalized digest. Intermediate failed tests are retained, not omitted.
+
+CI 53135421962 initial native shard 1 failed exactly two operation-owner
+inventory tests (job 164541316979). The new multi-mode Find operation
+must be registered in the mode-specific owner inventory after it leaves
+the fixed-mode table. Added canonical default find_engine:packet and
+member-brief find_member_context:_projection mappings. The owner inventory
+suite then passed 4/4 locally; no test exclusion or product authority change.
+See the exact public run/job for the complete original failure receipt.
