@@ -365,7 +365,7 @@ def _member_possible_references(
     if (
         include_mixed_candidates
         and node["kind"] == "method"
-        and not node["caller_reference_bound_complete"]
+        and node["path"].endswith(".py")
         and all(row["path"] == node["path"] for row in node["exact_callers"])
     ):
         return (
