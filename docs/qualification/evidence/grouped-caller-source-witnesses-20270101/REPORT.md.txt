@@ -28,15 +28,15 @@ Correction:
   mode remains machine-readable; focused MCP text leaves structured
   content unchanged. Source revision details and identity retained.
 
-460 actual bounded synthetic native observations across eight distinct
+502 actual bounded synthetic native observations across nine distinct
 iterations, CLI/MCP, two cores; all raw CLI/SDK packet parity and
 plain-view text parity checks passed per applicable version. The final
 42 observations were reproduced exactly on the final implementation,
 including MCP structured content under the focused view. Retain all
 earlier variants and negative results, including the first display
-version and its rejected blind results. Five additional direct CLI
+version and its rejected blind results. Six additional direct CLI
 observations for the full pinned public repository case (two cold
-subjects plus three candidate projections on retained state) are retained.
+subjects plus four candidate projections on retained state) are retained.
 No latency comparison: cold setup, process startup and concurrent local
 test work are not matched latency conditions.
 
@@ -118,8 +118,8 @@ Negative/iterative results:
   repeats also 6/6; all negative iterations retained. No claim that these
   tiny repeated samples establish universal superiority.
 
-Local verification on two CPU cores: 867 broad structural/MCP/operation/
-presentation checks passed; 10 new focused checks, including old omission,
+Local verification on two CPU cores: 868 broad structural/MCP/operation/
+presentation checks passed; 11 new focused checks, including old omission,
 exact source revision/reuse, late code path, source visibility, long line
 truncation, bare CR incompatibility, source block cap, no extra reads in
 plain projection and edit re-observation. Two invalid CLI combinations
@@ -133,3 +133,10 @@ public fixture or pinned public repository. Replay scripts accept
 explicit local source/installation/output roots. Native receipts preserve
 actual stdout text and decoded packets; agent rows preserve surfaced
 answers and independently frozen scope, not provider transcripts.
+
+Final review correction: preserve unclassified same-suffix source mentions
+(e.g. when a language provider has no enclosing symbol); only context-free
+unknown cross-suffix mentions are suppressed and counted. Eleven focused
+controls pass. All 42 final synthetic packets/text and the real source text
+are byte-identical to the prior qualified version. Retained separately in
+the follow-up receipt bundle.

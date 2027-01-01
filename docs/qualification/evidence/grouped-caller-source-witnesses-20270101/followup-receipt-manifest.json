@@ -1,0 +1,28 @@
+{
+  "encoding": "concatenate base64-decoded chunks, zlib decompress, slice byte offsets",
+  "chunks": [
+    "followup-receipts.00.zlib.b64"
+  ],
+  "bundle_sha256": "0bf17794dc1dbed81c1357d81cc3dc6f521e196eb0428342e4fdd77e4c876484",
+  "bundle_bytes": 256193,
+  "receipts": [
+    {
+      "name": "v9-native.json",
+      "sha256": "2046de3781bd8fecf5b3944ccb3d20e9ef5918b72315cec3887a56d8cb2b49f6",
+      "bytes": 237220,
+      "offset": 0
+    },
+    {
+      "name": "v9-real-final.txt",
+      "sha256": "c794e841872d36005400a1a7e4029d46bfd8258fed15330c9600d0207fb3fc9e",
+      "bytes": 1577,
+      "offset": 237220
+    },
+    {
+      "name": "v9-oracle.json",
+      "sha256": "77722a413f5104e5da297957f4246e02dc0a028ee26a350d1fb6b3f2ba5c999f",
+      "bytes": 17396,
+      "offset": 238797
+    }
+  ]
+}

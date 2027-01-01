@@ -46,7 +46,9 @@ not itself a portable full JSON packet.
   lexical and indexed-reference nomination limits still apply. In the new
   mode only, a bounded lexical path selection prefers the target's source
   suffix before other suffixes; this is a presentation order, not a binding
-  rank or completeness statement.
+  rank or completeness statement. Unclassified same-suffix source mentions
+  remain eligible; context-free unknown cross-suffix mentions may be
+  suppressed and counted, never asserted absent.
 - The same observation reuses admitted source bytes. Up to 128 KiB per
   selected member and 512 KiB across witness members are admitted. Source
   text outside visible/indexed scope is never exposed. Unavailable or

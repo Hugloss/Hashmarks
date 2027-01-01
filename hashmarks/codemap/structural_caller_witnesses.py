@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, cast
 
 from .scoped_source_anchors import MAX_SCOPED_ANCHORS
@@ -68,11 +69,12 @@ def _caller_locations(
 
 
 def _reference_locations(
-    mentions: Mapping[str, object],
+    mentions: Mapping[str, object], target_path: str
 ) -> tuple[dict[str, list[dict[str, object]]], int]:
     groups: dict[str, list[dict[str, object]]] = defaultdict(list)
     suppressed = 0
     shown = cast("Sequence[Mapping[str, object]]", mentions.get("shown", []))
+    target_suffix = PurePosixPath(target_path).suffix
     for row in shown:
         relation = row.get("location_relation")
         # Do not spend a physical caller-witness slot on the same identifier
@@ -83,7 +85,11 @@ def _reference_locations(
             row["kind"] == "identifier"
             and relation
             in {"shares-confirmed-call-line", "shares-target-declaration-line"}
-        ) or (row["kind"] == "unknown" and row.get("enclosing_symbol") is None):
+        ) or (
+            row["kind"] == "unknown"
+            and row.get("enclosing_symbol") is None
+            and PurePosixPath(str(row["path"])).suffix != target_suffix
+        ):
             suppressed += 1
             continue
         group = (
@@ -262,7 +268,7 @@ def grouped_caller_witnesses(
 ) -> dict[str, object]:
     """Expose grouped source text, with bounded omissions and retained authority."""
     mentions = cast("Mapping[str, object]", packet["possible_references"])
-    references, suppressed = _reference_locations(mentions)
+    references, suppressed = _reference_locations(mentions, target_path)
     raw_groups = {
         "exact_callers": _caller_locations(exact),
         "unresolved_caller_candidates": _caller_locations(unresolved),

@@ -358,3 +358,31 @@ def test_dense_display_keeps_member_byte_and_physical_line_bounds(
     assert "source_member_blocks" not in packet
     assert all("text" in row for row in assert_records(packet["exact_callers"]))
     assert packet["negative_evidence_admissible"] is False
+
+
+def test_unknown_same_suffix_source_mention_is_not_silently_discarded() -> None:
+    from hashmarks.codemap.structural_caller_witnesses import _reference_locations
+
+    groups, suppressed = _reference_locations(
+        {
+            "shown": [
+                {
+                    "path": "src/other.js",
+                    "line": 2,
+                    "kind": "unknown",
+                    "enclosing_symbol": None,
+                },
+                {
+                    "path": "README.md",
+                    "line": 3,
+                    "kind": "unknown",
+                    "enclosing_symbol": None,
+                },
+            ]
+        },
+        "src/owner.js",
+    )
+    assert groups["other_name_mentions"] == [
+        {"path": "src/other.js", "line": 2, "kind": "unknown"}
+    ]
+    assert suppressed == 1
