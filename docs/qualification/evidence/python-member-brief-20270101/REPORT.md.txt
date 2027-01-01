@@ -1,0 +1,59 @@
+# A compact exact-member first response for Python coding agents
+
+2027-01-01. Public corpus d7501b22631c301da5ceac225cf24d37c7b497ac,
+tree b8532ea3778d146c2ab04987be80cc78a1f71a7a. Same warm v30
+index, Python 3.11.18, native SDK MCP 2.2.0. Six independently
+selected previous exact member cases, three alternating repetitions
+each; two cores per transport. CLI and MCP ran partly concurrently
+on separate two-core affinities; timing is descriptive, not isolated
+compute qualification.
+
+New opt-in native structural_locality result_mode=member-brief
+projects exactly one full member result. Its source and bounded test
+declaration contents are byte-identical to full member mode. The same
+exact caller locations, direct call outcomes, possible registration
+references, positive option-test locations and test-file paths are
+retained. Repeated declaration locators, full resolved-call candidate
+search details, unresolved incoming candidate tails, per-option
+occurrence receipts and full import chains are explicitly omitted.
+For every unresolved incoming site, target_in_native_candidate_ids
+reports list membership, including conservative nominations when
+the upstream candidate search is incomplete; it is not proof of
+runtime binding or positive resolution. Up to two other native IDs
+and omitted returned-ID counts remain, with exact search qualification.
+No negative, execution, ownership or test-selection authority is
+added. The projection is nonportable; full member remains available.
+
+All 18 CLI and 18 SDK paired native receipts exactly matched the
+shared projection of their corresponding full member packets,
+including all admitted source/positive witness facts. Both official
+SDK channels matched per call. Native member/default behavior is
+unchanged; no new source observation or traversal is required.
+
+| Transport | Full member median output bytes | Brief bytes | Full estimated output tokens | Brief tokens | Full median ms | Brief ms |
+|---|---:|---:|---:|---:|---:|---:|
+| CLI (18 pairs) | 9,861 | 8,037.5 | 2,519 | 2,004.5 | 1,039.03 | 1,094.63 |
+| Native MCP (18 pairs) | 9,860 | 8,036.5 | 2,521.5 | 2,005.5 | 370.81 | 261.63 |
+
+Local tiktoken 0.14 o200k_base estimates actual captured output text.
+No provider billing, host-delivered tokens or causal wall-time
+speedup inferred. In particular CLI native time increased.
+All six case medians decreased in output size; the larger
+RepositorySource.read ambiguity example dropped 3,866→2,507 CLI
+tokens (35.2%) without hiding the native target-candidate membership
+or other-candidate counts. The _task_evidence_code case including
+registration and complete test body dropped 2,917→2,222 (23.8%).
+Use the full member mode if candidate tails, import-chain edges, or
+receipt-level evidence are necessary. A caller needing those facts
+may still require another request.
+
+Synthetic regression controls cover pre-binding calls with multiple
+same-name decoys, preservation of candidate search limits and counts,
+source/test body parity, native CLI and SDK mirror parity, and
+existing native presentation contracts. Default graph, relationships
+and full member modes retain their existing contract.
+
+Receipts in receipt-manifest.json reconstruct by ordered base64
+parts and zlib decompression; compare SHA256 and byte count. Script
+uses native CLI processes or the official SDK stdio interface;
+no host model claims.

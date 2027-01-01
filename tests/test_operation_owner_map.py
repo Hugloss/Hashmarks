@@ -72,6 +72,7 @@ _MODE_OWNERS = {
         "relationships": "semantic_relationship_observation:semantic_relationship_observation",
         "dependents": "structural_dependents:structural_dependents",
         "member": "structural_member:structural_member",
+        "member-brief": "structural_member_brief:structural_member_brief",
     },
     "navigation_profile": {
         "default": "navigation_profile:navigation_profile",

@@ -729,7 +729,16 @@ call/ref and display bounds are in
 the packet; `max_depth` does not expand this direct mode. Supplied LSP
 relationships remain in the existing default/relationships modes.
 
-For CLI use `structural-locality PATH::SYMBOL --result-mode member`.
+For a smaller model-facing response use `result_mode="member-brief"`
+(`hashmarks.structural-member-brief.v1`, both native MCP channels mirror
+the same compact object), or CLI
+`structural-locality PATH::SYMBOL --result-mode member-brief`.
+It reuses the same member observation, retaining source/test bodies,
+direct call outcomes, exact incoming locators and positive registration
+and test-path references. Candidate tails and redundant search details,
+option-occurrence receipt identities and full import chains are omitted
+explicitly; use `member` when full member receipt details are required.
+The brief is not portable or evidence of absence.
 If only source is needed, direct read is cheaper. For unknown ownership
 or a portable native task comparison baseline, use task_evidence; this
 member packet is not the full locality graph or full task evidence.

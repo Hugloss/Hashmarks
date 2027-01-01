@@ -96,11 +96,16 @@ omitted results are not proof of an owner or of absence.
 ## I know the exact symbol; what code and tests should I inspect?
 
 ```bash
-hashmarks structural-locality src/prices.py::total --result-mode member
+hashmarks structural-locality src/prices.py::total --result-mode member-brief
 ```
 
-MCP: `structural_locality({"target":"src/prices.py::total","result_mode":"member"})`.
-This direct-member mode avoids broad task selection and recursive callee
+MCP: `structural_locality({"target":"src/prices.py::total","result_mode":"member-brief"})`.
+The brief retains complete admitted source bodies, direct call outcomes,
+registration/name locators and test-path witnesses, while explicitly
+omitting repeated receipt metadata, candidate tails and full import
+chains. It is not a portable result; use `result_mode=member` if those
+details or the native member identity are required. The underlying
+direct-member mode avoids broad task selection and recursive callee
 traversal. It returns already admitted complete source (within 512
 estimated tokens and 4,096 bytes, otherwise explicit omission), bounded
 direct outgoing calls, exact incoming callers, unresolved caller

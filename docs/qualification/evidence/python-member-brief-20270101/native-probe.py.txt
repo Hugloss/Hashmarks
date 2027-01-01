@@ -1,0 +1,40 @@
+"""Actual paired CLI or official SDK member/member-brief receipts."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,corpus,state,targets_file,out=(Path(x).resolve() for x in sys.argv[1:6])
+transport=sys.argv[6]
+targets=sorted({x["target"] for x in json.loads(targets_file.read_text())})
+records=[]
+env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+env.pop("PYTHONPATH",None)
+cmd=[str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state)]
+def record(round,target,mode,start,text,structured=None):
+ row={"target":target,"round":round,"mode":mode,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row)
+ out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+def cli(round):
+ for j,target in enumerate(targets):
+  for mode in ("member","member-brief") if (round+j)%2==0 else ("member-brief","member"):
+   start=time.perf_counter_ns()
+   r=subprocess.run([*cmd,"structural-locality",target,"--result-mode",mode],cwd=corpus,env=env,capture_output=True,check=True)
+   record(round,target,mode,start,r.stdout.decode())
+  print(round,target,flush=True)
+async def mcp(round):
+ params=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","find","--tool","structural_locality"],cwd=str(corpus),env=env)
+ async with stdio_client(params,errlog=sys.stderr) as (read,write):
+  async with ClientSession(read,write,read_timeout_seconds=120) as client:
+   await client.initialize()
+   assert not (await client.call_tool("find",{"query":"git_overlay_paths","limit":4})).is_error
+   for j,target in enumerate(targets):
+    for mode in ("member","member-brief") if (round+j)%2==0 else ("member-brief","member"):
+     start=time.perf_counter_ns()
+     r=await client.call_tool("structural_locality",{"target":target,"result_mode":mode})
+     assert not r.is_error,r
+     record(round,target,mode,start,r.content[0].text,r.structured_content)
+    print(round,target,flush=True)
+for i in range(3):
+ if transport=="cli":cli(i)
+ else:asyncio.run(mcp(i))
