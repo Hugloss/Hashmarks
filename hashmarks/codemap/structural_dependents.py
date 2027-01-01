@@ -5,12 +5,14 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, cast
 
+from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED
 from hashmarks.operation_contract import operation_schema
 
 from .structural_locality_measurement import LocalityReadReuse
-from .structural_locality_model import locality_identity
+from .structural_locality_model import locality_freshness, locality_identity
 
 if TYPE_CHECKING:
+    from .model import SyncResult
     from .structural_locality import RepositoryStructure
     from .structural_locality_model import LocalityNode
 
@@ -159,6 +161,11 @@ def _possible_references(
             else {}
         ),
         "source_freshness": observed["freshness"],
+        **(
+            {"source_freshness_evidence_needed": CONTINUITY_EVIDENCE_NEEDED}
+            if observed["freshness"] == "unknown"
+            else {}
+        ),
         "source_occurrences_not_examined": (
             cast("int", observed["observed_match_count"]) - len(occurrences)
         ),
@@ -182,7 +189,11 @@ def _unresolved_rows(node: LocalityNode) -> list[dict[str, object]]:
 
 
 def structural_dependents(
-    structure: RepositoryStructure, target: str, *, ref_limit: int
+    structure: RepositoryStructure,
+    target: str,
+    *,
+    ref_limit: int,
+    sync: SyncResult | None,
 ) -> dict[str, object]:
     """One exact declaration, bounded incoming calls, name mentions and test paths."""
     structure.reads.ready()
@@ -195,8 +206,8 @@ def structural_dependents(
     tests = [
         {"path": path, "basis": basis}
         for path, basis in zip(
-            verification.paths(),
-            verification.reasons(verification.paths()),
+            paths,
+            verification.reasons(paths),
             strict=True,
         )
     ]
@@ -219,7 +230,9 @@ def structural_dependents(
         },
         "coverage": "bounded-static-calls-and-literal-mentions-not-all-uses",
         "negative_evidence_admissible": False,
-        "freshness": structure.reads.freshness_fields(),
+        "freshness": locality_freshness(
+            structure.reads.generation_status_detail(), sync
+        ),
         "indexed_call_candidate_bound_complete": node[
             "caller_reference_bound_complete"
         ],

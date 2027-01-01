@@ -993,7 +993,7 @@ class RepositoryStructure(ReadScopeOwner):
             scope._source_member_reads.discard_members()
             if result_mode == "dependents":
                 result = structural_dependents(
-                    self, target, ref_limit=ref_limit_per_symbol
+                    self, target, ref_limit=ref_limit_per_symbol, sync=sync
                 )
             elif result_mode == "relationships":
                 result = semantic_relationship_observation(

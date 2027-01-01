@@ -44,6 +44,7 @@ def test_locality_sync_cut_does_not_certify_find_continuity(tmp_path: Path) -> N
     _fixture(tmp_path)
     with _codemap(tmp_path) as cm:
         locality = cm.structure.locality("api.py::price")
+        dependents = cm.structure.locality("api.py::price", result_mode="dependents")
         found = cm.search.packet("price")
         freshness = assert_object(locality["freshness"])
         assert freshness["generation"] == found["generation"]
@@ -51,6 +52,13 @@ def test_locality_sync_cut_does_not_certify_find_continuity(tmp_path: Path) -> N
         assert freshness["basis"] == "explicit-sync"
         assert freshness["reason"] == "generation-bound-full-sync"
         assert freshness["stale"] is None
+        assert dependents["freshness"] == freshness
+        mentions = assert_object(dependents["possible_references"])
+        assert mentions["source_freshness"] == "unknown"
+        assert (
+            mentions["source_freshness_evidence_needed"]
+            == found["freshness_evidence_needed"]
+        )
         assert found["freshness"] == "unknown"
         assert found["uniqueness_evidence"] == "not-admissible"
         assert found["freshness_evidence_needed"] == (
@@ -83,12 +91,17 @@ def test_locality_skip_is_not_current_and_recovers(
             scoped.setattr(cm.file_store, "read_bytes_stable", unavailable)
             incomplete = cm.structure.locality("api.py::price")
             profile = cm.structure.navigation_profile(["api.py::price"])
+            dependents = cm.structure.locality(
+                "api.py::price", result_mode="dependents"
+            )
         assert not cm.index.has_discovery_baseline()
         status = assert_object(incomplete["freshness"])
         assert status["state"] == "unknown"
         assert status["reason"] == "explicit-sync-skipped-inputs"
         assert status["evidence_needed"] == "full CodeMap sync with no skipped inputs"
         assert profile["freshness"] == status
+        assert dependents["freshness"] == status
+        assert dependents["negative_evidence_admissible"] is False
         assert assert_records(incomplete["nodes"])[0]["exact_caller_count"] == 1
         assert structural_locality_delta(before, incomplete)["comparable"] is False
         after = cm.structure.locality("api.py::price")
