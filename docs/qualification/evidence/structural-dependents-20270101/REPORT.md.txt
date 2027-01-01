@@ -94,3 +94,17 @@ baseline and candidate roots, the native CLI executable, frozen fixture JSON,
 and an output path. It creates temporary workspaces and restores the
 re-export source before ending. No source from a private repository or
 actual provider messages are used.
+
+### Full-suite contract correction
+
+The first remote full-suite run 53108330497 correctly rejected the candidate:
+the all-mode presentation fixture did not include the new mode, the
+presentation registry lacked its pure projection, and a tool description
+exceeded the existing 220-character budget (also failing the optional SDK
+fake-catalog subprocess). The corrected candidate adds the native fixture
+and a pure, grouped projection preserving every observed row and omission,
+requires the four record groups, and shortens the tool description without
+changing the response mode. The exact targeted regression set (54 tests,
+including the previously failing contract and subprocess cases) passed
+locally. Existing admission and full-suite gates are not weakened. Earlier
+native receipts remain tied to the exact earlier source checkpoint.
