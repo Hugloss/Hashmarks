@@ -475,10 +475,21 @@ def test_canonical_freshness_vocabulary_is_owned_once() -> None:
         "freshness_map.py",
         "evidence_packet.py",
         "change_intelligence.py",
+        "find_engine.py",
     ):
-        consumer = (CODEMAP / name).read_text(encoding="utf-8")
-        assert "from hashmarks.freshness import freshness_state" in consumer
-        assert "from .evidence_freshness import freshness_state" not in consumer
+        # Qualify the actual imported binding rather than the formatting of a
+        # multi-name import. The canonical vocabulary owner remains mandatory.
+        bindings = dict(
+            binding
+            for node in ast.walk(_tree(CODEMAP / name))
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            for binding in _syntax_import_bindings(node, "hashmarks.codemap")
+        )
+        assert bindings.get("freshness_state") == "hashmarks.freshness.freshness_state"
+        assert (
+            "hashmarks.codemap.evidence_freshness.freshness_state"
+            not in bindings.values()
+        )
     assert "current" in state_doc and "stale" in state_doc and "unknown" in state_doc
 
     freshness_map = (CODEMAP / "freshness_map.py").read_text(encoding="utf-8")
@@ -488,7 +499,6 @@ def test_canonical_freshness_vocabulary_is_owned_once() -> None:
     assert 'frozenset({"unknown", "current", "stale"})' not in context
     assert "from .freshness import FRESHNESS_STATES" in context
     assert "def _find_freshness_state(" not in find_engine
-    assert "from hashmarks.freshness import freshness_state" in find_engine
 
 
 def test_binding_modules_are_projection_owners_not_second_change_authorities() -> None:

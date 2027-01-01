@@ -44,3 +44,16 @@ isolated qualification. The find replay uses the existing sibling
 decision-evidence-exact-find-20270101/probe.py.txt; the dependents replay
 uses the P3 frozen fixture and identical native requests. No model or
 release was run.
+
+### Full-suite architecture correction
+
+The first remote full-suite run 53109565863 passed three native shards
+and the static/admission gates, but the fourth shard rejected a
+format-specific assertion in the canonical freshness ownership test.
+The new shared evidence-needed constant is imported alongside
+freshness_state from the same existing owner. The former substring
+assertion accepted only an import with freshness_state first. The
+correction checks the actual AST-resolved import binding instead: the
+canonical owner remains required, and imports from the former alternate
+module remain forbidden, including aliased imports. It changes no
+production code, freshness authority, payload or qualification gate.
