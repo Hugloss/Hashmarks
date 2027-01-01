@@ -337,3 +337,24 @@ def test_internal_preferred_lines_keep_late_hits_with_unchanged_counts(
         == "not-admissible"
     )
     assert_literal_returned_counts(priority)
+
+
+def test_internal_priority_distinguishes_dotted_spelling_from_same_line_variables_and_strings(
+    tmp_path: Path,
+) -> None:
+    text = 'member = source.member(path), "source.member("\n'
+    (tmp_path / "a.py").write_text(text, encoding="utf-8")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        default: Any = cm.source.scoped_literals(["a.py"], ["member"], limit=3)
+        preferred: Any = cm.source.scoped_literals(
+            ["a.py"], ["member"], limit=3, preferred_lines={"a.py": frozenset({1})}
+        )
+    assert default["exact_match_count"] == preferred["exact_match_count"] == 3
+    assert default["observed_source_bytes"] == preferred["observed_source_bytes"]
+    assert all("source_spelling" not in row for row in default["occurrences"])
+    first = preferred["occurrences"][0]
+    assert first["source_spelling"] == "dotted-call-spelling"
+    assert first["column"] == text.index(".member(") + 2
+    assert all("source_spelling" not in row for row in preferred["occurrences"][1:])
+    assert_literal_returned_counts(preferred)

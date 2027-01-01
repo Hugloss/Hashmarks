@@ -1,0 +1,70 @@
+Prefer a source-observed dotted member-name token on an indexed candidate line
+2027-01-01. Exact local base PR #850 a556c3abcb878d393ecf3e1479939fcc0f291a2d,
+tree 4cda65593ea10f8975969e63c6196e59576893ac; public workload main
+1234feaa148f03a36897481e0b034acf3e6f1000.
+
+The #842/+member-brief candidate line can have multiple same-name
+identifier occurrences on one physical line. Real source at
+hashmarks/codemap/change_line_evidence.py:251:
+        member, raw = source.member(path, include_bytes=True)
+The assigned variable is at one-based column 9; the dotted call NAME
+is at column 30. The prior compact candidate reported only path:line.
+In other displayed paths the first name match pointed at an assigned
+variable (benchmark line 417 col 17, actual dotted token col 39).
+A shared candidate line is not the same thing as its call name token.
+
+Only on already preferred indexed candidate source lines: use the
+canonical tokenizer's observed identifier kind plus physical source
+spelling (dot before, opening parenthesis after, whitespace allowed).
+Mark source_spelling=dotted-call-spelling and prefer those retained
+name matches over incidental same-line matches. Strings and comments
+are not so marked. Preserve original source Unicode codepoint column,
+source counts, byte/path/occurrence caps, freshness and visibility.
+Compact unshown candidate locations include the column when that
+positive spelling witness is observed. No full call syntax or
+qualified receiver identity is inferred, and negative evidence
+remains inadmissible. The bounded source prefix can still omit
+other spellings; no completeness claim. Default stand-alone literal
+observation (no preferred lines) remains unchanged.
+No new parser/index/cache/source reader or public source selector.
+
+Actual original same-line regression fails (no source spelling,
+incorrect first candidate token); new shows the dotted identifier
+column rather than assigned variable, and separate string remains
+unqualified. Direct source observation control: exactly three
+matches before/after, identical bytes, only marked the exact dotted
+identifier in the internal preferred mode. Default no marker,
+unchanged counts. Prior CLI/MCP candidate locators still visible.
+Small complete control byte identical.
+
+48 actual paired native CLI/MCP first answers (3 alternating rounds,
+two CPU cores, decoded MCP semantic parity). Local o200k_base
+RESPONSE token estimates (not provider/account/host token usage):
+case                   CLI old/new       MCP old/new
+same-line              562/568           560/566
+real mixed             820/863           818/861
+prior real             753/799           751/797
+small                  546/546           544/544
+Observed medians ms (concurrent qualification, not controlled speed):
+CLI same-line 577.54/606.32, real mixed 1629.23/1545.32,
+prior 1310.58/1297.39, small 619.19/622.98; MCP same-line
+12.49/14.68, real mixed 594.65/714.05, prior 437.06/471.18,
+small 14.70/9.71. Extra source spelling metadata can cost time/tokens.
+
+Four actual independent guided low/high workers, exact public source:
+task was an external production path/line/one-based dotted call NAME
+column, not assigned variable or string, no binding/absence claim.
+All four correct: both baselines require TWO wrapped observations
+(first 820 output tokens plus a targeted line read 20 low / 28 high,
+total 840/848); both candidates ONE (863). Verified column 30 on
+change_line_evidence.py:251. Fewer calls but NEGATIVE token-only
+result (+23 low, +15 high). More precise first evidence is why this
+change qualifies; do not claim a token reduction, universal preference,
+or provider/host accounting. Raw commands, output, fixtures and
+SHA-256 reversible receipts retained. No further work on broader
+parallel CALLER-001–007 issues in this phase.
+
+790 integrated tests passed (1 skip, 1 baseline-reproduced local
+daemon-start test deselected); new source spelling/independent
+literal/count controls, static lint/format/hygiene/debt, ty and
+Pyright clean. Full CI required. No issue closure or release.

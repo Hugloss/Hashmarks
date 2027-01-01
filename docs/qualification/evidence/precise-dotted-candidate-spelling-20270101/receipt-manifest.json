@@ -1,0 +1,50 @@
+[
+  {
+    "raw_name": "hm-spelling-cli.json",
+    "encoded_name": "hm-spelling-cli.json.zlib.b64",
+    "bytes": 71141,
+    "sha256": "18974d38b387482aec075ab5ce940f00ad5002eb57a3d68f1ecfd2555ba877cb"
+  },
+  {
+    "raw_name": "hm-spelling-mcp.json",
+    "encoded_name": "hm-spelling-mcp.json.zlib.b64",
+    "bytes": 135216,
+    "sha256": "d8283f8aeda9da19d3b5b40d9ad8ae48a75f45c13dd37c02a81440fabfe5c88a"
+  },
+  {
+    "raw_name": "hm-spelling-real-new.json",
+    "encoded_name": "hm-spelling-real-new.json.zlib.b64",
+    "bytes": 3483,
+    "sha256": "b65cc71f9de7e205005dce7958f5c8cfaed34fe32fc65e4b0aa5f5bf36259365"
+  },
+  {
+    "raw_name": "hm-spelling-agent-low-old.jsonl",
+    "encoded_name": "hm-spelling-agent-low-old.jsonl.zlib.b64",
+    "bytes": 4196,
+    "sha256": "cee291b75a5672d8edf60c0dad407c0687bb0e86f0e097783face5d287cf0dd3"
+  },
+  {
+    "raw_name": "hm-spelling-agent-low-new.jsonl",
+    "encoded_name": "hm-spelling-agent-low-new.jsonl.zlib.b64",
+    "bytes": 4035,
+    "sha256": "4a10f9188317c001d276f44b2ce0b71b25b2816fdf59e6889e851b7e8ec5acd3"
+  },
+  {
+    "raw_name": "hm-spelling-agent-high-old.jsonl",
+    "encoded_name": "hm-spelling-agent-high-old.jsonl.zlib.b64",
+    "bytes": 4220,
+    "sha256": "8329531cfc1dd8c1ae8e37d11a8592fcd26e394e40e0b975347459f0c18b7762"
+  },
+  {
+    "raw_name": "hm-spelling-agent-high-new.jsonl",
+    "encoded_name": "hm-spelling-agent-high-new.jsonl.zlib.b64",
+    "bytes": 4035,
+    "sha256": "fd06b132b4701bcffe50770de1c86fe64fb3a229db4639bd683f0b0bbcf786da"
+  },
+  {
+    "raw_name": "fixtures.json",
+    "encoded_name": "fixtures.json.zlib.b64",
+    "bytes": 752,
+    "sha256": "92655afa06eeaa9af74abec0d2ed68bab3c20445c25e622b40adb9314dfdee7e"
+  }
+]

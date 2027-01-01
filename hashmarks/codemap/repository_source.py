@@ -653,8 +653,16 @@ class RepositorySource(
                         "indexed-containing-range" if owner is not None else "unknown"
                     ),
                 }
+                if (
+                    selected is preferred
+                    and occurrence_kind == "identifier"
+                    and line[:column].rstrip().endswith(".")
+                    and line[column + len(literal) :].lstrip().startswith("(")
+                ):
+                    fact["source_spelling"] = "dotted-call-spelling"
                 selected.append(fact)
                 cursor = column + len(literal)
+        preferred.sort(key=lambda hit: "source_spelling" not in hit)
         return ([*preferred, *hits][:limit] if preferred else hits), count
 
     @staticmethod

@@ -763,3 +763,34 @@ def test_member_brief_clipped_local_only_method_does_not_scan_literals_without_e
         scan.assert_not_called()
     assert brief["caller_reference_bound_complete"] is False
     assert "possible_references" not in brief
+
+
+def test_indexed_method_call_candidate_prefers_the_dotted_source_spelling(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path, "core.py", "class Engine:\n    def member(self, path): return path\n"
+    )
+    for idx in range(16):
+        _write(tmp_path, f"a_note{idx:02d}.md", "member\n")
+    line = '    member, raw = source.member(path), "source.member("\n'
+    _write(tmp_path, "z_api.py", "def use(source,path):\n" + line)
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(
+            "core.py::Engine.member", result_mode="dependents"
+        )
+    shown = assert_records(assert_object(packet["possible_references"])["shown"])
+    candidate = next(
+        row
+        for row in shown
+        if row.get("location_relation") == "shares-indexed-call-candidate-line"
+    )
+    assert candidate["source_spelling"] == "dotted-call-spelling"
+    assert candidate["column"] == line.index(".member(") + 2
+    assert candidate["line"] == 2
+    assert any(
+        row["kind"] == "string-literal" and "source_spelling" not in row
+        for row in shown
+    )
+    assert assert_records(assert_object(packet["exact_callers"])["shown"]) == []
+    assert packet["negative_evidence_admissible"] is False

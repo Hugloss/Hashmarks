@@ -48,7 +48,13 @@ still counts all matches in admitted members. Up to three observed candidate pat
 preview priority before independent lexical kinds. If another observed candidate
 path has no represented candidate line, `unshown_call_candidate_locations`
 retains its first observed name-match line as a compact locator. It is not
-a new call or a count of all possible paths. Related
+a new call or a count of all possible paths. For a selected Python
+indexed call-candidate line, `source_spelling=dotted-call-spelling`
+identifies an observed identifier preceded by a dot and followed by an
+open parenthesis on that physical line. It prioritizes that name's
+one-based source column over other same-line name mentions; the compact
+locator includes the column when available. It is not complete call syntax
+or qualified receiver binding. Related
 tests retain their exact-caller/file-impact basis and are not sufficient test
 selection. Negative evidence is never admissible in this combined view.
 
