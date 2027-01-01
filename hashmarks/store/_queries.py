@@ -1564,12 +1564,14 @@ class WorkspaceMapQueryMixin:
                 ).fetchall()
         return [dict(row) for row in rows]
 
-    def top_edge_targets(self, limit: int = 12) -> list[tuple[str, int]]:
+    def top_import_targets(self, limit: int = 12) -> list[tuple[str, int]]:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
         with self._lock:
             rows = self._db.execute(
-                "SELECT target,COUNT(*) n FROM edge GROUP BY target ORDER BY n DESC,target LIMIT ?",
+                """SELECT e.target,COUNT(*) n FROM edge e INDEXED BY edge_import_path_idx JOIN file_map f ON f.path=e.path
+                   WHERE e.kind='import' AND f.evidence_visibility='source'
+                   GROUP BY e.target ORDER BY n DESC,e.target LIMIT ?""",
                 (limit,),
             ).fetchall()
         return [(str(row[0]), int(row[1])) for row in rows]

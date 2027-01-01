@@ -1,0 +1,36 @@
+AGENTS.md
+docs/maintainers/CODEMAP.md
+96:benchmark-check:
+128:lock-check:
+178:format:
+182:format-check:
+200:agent-preflight: agent-finish
+203:ruff-check:
+206:ruff-format-check:
+211:lint: ruff lint-debt
+249:ty-check:
+252:pyright-check:
+255:typecheck: ty-check pyright-check
+265:lint-debt:
+268:lint-debt-summary:
+271:lint-debt-json:
+274:test:
+281:test-native:
+284:test-fast:
+299:test-diagnostic-capabilities:
+302:test-diagnostic:
+307:test-diagnostic-batch:
+315:test-diagnostic-shard:
+322:test-profile:
+326:test-shard-plan:
+329:test-shard:
+334:check: setup
+344:dev-check: setup
+357:dev-check-batch:
+379:dev-check-tests:
+390:artifact-check:
+416:mcp-opencode-check:
+424:mcp-claude-check:
+432:mcp-codex-check:
+441:mcp-pi-check:
+470:release-check:

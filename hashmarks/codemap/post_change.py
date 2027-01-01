@@ -19,7 +19,11 @@ from .decision_session import ReadScope
 from .evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .repository_observation import packet_digest
 from .task_receipts import task_role_anchor
-from .verification_ownership import verification_qualification
+from .verification_ownership import (
+    CANDIDATE_REFERENCE_DISPLAY_ROWS,
+    candidate_reference_locators,
+    verification_qualification,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -127,6 +131,99 @@ def _verification_qualification_digest(
     return packet_digest(operation_schema("verification_relevance"), qualification)
 
 
+@dataclass(frozen=True, slots=True)
+class _CandidateReferences:
+    qualifier: dict[str, object]
+    locators: list[dict[str, object]]
+    basis_count: int
+
+    def comparison_identity(self) -> tuple[dict[str, object], list[str]]:
+        # Do not mistake reordered observations or unrelated source body
+        # revisions for changed reference locators.
+        return self.qualifier, sorted(
+            packet_digest("hashmarks.verification-reference-locator.v1", item)
+            for item in self.locators
+        )
+
+    def display(self) -> dict[str, object]:
+        shown = self.locators[:CANDIDATE_REFERENCE_DISPLAY_ROWS]
+        return {
+            **self.qualifier,
+            "source_candidate_basis": {
+                "shown": shown,
+                "omitted": self.basis_count - len(shown),
+            },
+        }
+
+
+def _candidate_reference_rows(
+    packet: Mapping[str, object],
+) -> dict[str, _CandidateReferences]:
+    verification = packet.get("verification")
+    relevance = (
+        verification.get("relevance") if isinstance(verification, Mapping) else None
+    )
+    rows = relevance.get("candidates") if isinstance(relevance, Mapping) else None
+    observed: dict[str, _CandidateReferences] = {}
+    if not isinstance(rows, list):
+        return observed
+    for row in rows:
+        if not isinstance(row, Mapping) or not isinstance(row.get("path"), str):
+            continue
+        locators, basis_count = candidate_reference_locators(row)
+        if not locators:
+            continue
+        observed[row["path"]] = _CandidateReferences(
+            {
+                key: row[key]
+                for key in (
+                    "test_symbol",
+                    "reference_strength",
+                    "edit_relationship",
+                    "verification_selection_authority",
+                    "negative_evidence_admissible",
+                )
+                if key in row
+            },
+            locators,
+            basis_count,
+        )
+    return observed
+
+
+def _candidate_reference_comparison(
+    previous: Mapping[str, object], current: Mapping[str, object]
+) -> dict[str, object] | None:
+    """Compare returned positive candidate witnesses, never their absent universe."""
+    before = _candidate_reference_rows(previous)
+    after = _candidate_reference_rows(current)
+    changes: list[dict[str, object]] = []
+    for path in dict.fromkeys((*after, *before)):
+        old, new = before.get(path), after.get(path)
+        if (
+            old is not None
+            and new is not None
+            and old.comparison_identity() == new.comparison_identity()
+        ):
+            continue
+        changes.append(
+            {
+                "path": path,
+                "before": old.display() if old is not None else None,
+                "after": new.display() if new is not None else None,
+            }
+        )
+    if not changes:
+        return None
+    return {
+        "scope": "bounded-positive-candidate-reference-locators",
+        "source_revisions_compared": False,
+        "negative_evidence_admissible": False,
+        "changes": changes[:CANDIDATE_REFERENCE_DISPLAY_ROWS],
+        "changed_rows_omitted": max(0, len(changes) - CANDIDATE_REFERENCE_DISPLAY_ROWS),
+    }
+
+
 class PostChangeMixin(ChangeImpactMixin):
     @staticmethod
     def _post_change_relationship_evidence(
@@ -184,6 +281,18 @@ class PostChangeMixin(ChangeImpactMixin):
         )
         result[key].append("semantic-relationship-evidence")
         if relationships["changed"]:
+            result["change"] = "changed"
+
+    @staticmethod
+    def _post_change_attach_candidate_references(
+        result: TaskPostChangeDelta,
+        previous: Mapping[str, object],
+        current: Mapping[str, object],
+    ) -> None:
+        candidate_references = _candidate_reference_comparison(previous, current)
+        if candidate_references is not None:
+            result["verification_candidate_references"] = candidate_references
+            result["invalidated"].append("verification-candidate-reference-locators")
             result["change"] = "changed"
 
     @staticmethod
@@ -576,6 +685,9 @@ class PostChangeMixin(ChangeImpactMixin):
                 "consumer_owner": "external",
             }
             self._post_change_attach_relationship_evidence(
+                result, previous_evidence, current
+            )
+            self._post_change_attach_candidate_references(
                 result, previous_evidence, current
             )
             if previous_index_binding != "current":

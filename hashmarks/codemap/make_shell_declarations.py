@@ -1303,6 +1303,33 @@ def _file_fact(
     )
 
 
+def _make_reader(text: str, *, max_facts: int) -> _MakeReader:
+    reader = _MakeReader(max_facts=max_facts)
+    for line in _logical_lines(text, language="make"):
+        reader.read(line)
+        if reader.stopped:
+            break
+    return reader
+
+
+def declared_make_target_names(raw: bytes) -> tuple[str, ...]:
+    """Project literal declared names through the same bounded Make syntax owner."""
+    if len(raw) > MAX_MAKE_SHELL_BYTES:
+        raise ValueError("Make source exceeds bounded input")
+    reader = _make_reader(raw.decode("utf-8"), max_facts=MAX_MAKE_SHELL_FACTS)
+    if reader.stopped or reader.custom_recipe_prefix:
+        raise ValueError("Make source contains unsupported target boundary syntax")
+    return tuple(
+        dict.fromkeys(
+            name
+            for fact in reader.facts
+            if fact.kind == "make-target-declaration"
+            for name in cast("list[str]", fact.value["targets"])
+            if re.fullmatch(r"[A-Za-z0-9_./+@-]+", name)
+        )
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class MakeShellDeclarations:
     """Observe the documented Make/shell subset in explicitly selected files."""
@@ -1374,23 +1401,18 @@ class MakeShellDeclarations:
             if len(raw) > MAX_MAKE_SHELL_BYTES:
                 raise ValueError("Make/shell source exceeds bounded input")
             max_facts = MAX_MAKE_SHELL_FACTS if self.layout == "file" else MAX_GROUPS
-            reader = (
-                _MakeReader(max_facts=max_facts)
-                if language == "make"
-                else _ShellReader(max_facts=max_facts)
-            )
             text = raw.decode("utf-8")
-            for line in _logical_lines(
-                text,
-                language=language,
-                literal_data=reader.has_literal_data
-                if isinstance(reader, _ShellReader)
-                else None,
-            ):
-                reader.read(line)
-                if reader.stopped:
-                    break
-            if isinstance(reader, _ShellReader):
+            reader: _MakeReader | _ShellReader
+            if language == "make":
+                reader = _make_reader(text, max_facts=max_facts)
+            else:
+                reader = _ShellReader(max_facts=max_facts)
+                for line in _logical_lines(
+                    text, language="shell", literal_data=reader.has_literal_data
+                ):
+                    reader.read(line)
+                    if reader.stopped:
+                        break
                 reader.finish()
             add_static_binding_observations(reader.facts)
             projected = (

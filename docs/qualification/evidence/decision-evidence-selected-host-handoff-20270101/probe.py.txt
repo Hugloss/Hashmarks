@@ -1,0 +1,87 @@
+"""One real stdio decision flow using the existing explicitly selected tools."""
+import asyncio
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+producer, fixture_dir, output = (Path(arg).resolve() for arg in sys.argv[1:])
+fixture = json.loads((fixture_dir / "fixture.json").read_text())
+protocol = json.loads((fixture_dir / "protocol.json").read_text())
+tools = ["repository_context", "find", "task_evidence", "change_impact",
+         "post_change", "source_observation", "structural_locality", "tests"]
+env = {**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"}
+records = []
+with tempfile.TemporaryDirectory() as work:
+    root = Path(work) / "fixture"
+    root.mkdir()
+    for path, body in fixture.items():
+        dest = root / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(body)
+    prefix = ["--workspace", str(root), "--state-dir", str(root.parent / "state")]
+    params = StdioServerParameters(command=str(producer / ".venv/bin/hashmarks"),
+        args=[*prefix, "mcp", *(arg for tool in tools for arg in ("--tool", tool))],
+        env=env, cwd=str(root))
+
+    async def exercise():
+        async with stdio_client(params, errlog=sys.stderr) as (read, write):
+            async with ClientSession(read, write) as session:
+                initialized = await session.initialize()
+                manifest = await session.list_tools()
+                assert [tool.name for tool in manifest.tools] == tools
+                def clean(raw):
+                    return raw.replace(str(root), "<fixture>")
+                async def call(name, tool, args, *, expected_error=False):
+                    start = time.perf_counter()
+                    response = await session.call_tool(tool, args)
+                    seconds = time.perf_counter() - start
+                    assert bool(response.is_error) == expected_error, response
+                    text = response.content[0].text
+                    structure = response.structured_content
+                    if expected_error:
+                        assert "codemap-generation-mismatch" in text
+                        assert "stale-or-foreign-evidence" in text
+                    records.append({"label": name, "tool": tool, "arguments": args, "seconds": seconds, "error": expected_error,
+                        "text": clean(text), "structured": json.loads(clean(json.dumps(structure, ensure_ascii=False, separators=(",",":"))))})
+                    return structure
+                await call("orientation","repository_context",{})
+                find = await call("exact-name","find",{"query":"amount"})
+                assert len(find["results"]) == 2, find
+                incoming = await call("incoming","structural_locality",{"target":"retail/ledger.py::amount","result_mode":"dependents"})
+                assert len(incoming["exact_callers"]["shown"]) == 1
+                await call("source","source_observation",{"paths":["retail/batch.py","retail/dispatch.py"],
+                    "result_mode":"literals", "literal":["adjust","amount"]})
+                await call("tests-before","tests",{"query":"retail/ledger.py","max_depth":3,"limit":8})
+                task = "Inspect retail checkout total behavior"
+                before = await call("task-before","task_evidence",{"task":task,"view":"agent"})
+                for path, body in protocol["edit"].items():
+                    (root / path).write_text(body)
+                delta = await call("retained-after","post_change",{"task":task,"view":"agent",
+                    "changed_paths":list(protocol["edit"]),"previous_evidence":before["next_reference"]})
+                assert delta["next_reference"], delta
+                await call("impact","change_impact",{"task":task,"changed_paths":list(protocol["edit"])})
+                updated = await call("incoming-after","structural_locality",{"target":"retail/ledger.py::amount","result_mode":"dependents"})
+                assert updated["exact_callers"]["shown"] == []
+                assert {"retail/batch.py","retail/dispatch.py"} <= {r["path"] for r in updated["possible_references"]["shown"]}
+                await call("tests-after","tests",{"query":"retail/ledger.py","max_depth":3,"limit":8})
+                for path in protocol["edit"]:
+                    (root/path).write_text(fixture[path])
+                await call("impact-advances-generation","change_impact",{"task":task,"changed_paths":list(protocol["edit"])})
+                await call("out-of-order-retained-ref","post_change",{"task":task,"view":"agent",
+                    "changed_paths":list(protocol["edit"]),"previous_evidence":delta["next_reference"]},expected_error=True)
+                await call("reacquired-current","task_evidence",{"task":task,"view":"agent"})
+                await call("restored","structural_locality",{"target":"retail/ledger.py::amount","result_mode":"dependents"})
+                return {"server": initialized.server_info.model_dump(mode="json",by_alias=True),
+                        "instructions": initialized.instructions,
+                        "catalog": [tool.model_dump(mode="json",by_alias=True) for tool in manifest.tools]}
+    observed = asyncio.run(exercise())
+    assert all((root / p).read_text() == body for p,body in fixture.items())
+    output.write_text(json.dumps({"observed":observed,"calls":records},ensure_ascii=False,separators=(",",":"))+"\n")

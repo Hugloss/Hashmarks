@@ -1,0 +1,47 @@
+# Retained post-change alternate verifier reference witness qualification
+
+## Reproduction first
+
+Baseline producer is main `1f82f1ef418b71ce69222c528cf3a6141e8a1104` (#814). The existing four-file #810 source fixture is unchanged. The reroute, independent mutation oracle and controls are frozen in `protocol.json` before any observations (local pre-run commit `323485e3f87600227ede4730b743e4a4219f4ca9`; file retained unchanged if merged squashed). The test's path, node name, alias name and line count remain fixed: `tests/test_frontend.py::test_response`, `Current`, four lines. Only the import switches `src.live` -> `src.legacy` and its passing assertion switches True -> False. Both owner files and the selected archive test remain unchanged.
+
+The independent evaluator executes actual pytest, once per test file per condition, in a separate identical fixture. Both originals and restorations pass. The live mutation changes only `src/live.py` returning True -> False:
+
+| Condition | Archive exit | Frontend exit |
+| --- | ---: | ---: |
+| Before original | 0 | 0 |
+| Before live mutant | 0 | **1** |
+| Before restored | 0 | 0 |
+| Rerouted original | 0 | 0 |
+| Rerouted live mutant | 0 | **0** |
+| Rerouted restored | 0 | 0 |
+
+This proves that the unchanged test node no longer detects this exact live-code mutation, not that static observations prove method execution or that any selected test is sufficient.
+
+On the exact baseline, the native initial agent view already displays frontend positive source-candidate reference witness `src/live.py::Worker` (class, not exact method). A fresh initial view after rerouting correctly displays `src/legacy.py::Worker`; exact live `tests` navigation loses the frontend path (negative evidence remains inadmissible). The full selected archive anchor, verification plan, selected relevance record and qualification fields remain equal across the edit: this really is a candidate-only positive reference locator change. The retained `post_change(view="agent")` response reports only path/generation change, and lists `verification-plan` and `verification-surface` as reused; it discloses neither change to the previously displayed alternate witness nor its new locator. The reverse reroute reproduces the omission. A green frontend test would no longer catch the live mutation. Reused plan means only the selected advisory plan; it never meant reuse of every alternate witness. This is a decision-relevant omission, not evidence that the underlying plan comparison was false.
+
+## Correction and boundary
+
+The existing native post-change owner compares positive source-reference locators in already returned verifier-candidate rows, separate from selected anchor/plan and selected qualification. The existing first-look positive locator projection is shared rather than reimplemented, preserving producer fields and its existing three-row display bound. No source reads are added, no verifier candidate ranking, selection, authority, mode, tool, or retention policy changes. `verification-candidate-reference-locators` is invalidated only when the compared positive locator observations differ. `verification_candidate_references` gives bounded before/after witnesses (up to three changed candidate paths, up to three positive source locators per endpoint, exact other-basis and changed-row omissions). A null endpoint means no positive locator in the bounded observation, not an absent relationship. The comparison explicitly excludes source/test revisions and admissible negative evidence, never returns a reused candidate-reference label, and gives no execution/sufficiency claim. The scope is returned task verifier candidates only; order-only changes are ignored. The same candidate-reference comparison is available in normal native JSON and focused agent text/structured content without replaying the full verification replacement.
+
+A candidate body-only/line-preserving comment edit changes test revision bytes but not the positive reference locator, so no additional delta or reuse label is emitted. A disappearing positive reference is represented by a null current endpoint with negative authority denied; the bound test exercises five candidate rows and five positive bases (three shown, two omitted at each level). A new source/test revision is not certified reusable by this locator-only comparison.
+
+## Actual entry-point qualification
+
+Python 3.11.18, package 0.39.1, official MCP SDK 2.2.0; source-managed editable package, two CPU cores 7,8. Four actual candidate/baseline receipts groups retained: 13 MCP calls each in an isolated stdio session, including initial/full native evidence, same-server retained forward/reverse/body-only post-change via the exact prior reference, and fresh task/test/source controls; plus two independent actual CLI saved-v5-packet comparisons each (plain native JSON and explicit text-presentation). Independent runtime oracle gives 12 pytest exits per producer, identical to the frozen oracle. The source fixture Git tree is recorded in the raw receipts, and actual raw SHA-256/byte identities are verified before analysis. One preliminary baseline source-observation request was rejected (`context_lines=3` outside the supported 0–1 range); retained here as a rejected harness request, corrected to context radius 1 and two explicit literals before final capture. No product behavior is inferred from that invalid request.
+
+- Actual base -> candidate forward/reverse native deltas differ **only** by the new optional comparison and its invalidation label. Selected plan and surface reuse unchanged, no replacement of the selected verification object. Both before and after bounded witnesses exactly match the proof scopes seen in fresh task evidence. The body-only native delta is byte-equivalent as a decoded native JSON object. The first-look/full verification objects are semantically identical across producer versions; fresh task packet/context identity varies across temporary repositories.
+- Both candidate/baseline CLI saved-packet native results and `--presentation text` native result portions decode identically to their corresponding SDK native results. The new witness is visible in the explicit presentation's verification group as observed evidence, not a fallback or unprojected field. Native CLI default stdout increases 744 -> 2,738 bytes; explicit presentation 7,322 -> 12,732 bytes (larger, not an unconditional compression claim). The focused SDK text equals the structured envelope minus only schema/native result, and its actual next-reference equals subsequent successful retained requests.
+- Baseline failing regression: 1/2 original new direct tests fail as expected; body-only control passes. Candidate 4/4 direct tests, 165 integrated affected tests pass, one service test deselected after reproducing the same native AF_UNIX `PermissionError: [Errno 1] Operation not permitted` on unmodified baseline. Full agent-preflight passes (portable hygiene, Ruff and format on 1,328 files, debt zero), and static type checks pass. No bypass attempted; hosted CI remains separate.
+
+## Conditional response cost (not host/model token claim)
+
+Exact actual payload bytes and `tiktoken==0.12.0` counts for both o200k/cl100k in `analysis.json`. First response overhead is real when the positive candidate locator changes; the unchanged-body control has the same 910-text/1,559-structured bytes in both producers. No claim is made about the proportion of cases where the old response would trigger a second request or the actual model-visible channel.
+
+| Reroute case | Old delta | Old extra fresh initial | New delta only | Conditional local o200k reduction |
+| --- | ---: | ---: | ---: | ---: |
+| SDK focused text | 270 tokens / 910 B | 609 / 2,382 | 558 / 2,163 | **36.5%** |
+| SDK structured envelope | 442 / 1,559 | 3,542 / 6,461 | 1,002 / 4,065 | **74.8%** |
+
+If the old follow-up instead required a full v5 packet (3,587 o200k tokens / 13,785 B), conditional savings are **85.5% text**, **75.1% structured**. Measured local comparison break-even per changed-witness event: avoiding the old fresh initial in about 47.3% text or 15.8% structured cases, or avoiding the full follow-up in about 8.0% text or 15.6% structured cases. Other useful follow-up facts may still justify another request. The new compact observation can remove a second round-trip *for this changed positive witness only*, not arbitrary full evidence. Source/task receipt SHA token counts may vary with random temporary context identities; exact counts are from retained raw messages, not an estimate of total session usage. No actual registered ChatGPT/Claude host is qualified, no voluntary choice, execution policy or token-quota claim.
+
+Replay `probe.py.txt PRODUCER_CHECKOUT OUTPUT.json` and `cli-probe.py.txt PRODUCER_CHECKOUT OUTPUT.json` using that producer's locked MCP/test `.venv` and `taskset` with two allowed CPUs. `analyze.py.txt` reads the four exact receipts from this directory and verifies hashes, oracle, native equality, retained references, semantic changes, and tokenizer counts; its output replays byte-identically in an isolated tiktoken environment. No live host or new release required.

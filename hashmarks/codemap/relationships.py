@@ -666,7 +666,12 @@ class TaskRelationshipsMixin:
         )
 
     def _observe_change_relationships(
-        self, query: str, *, max_depth: int = 4, limit_per_surface: int = 20
+        self,
+        query: str,
+        *,
+        max_depth: int = 4,
+        limit_per_surface: int = 20,
+        verification_references: Mapping[str, dict[str, object]] | None = None,
     ) -> ChangeRelationshipObservation:
         if TYPE_CHECKING:
             self = cast("RepositoryTasks", self)
@@ -685,4 +690,5 @@ class TaskRelationshipsMixin:
             adjacency,
             max_depth=max_depth,
             limit_per_surface=limit_per_surface,
+            verification_references=verification_references,
         )

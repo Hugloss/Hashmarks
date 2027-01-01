@@ -508,4 +508,5 @@ class TaskPostChangeDelta(TypedDict):
     semantic_relationships: NotRequired[Mapping[str, object]]
     previous_index_binding: NotRequired[str]
     semantic_invalidation: NotRequired[Mapping[str, object]]
+    verification_candidate_references: NotRequired[Mapping[str, object]]
     replacement: NotRequired[TaskPostChangeReplacement]

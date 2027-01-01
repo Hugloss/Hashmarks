@@ -317,7 +317,7 @@ Hashmarks intentionally exposes a small read-only repository-intelligence tool c
 
 | Tool | Purpose |
 | --- | --- |
-| `repository_context` | broad repository orientation: generation/freshness, languages, areas, and projects; not behavior ownership |
+| `repository_context` | broad orientation: generation/freshness, areas, imports, instruction/map locators, check-named root declarations; not behavior ownership or execution authority |
 | `find` | exact path/symbol lookup when the path or symbol name is already known |
 | `task_evidence` | first choice when behavior is described but its implementation path is unknown: locate owning file/function or ambiguity, source/next-read, relevant tests, and freshness; MCP defaults to the bounded lossless `initial` packet, while `result_mode="default"` requests complete v5 |
 | `change_impact` | bounded structural impact for caller-reported changed paths |
@@ -673,7 +673,8 @@ supplies the exact reference to pass unchanged to the next comparison.
 2. Inspect `structuredContent.view`, including `ownership`, `freshness`,
    ambiguity and omitted evidence. Read the indicated source if needed; edit
    using the consumer's own tools.
-3. `post_change({"task":"Inspect normalize_value behavior","changed_paths":["src/formatting.py"],"previous_evidence":<next_reference from step 1>,"view":"agent"})`
+3. Before any other request that advances the CodeMap generation, call
+   `post_change({"task":"Inspect normalize_value behavior","changed_paths":["src/formatting.py"],"previous_evidence":<next_reference from step 1>,"view":"agent"})`.
 4. After the next edit, pass the previous comparison's `next_reference`
    unchanged on the same server. No decoder, text parsing or extra task observation is needed.
 
@@ -689,7 +690,11 @@ itself does not carry the after-packet identity, so validating envelope shape
 and projection is not independent authentication of that identity. The server
 emits the exact after-packet identity and reference from the same observation
 and actual retention decision. References remain subject to native task,
-workspace and generation checks. Never pass the
+workspace and generation checks. For example, a successful `change_impact` after
+an edit can reconcile the changed generation and invalidate an earlier
+retained reference. A stale/foreign-evidence error is not a successful
+comparison: reacquire current task evidence rather than retrying the stale
+reference or assuming the earlier relationship is still current. Never pass the
 new envelope itself as `previous_evidence`; use `next_reference` or the original
 complete full v5 packet within the existing input bound. `view` is descriptive,
 not proof of absent repository facts or execution authority.
@@ -836,7 +841,18 @@ unresolved or non-reference bases. `candidate_rows_omitted` counts native
 candidate rows not shown. These are locators, not complete revision records;
 inspect the native packet for full basis evidence. A reference to a class is
 not a proven reference to a particular method. The witness does not change
-the selected verifier or resolve the edit owner. `display_qualified` requires
+the selected verifier or resolve the edit owner. A later `post_change` can
+report `verification-candidate-reference-locators` as invalidated, even when
+the selected `verification-surface` and `verification-plan` are reusable.
+`verification_candidate_references` compares returned positive candidate
+locators separately from those selected roles: up to three changed candidate
+paths, each with before/after samples of up to three reference-bearing source
+bases and exact omitted counts. A null endpoint means no positive locator in
+that bounded observation, not that the reference is absent from the repository.
+Source/test revisions, test behavior, and unobserved evidence are not compared
+by this locator summary; an unchanged or omitted comparison does not certify
+reuse. The focused text and structured agent view retain this native delta.
+`display_qualified` requires
 current freshness and the producer's completed ownership proof. An unresolved
 call keeps a null target. These displays confer neither repository absence nor
 test sufficiency. The readable initial text (including CLI `task-evidence --plain`)
@@ -978,6 +994,18 @@ Caller-visible Hashmarks tool failures use one compact `hashmarks.mcp-error.v1` 
 The classification is intentionally descriptive rather than prescriptive. Hashmarks labels what failed at its repository-intelligence boundary; it does not decide whether a host should retry, discard evidence, request new evidence, choose another semantic, or abort. In particular, bounded internal retry of known repository races remains an implementation detail. Only when that bounded window is exhausted does the caller receive `transient-race-exhausted`; the caller still owns the next action.
 
 Repository or generation binding mismatches are classified as `stale-or-foreign-evidence`. A previous packet whose continuity identity no longer matches the requested continuation is `continuity-mismatch`. Unsupported evidence semantics are `unsupported-semantic`. Shape, bounds, type, result-mode, and other request-validation failures remain `invalid-request`. These reason codes are part of the canonical MCP contract identity so hosts cannot qualify against an independently drifting error taxonomy.
+
+The orientation capsule's `frequent_dependency_targets` counts indexed import
+occurrences, not lexical calls or resolved dependencies. The bounded
+`instruction_files` and `repository_map_candidates` are admitted indexed path
+locators (map candidates use conventional map basenames); read the instruction
+contents before acting. `declared_check_candidates` observes check-like names
+in the source-visible root Makefile and package.json through the existing
+bounded syntax owners. Names and source revisions are evidence of authored
+syntax only, not executable targets, effective configuration, test selection
+or coverage. The per-list omission counts refer to the admitted, name-matched
+observations before projection; a missing row is not evidence of absence.
+Other manifests and nested build controls are not enumerated by this view.
 
 Tool selection is intentionally phase-specific rather than interchangeable: use `repository_context` for broad orientation, `find` when an exact path/symbol/name is already known, `task_evidence` when a behavior/task needs semantic localization or ownership evidence, and `change_impact` after explicit changed paths exist. `task_evidence` is deliberately stronger than raw text search for that semantic case: one bounded packet separates supporting retrieval from ownership authority, preserves ambiguity, carries source evidence or an exact next-read, selects verification evidence/plan, and reports freshness. These descriptions are exposed through the native MCP catalog so hosts can choose the existing semantic owner without a Hashmarks-owned planner or workflow layer.
 

@@ -1,0 +1,29 @@
+# Combined alternate verification witness requalification
+
+Integrated source checkpoint `270dffef4f59b9947d7020a045091b796ac6715b`,
+tree `c91347c8aedf9599924a23aea9d3279952604771`. Re-executed the exact
+frozen alternate-witness protocol from the sibling
+post-change-alternate-witness-20270101 report against the combined P3/P4/P5/P6/P7
+source. The 13 native SDK calls and two native CLI responses are retained.
+
+The independent original, mutation and restored archive/frontend exits
+matched all 12 expectations. When the alternate frontend test is rerouted
+from live to legacy, the selected archive anchor and existing plan remain
+reused, but the changed positive source reference locator is disclosed.
+The reverse change is also disclosed. The body-only control does not
+invent a changed locator or claim source revision equivalence.
+
+The SDK reroute and reverse text/structured responses remain 2,163/4,065
+bytes, respectively; the body-only response remains 910/1,559. All decoded
+non-identity data across all 13 calls are equal to the isolated candidate.
+Native CLI plain delta (2,738 B) and explicit text-presentation envelope
+(12,732 B) match the isolated candidate exactly. No new selection authority,
+runtime binding, completeness or test coverage is inferred.
+
+The combined affected suite returned 500 passes and one environment-only
+AF_UNIX socket startup failure (EPERM already reproduced and documented at
+the original baseline by the independent P5/post-change qualifications).
+No test was weakened. Full hosted qualification is required before merge.
+The isolated P2/P5/P7 conditional token comparisons remain exactly scoped;
+the same native payloads are available after integration. A true
+registered Claude/ChatGPT host and voluntary model choice remain unmeasured.

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "cli",
+    "bytes": 2373,
+    "normalized_bytes": 2346,
+    "normalized_sha256": "052513295d6facfe77165e90d615a178435e8f531afb165fa980f8e94f3bc559",
+    "wall_seconds": 0.44672893799997837,
+    "error": false
+  },
+  {
+    "name": "mcp-0-structured",
+    "bytes": 1750,
+    "normalized_bytes": 1723,
+    "normalized_sha256": "83362dc5aea92299d0ca9a3b8be48722c4d2ab255546b6928b15e9e32a430db2",
+    "wall_seconds": 0.04783172900010868,
+    "error": false
+  },
+  {
+    "name": "mcp-0-text",
+    "bytes": 1750,
+    "normalized_bytes": 1723,
+    "normalized_sha256": "83362dc5aea92299d0ca9a3b8be48722c4d2ab255546b6928b15e9e32a430db2",
+    "wall_seconds": 0.04783172900010868,
+    "error": false
+  },
+  {
+    "name": "mcp-1-structured",
+    "bytes": 1750,
+    "normalized_bytes": 1723,
+    "normalized_sha256": "83362dc5aea92299d0ca9a3b8be48722c4d2ab255546b6928b15e9e32a430db2",
+    "wall_seconds": 0.005135340999913751,
+    "error": false
+  },
+  {
+    "name": "mcp-1-text",
+    "bytes": 1750,
+    "normalized_bytes": 1723,
+    "normalized_sha256": "83362dc5aea92299d0ca9a3b8be48722c4d2ab255546b6928b15e9e32a430db2",
+    "wall_seconds": 0.005135340999913751,
+    "error": false
+  },
+  {
+    "name": "mcp-2-structured",
+    "bytes": 1750,
+    "normalized_bytes": 1723,
+    "normalized_sha256": "83362dc5aea92299d0ca9a3b8be48722c4d2ab255546b6928b15e9e32a430db2",
+    "wall_seconds": 0.004015085999981238,
+    "error": false
+  },
+  {
+    "name": "mcp-2-text",
+    "bytes": 1750,
+    "normalized_bytes": 1723,
+    "normalized_sha256": "83362dc5aea92299d0ca9a3b8be48722c4d2ab255546b6928b15e9e32a430db2",
+    "wall_seconds": 0.004015085999981238,
+    "error": false
+  },
+  {
+    "name": "mcp-3-structured",
+    "bytes": 1750,
+    "normalized_bytes": 1723,
+    "normalized_sha256": "83362dc5aea92299d0ca9a3b8be48722c4d2ab255546b6928b15e9e32a430db2",
+    "wall_seconds": 0.0036176379999233177,
+    "error": false
+  },
+  {
+    "name": "mcp-3-text",
+    "bytes": 1750,
+    "normalized_bytes": 1723,
+    "normalized_sha256": "83362dc5aea92299d0ca9a3b8be48722c4d2ab255546b6928b15e9e32a430db2",
+    "wall_seconds": 0.0036176379999233177,
+    "error": false
+  }
+]

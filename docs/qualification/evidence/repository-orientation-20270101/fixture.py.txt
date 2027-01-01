@@ -1,0 +1,34 @@
+"""Generate the exact independent public synthetic source fixture."""
+from pathlib import Path
+import subprocess
+import sys
+
+root = Path(sys.argv[1])
+root.mkdir(parents=True, exist_ok=True)
+files = {
+    "AGENTS.md": "Root instructions\n",
+    "src/AGENTS.override.md": "Nested instructions\n",
+    "docs/CODEMAP.md": "Architecture map\n",
+    "private/AGENTS.md": "Ignored private instructions\n",
+    ".hashmarks-context.toml": '[[rule]]\npattern = "private/**"\nvisibility = "deny"\n',
+    "src/owner.py": "def len(value): return 2\n",
+    "src/work.py": (
+        "from src.owner import len as local_len\nfrom json import loads\n"
+        "import collections\ndef observe(value):\n"
+        + "    str(value); dict(); len(value); local_len(value); loads(value)\n" * 50
+    ),
+    "Makefile": "# Test-looking comment:\nrun:\n\t@echo test\ncheck: run\n\t@echo check\ntest-unit:\n\t@echo test\n",
+    "pyproject.toml": '[tool.pytest.ini_options]\ntestpaths = ["tests"]\n',
+    "package.json": '{"scripts":{"test":"node --test","check:lint":"eslint .","start":"node server.js"}}\n',
+}
+for path, text in files.items():
+    member = root / path
+    member.parent.mkdir(parents=True, exist_ok=True)
+    member.write_text(text, encoding="utf-8", newline="")
+subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+subprocess.run(["git", "add", "."], cwd=root, check=True)
+subprocess.run(
+    ["git", "-c", "user.name=Example", "-c", "user.email=example@example.invalid",
+     "commit", "-qm", "fixture"],
+    cwd=root, check=True,
+)

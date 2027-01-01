@@ -11,13 +11,16 @@ from collections.abc import Iterator, Mapping, Sequence
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any
 
+from .codemap.verification_ownership import (
+    CANDIDATE_REFERENCE_DISPLAY_ROWS,
+    candidate_reference_locators,
+)
 from .evidence_presentation_text import encode_record
 
 if TYPE_CHECKING:
     from .evidence_presentation import _Projection
 
 _MAX_INITIAL_INLINE_TEXT_BYTES = 2048
-_REFERENCE_DISPLAY_ROWS = 3
 _NEXT_READ_TEXT_FIELDS = frozenset(
     {
         "reason",
@@ -509,44 +512,12 @@ def candidate_reference_samples(
     """Share the bounded source-candidate witness projection across readable views."""
     shown: dict[int, dict[str, object]] = {}
     for index, row in enumerate(rows):
-        bases = row.get("source_candidate_basis", [])
-        if not isinstance(bases, list):
-            continue
-        # Only disclose positive producer-bound reference witnesses here. The
-        # omitted count includes unresolved and other source candidates too.
-        references = [
-            basis
-            for basis in bases
-            if isinstance(basis, Mapping)
-            and (
-                basis.get("direct_reference") is True
-                or basis.get("indirect_reference") is True
-            )
-        ]
+        references, basis_count = candidate_reference_locators(row)
         if not references:
             continue
-        shown[index] = {
-            "shown": [
-                {
-                    key: basis[key]
-                    for key in (
-                        "path",
-                        "symbol",
-                        "scope",
-                        "start_line",
-                        "end_line",
-                        "ownership_authority",
-                        "reference_strength",
-                        "direct_reference",
-                        "indirect_reference",
-                    )
-                    if key in basis
-                }
-                for basis in references[:_REFERENCE_DISPLAY_ROWS]
-            ],
-            "omitted": len(bases) - min(len(references), _REFERENCE_DISPLAY_ROWS),
-        }
-        if len(shown) == _REFERENCE_DISPLAY_ROWS:
+        sample = references[:CANDIDATE_REFERENCE_DISPLAY_ROWS]
+        shown[index] = {"shown": sample, "omitted": basis_count - len(sample)}
+        if len(shown) == CANDIDATE_REFERENCE_DISPLAY_ROWS:
             break
     return shown
 
@@ -969,7 +940,7 @@ def _initial_selected_verification_text(relevance: Mapping[str, Any]) -> list[st
     ):
         names = selected.get(key)
         if isinstance(names, list) and names:
-            shown = names[:_REFERENCE_DISPLAY_ROWS]
+            shown = names[:CANDIDATE_REFERENCE_DISPLAY_ROWS]
             details[key] = {"shown": shown, "omitted": len(names) - len(shown)}
     payload = _initial_json_record(details)
     if len(payload.encode("utf-8")) > _MAX_INITIAL_INLINE_TEXT_BYTES:

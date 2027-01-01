@@ -1,0 +1,40 @@
+"""Replay the normalized receipts with the caller-supplied synthetic root prefix."""
+import base64
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import tiktoken
+
+root = Path(sys.argv[1])
+workspace_prefix = Path(sys.argv[2])
+encodings = {name: tiktoken.get_encoding(name) for name in ("o200k_base", "cl100k_base")}
+rows = []
+for corpus in ("fixture", "frozen"):
+    for stage in ("before", "after"):
+        metrics = json.loads((root / f"{stage}-{corpus}-metrics.json").read_text())
+        for row in metrics:
+            file = root / "blobs" / f'{row["normalized_sha256"]}.b64.txt'
+            raw = base64.b64decode(file.read_bytes())
+            assert hashlib.sha256(raw).hexdigest() == row["normalized_sha256"]
+            exact = raw.replace(b"<workspace>", str(workspace_prefix / corpus).encode())
+            token_counts = {
+                name: len(encoding.encode(exact.decode()))
+                for name, encoding in encodings.items()
+            }
+            rows.append({"corpus": corpus, "stage": stage, **row, **token_counts})
+    raw = (root / f"shell-{corpus}.txt").read_bytes()
+    rows.append(
+        {
+            "corpus": corpus,
+            "stage": "shell",
+            "name": "stdout",
+            "bytes": len(raw),
+            **{
+                name: len(encoding.encode(raw.decode()))
+                for name, encoding in encodings.items()
+            },
+        }
+    )
+print(json.dumps(rows, indent=2))

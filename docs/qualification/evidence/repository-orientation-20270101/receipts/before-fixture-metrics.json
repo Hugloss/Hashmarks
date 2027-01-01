@@ -1,0 +1,122 @@
+[
+  {
+    "name": "cli",
+    "bytes": 1581,
+    "normalized_bytes": 1569,
+    "normalized_sha256": "46ca8cfa565b4007d8204a59dbdfb638f51dcbe10c68ee1b81709992af77ac2a",
+    "wall_seconds": 4.6273209310000425,
+    "error": false
+  },
+  {
+    "name": "mcp-0-structured",
+    "bytes": 1057,
+    "normalized_bytes": 1045,
+    "normalized_sha256": "ca7f408cfa9f24829dbb3ea6c5c6aaebff3169fe66f5c87efa4a694e05f53e05",
+    "wall_seconds": 0.306209186999979,
+    "error": false
+  },
+  {
+    "name": "mcp-0-text",
+    "bytes": 1057,
+    "normalized_bytes": 1045,
+    "normalized_sha256": "ca7f408cfa9f24829dbb3ea6c5c6aaebff3169fe66f5c87efa4a694e05f53e05",
+    "wall_seconds": 0.306209186999979,
+    "error": false
+  },
+  {
+    "name": "mcp-1-structured",
+    "bytes": 1057,
+    "normalized_bytes": 1045,
+    "normalized_sha256": "ca7f408cfa9f24829dbb3ea6c5c6aaebff3169fe66f5c87efa4a694e05f53e05",
+    "wall_seconds": 0.02698107999998456,
+    "error": false
+  },
+  {
+    "name": "mcp-1-text",
+    "bytes": 1057,
+    "normalized_bytes": 1045,
+    "normalized_sha256": "ca7f408cfa9f24829dbb3ea6c5c6aaebff3169fe66f5c87efa4a694e05f53e05",
+    "wall_seconds": 0.02698107999998456,
+    "error": false
+  },
+  {
+    "name": "mcp-2-structured",
+    "bytes": 1057,
+    "normalized_bytes": 1045,
+    "normalized_sha256": "ca7f408cfa9f24829dbb3ea6c5c6aaebff3169fe66f5c87efa4a694e05f53e05",
+    "wall_seconds": 0.01571526099996845,
+    "error": false
+  },
+  {
+    "name": "mcp-2-text",
+    "bytes": 1057,
+    "normalized_bytes": 1045,
+    "normalized_sha256": "ca7f408cfa9f24829dbb3ea6c5c6aaebff3169fe66f5c87efa4a694e05f53e05",
+    "wall_seconds": 0.01571526099996845,
+    "error": false
+  },
+  {
+    "name": "mcp-3-structured",
+    "bytes": 1057,
+    "normalized_bytes": 1045,
+    "normalized_sha256": "ca7f408cfa9f24829dbb3ea6c5c6aaebff3169fe66f5c87efa4a694e05f53e05",
+    "wall_seconds": 0.004248592000010376,
+    "error": false
+  },
+  {
+    "name": "mcp-3-text",
+    "bytes": 1057,
+    "normalized_bytes": 1045,
+    "normalized_sha256": "ca7f408cfa9f24829dbb3ea6c5c6aaebff3169fe66f5c87efa4a694e05f53e05",
+    "wall_seconds": 0.004248592000010376,
+    "error": false
+  },
+  {
+    "name": "find-instructions-structured",
+    "bytes": 850,
+    "normalized_bytes": 850,
+    "normalized_sha256": "6765e51f237fdcec82118c40b9e27038960b0ea6068c4ef349099f81c7d0ccc9",
+    "wall_seconds": 0.031081083999993098,
+    "error": false
+  },
+  {
+    "name": "find-instructions-text",
+    "bytes": 850,
+    "normalized_bytes": 850,
+    "normalized_sha256": "6765e51f237fdcec82118c40b9e27038960b0ea6068c4ef349099f81c7d0ccc9",
+    "wall_seconds": 0.031081083999993098,
+    "error": false
+  },
+  {
+    "name": "find-map-structured",
+    "bytes": 851,
+    "normalized_bytes": 851,
+    "normalized_sha256": "9cca425ee5f0760013f92a765be78f7161720fd93d736919648d7c21ff9350ee",
+    "wall_seconds": 0.01960687199999711,
+    "error": false
+  },
+  {
+    "name": "find-map-text",
+    "bytes": 851,
+    "normalized_bytes": 851,
+    "normalized_sha256": "9cca425ee5f0760013f92a765be78f7161720fd93d736919648d7c21ff9350ee",
+    "wall_seconds": 0.01960687199999711,
+    "error": false
+  },
+  {
+    "name": "full-make-declarations-structured",
+    "bytes": 25716,
+    "normalized_bytes": 25716,
+    "normalized_sha256": "f5bd80917cd9b22fa740b17d3ae7ecff3b89a79b19ed0c69e07d671be49b044a",
+    "wall_seconds": 0.11943246399999907,
+    "error": false
+  },
+  {
+    "name": "full-make-declarations-text",
+    "bytes": 25716,
+    "normalized_bytes": 25716,
+    "normalized_sha256": "f5bd80917cd9b22fa740b17d3ae7ecff3b89a79b19ed0c69e07d671be49b044a",
+    "wall_seconds": 0.11943246399999907,
+    "error": false
+  }
+]

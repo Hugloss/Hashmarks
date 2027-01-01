@@ -1,0 +1,50 @@
+"""Independent native CLI saved-packet and text-presentation control."""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import zlib
+
+root = Path(sys.argv[1]).resolve()
+out = Path(sys.argv[2]).resolve()
+protocol = json.loads((Path(__file__).parent / 'protocol.json').read_text())
+fixture = json.loads((Path(__file__).parent.parent / 'decision-evidence-first-look-20261231' / 'fixture.json').read_text())
+env = {**os.environ, 'PYTHONDONTWRITEBYTECODE':'1', 'HASHMARKS_NO_UPDATE_CHECK':'1'}
+assert len(os.sched_getaffinity(0)) == 2
+hm = root / '.venv/bin/hashmarks'
+
+
+def run(cmd,repo):
+    p = subprocess.run(cmd,cwd=repo,env=env,capture_output=True,timeout=120)
+    assert p.returncode == 0, (p.returncode,p.stdout,p.stderr)
+    return p.stdout
+
+
+def record(raw):
+    return {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'raw_zlib_base64':base64.b64encode(zlib.compress(raw,9)).decode()}
+
+
+def one(root,format):
+    repo = root/format
+    repo.mkdir()
+    for path, body in fixture.items():
+        dst = repo/path
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        dst.write_text(body)
+    run(['git','init','-q'],repo)
+    run(['git','add','.'],repo)
+    run(['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','Fixture'],repo)
+    state = root/(format+'-state')
+    prefix = [str(hm),'--workspace',str(repo),'--state-dir',str(state)]
+    run([*prefix,'map','sync'],repo)
+    previous = root/(format+'-previous.json')
+    previous.write_bytes(run([*prefix,'task-evidence',protocol['task'],'--result-mode','default','--presentation','none'],repo))
+    (repo/protocol['changed_path']).write_text(protocol['reroute'])
+    return record(run([*prefix,'post-change',protocol['task'],'--changed',protocol['changed_path'],'--previous-evidence',str(previous),'--presentation',format],repo))
+
+with tempfile.TemporaryDirectory(prefix='hashmarks-post-change-cli-') as tmp:
+    out.write_text(json.dumps({format:one(Path(tmp),format) for format in ('none','text')},indent=2)+'\n')

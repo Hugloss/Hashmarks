@@ -518,9 +518,13 @@ or API compatibility verdict.
 In `hashmarks.task-change-impact.v1`, a row with `via=reverse-impact` reports
 the minimum `depth` observed for that role and path across the bounded
 changed-root observations. The producer merges reverse routes by depth and
-path before applying the shared surface cap. The `changed` list retains the
-caller's order. Bounds and visibility can omit other routes, so this depth
-does not establish the shortest route in the whole repository.
+path before applying the shared surface cap. Verification is displayed first
+in `change_impact` (the native surface order and structured/readable presentation
+families); JSON object key order is not authority. A qualified changed-function
+reference may break a same-depth verification tie as described below. The
+`changed` list retains the caller's order. Bounds and visibility can omit other
+routes, so this depth does not establish the shortest route in the whole
+repository.
 
 When a task owner chain also reaches the same row, `via=task-owner-path`,
 `depth` and `relation` describe the owner chain. The optional positive
@@ -543,12 +547,23 @@ roots, the adjacency row omits `relation`.
 The existing `change_impact` owner can optionally include
 `changed_line_evidence`, with individually source-revision-bound spans,
 bounded symbol intersection rows, exact direct-relationship follow-up
-arguments, unresolved cases, and hard coverage limits. This **does not**
-re-rank or change its existing `surfaces` (owner-path/verification/contract
-observations), and never asserts that a syntactically overlapping symbol is
-behaviorally impacted. It also does not produce a new test-coverage claim.
-A missing symbol overlap, even on a current indexed member, is *not*
-negative evidence about runtime behavior or semantic relationships.
+arguments, unresolved cases, and hard coverage limits. This never asserts that
+a syntactically overlapping symbol is behaviorally impacted and does not
+produce a test-coverage claim. There is one bounded positive ordering effect:
+for one reported changed Python member, a current explicit span intersecting
+one uniquely indexed top-level function from the task observation may compose
+with an existing source-qualified `reachable-symbol-use` verifier candidate.
+If another observed test at the same reverse distance has no such positive
+witness, the qualified path precedes it before the surface cap. The optional
+`changed_symbol_reference` record names the target and exact changed-line
+pointer, verifier revision and existing reference strength, with coverage
+`not-asserted`. It does not change the selected verifier, claim complete
+reference coverage, or let a farther path displace a nearer reverse path.
+No explicit/qualified span, file/class/nested ownership, repeated declarations,
+multiple changed members, unresolved source or mere import do not supply this
+ordering witness. A missing witness or symbol overlap, even on a current
+indexed member, is not negative evidence about runtime behavior or semantic
+relationships.
 
 The agent-native `source` projection has a stable native pointer to
 `/changed_line_evidence`; native and compact conformance share the same

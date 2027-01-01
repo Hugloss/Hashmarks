@@ -1,0 +1,45 @@
+"""One fixed read-only lexical orientation alternative; not a model trial."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+out = Path(sys.argv[2])
+commands = [
+    [
+        "rg",
+        "--files",
+        "--hidden",
+        "-g",
+        "AGENTS.md",
+        "-g",
+        "AGENTS.override.md",
+        "-g",
+        "CODEMAP.md",
+        "-g",
+        "code-map.md",
+        "-g",
+        "repository-map.md",
+        "-g",
+        "repo-map.md",
+    ],
+    [
+        "rg",
+        "-n",
+        r"^[^#\t ]*(check|test|lint|verify|format|typecheck|preflight)[^ ]*:",
+        "Makefile",
+    ],
+]
+if (root / "package.json").is_file():
+    commands.append(["rg", "-n", '"scripts"', "package.json"])
+rows = []
+all_stdout = b""
+for command in commands:
+    result = subprocess.run(command, cwd=root, capture_output=True)
+    rows.append(
+        {"argv": command, "exit": result.returncode, "stdout_bytes": len(result.stdout)}
+    )
+    all_stdout += result.stdout
+(out / f"shell-{root.name}.txt").write_bytes(all_stdout)
+(out / f"shell-{root.name}-metrics.json").write_text(json.dumps(rows, indent=2) + "\n")

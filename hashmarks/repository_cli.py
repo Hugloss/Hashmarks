@@ -65,6 +65,7 @@ def _print_operation(
     _print(
         output,
         compact=compact or presentation in {"compact", "text"},
+        sort_keys=operation != "change_impact",
         printable_unicode=(operation == "context" and compact)
         or _python_source_output(operation, cast("dict[str, object]", value)),
     )

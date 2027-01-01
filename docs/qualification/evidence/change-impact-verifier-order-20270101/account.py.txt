@@ -1,0 +1,149 @@
+"""Verify exact receipt hashes and count response tokens (tiktoken 0.12.0)."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import tiktoken
+
+ROOT = Path(__file__).parent
+
+
+def load(name):
+    return json.loads((ROOT / name).read_text())
+
+
+def verify(value):
+    if isinstance(value, dict):
+        if set(value) == {"utf8", "bytes", "sha256"}:
+            raw = value["utf8"].encode()
+            assert len(raw) == value["bytes"]
+            assert hashlib.sha256(raw).hexdigest() == value["sha256"]
+        else:
+            for item in value.values():
+                verify(item)
+    elif isinstance(value, list):
+        for item in value:
+            verify(item)
+
+
+def count(encoding, receipt):
+    return len(encoding.encode(receipt["utf8"], disallowed_special=()))
+
+
+def native(artifact, label):
+    cli = json.loads(artifact["cli"][label]["packet"]["utf8"])
+    observed = artifact["mcp"]["calls"][label]
+    assert (
+        cli
+        == json.loads(observed["text"]["utf8"])
+        == json.loads(observed["structured"]["utf8"])
+    )
+    return cli
+
+
+def verify_semantics(base, candidate):
+    for artifact in (base, candidate):
+        for mode in ("no_span", "span", "span_text"):
+            native(artifact, mode)
+        assert artifact["mutation_oracle"] == {
+            "original": {"tests/test_a_file.py": 0, "tests/test_z_use.py": 0},
+            "mutant": {"tests/test_a_file.py": 0, "tests/test_z_use.py": 1},
+            "restored": {"tests/test_a_file.py": 0, "tests/test_z_use.py": 0},
+        }
+    assert native(base, "no_span") == native(candidate, "no_span")
+    before, after = native(base, "span"), native(candidate, "span")
+    assert next(iter(after["surfaces"])) == "verification"
+    witness, other = after["surfaces"]["verification"]
+    assert witness["path"] == "tests/test_z_use.py"
+    assert other["path"] == "tests/test_a_file.py"
+    assert witness["reverse_depth"] == other["depth"] == 1
+    assert witness.pop("changed_symbol_reference")["target"] == "src/owner.py::price"
+    after["surfaces"]["verification"] = [other, witness]
+    assert before == after
+    assert (
+        native(candidate, "span_text")["presentation"]["groups"][0]["family"]
+        == "verification"
+    )
+    assert (
+        base["optional_projection"]["catalog"]
+        == candidate["optional_projection"]["catalog"]
+    )
+    assert (
+        base["optional_projection"]["calls"]
+        == candidate["optional_projection"]["calls"]
+    )
+
+
+def compare(base, candidate):
+    fields = {
+        "cli": (base["cli"], candidate["cli"], "packet"),
+        "mcp_text": (base["mcp"]["calls"], candidate["mcp"]["calls"], "text"),
+        "mcp_structured": (
+            base["mcp"]["calls"],
+            candidate["mcp"]["calls"],
+            "structured",
+        ),
+    }
+    result = {
+        "tiktoken": tiktoken.__version__,
+        "metrics": {},
+        "conditional": {},
+        "catalog": {},
+    }
+    assert base["fixture_tree"] == candidate["fixture_tree"]
+    assert base["mutation_oracle"] == candidate["mutation_oracle"]
+    assert base["mcp"]["catalog"] == candidate["mcp"]["catalog"]
+    assert base["mcp"]["instructions"] == candidate["mcp"]["instructions"]
+    for channel, (before, after, key) in fields.items():
+        metrics = result["metrics"][channel] = {}
+        for label in before:
+            previous, following = before[label][key], after[label][key]
+            metrics[label] = {
+                "bytes_before": previous["bytes"],
+                "bytes_after": following["bytes"],
+            }
+            for name in ("o200k_base", "cl100k_base"):
+                encoding = tiktoken.get_encoding(name)
+                metrics[label][name] = [
+                    count(encoding, previous),
+                    count(encoding, following),
+                ]
+        conditional = result["conditional"][channel] = {}
+        for name in ("o200k_base", "cl100k_base"):
+            before_span, after_span = metrics["span"][name]
+            followup = metrics["full_followup"][name][0]
+            conditional[name] = {
+                "first_only_overhead": after_span - before_span,
+                "baseline_span_plus_full": before_span + followup,
+                "candidate_span_only": after_span,
+                "conditional_reduction_percent": round(
+                    100 * (1 - after_span / (before_span + followup)), 3
+                ),
+                "break_even_avoided_followup_percent": round(
+                    100 * (after_span - before_span) / followup, 3
+                ),
+            }
+    for label, receipt in {
+        "default_tools": base["mcp"]["catalog"],
+        "default_instructions": base["mcp"]["instructions"],
+        "optional_tests_entry": base["optional_projection"]["tests_catalog_entry"],
+        "selected_change_impact_plus_tests": base["optional_projection"]["catalog"],
+        "optional_tests_example": base["optional_projection"]["calls"]["tests"]["text"],
+    }.items():
+        result["catalog"][label] = {
+            "bytes": receipt["bytes"],
+            **{
+                name: count(tiktoken.get_encoding(name), receipt)
+                for name in ("o200k_base", "cl100k_base")
+            },
+        }
+    return result
+
+
+if __name__ == "__main__":
+    before, after = load("baseline.json"), load("candidate.json")
+    verify(before)
+    verify(after)
+    verify_semantics(before, after)
+    print(json.dumps(compare(before, after), indent=2, sort_keys=True))

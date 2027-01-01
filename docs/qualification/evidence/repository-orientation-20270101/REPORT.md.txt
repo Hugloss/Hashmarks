@@ -1,0 +1,146 @@
+# Repository orientation for a first coding-agent decision
+
+## Baseline and boundary
+
+Baseline: Hashmarks main `1f82f1ef418b71ce69222c528cf3a6141e8a1104`,
+tree `cbd51e754f98c0c3bcecddb9ef31502e1c1d7a8e`. Linux,
+CPython 3.11.18, installed official MCP SDK 2.2.0 and locked syntax
+providers. The source-managed CLI and SDK stdio producer ran on two
+logical CPUs (affinity 0,1). The two observed workspaces are an independent
+Git synthetic fixture (recipe included) and a Git archive of that exact
+public baseline. The latter had 1,605 indexed files, 17,635 symbols, 194,047
+edges, 2,532,191 lexical occurrences, and zero parse errors in this run.
+Neither corpus included an actual private project.
+
+The broad capsule's original frequent dependency list counted every
+lexical edge target, including `str` 20,588, `dict` 6,309, and
+`len` 3,476 in the frozen archive. The synthetic fixture independently
+reproduced 50 each for bare builtin spellings, alongside the actual
+`src.owner.len` and `json.loads` import declarations. The root
+instruction/map locators and check names were not returned.
+
+The correction stays under RepositoryContext, the existing source policy,
+index and Make/npm syntax owners. It does not choose commands, tests,
+implementation paths or instruction precedence. The frequent dependency
+field now counts top indexed import target occurrences only. These are
+authored import spellings, not proof of resolved targets or runtime
+dependencies. Explicit builtin imports are not silently erased, and
+real local/external imports remain. The full graph/search tools are
+unchanged.
+
+The additive locators expose at most eight admitted indexed instruction
+files and eight map-basename candidates, with exact omitted counts for
+eligible observed paths. They do not prove complete discovery or document
+meaning, and do not replace reading instructions. The observed root
+Makefile and package.json use the existing bounded syntax readers to
+project names matching check/test/lint/verify/format/typecheck/preflight
+cues (including the plural tests) up to eight names per file, with
+source-member revision and bounded omissions. These names are authored
+syntax only; effective configuration, runnability, verification coverage,
+and absence are not claimed. Source-denied and unindexed paths do not
+become named evidence. Unsupported/custom Make syntax, malformed JSON,
+outline-only source, and an indexed/source revision mismatch abstain
+from supplying check names. Other ecosystem or nested build controls are
+not enumerated by this view.
+
+The native repository-capsule.v1 schema, tool catalog, request selectors,
+structured/text mirror, and CLI parity remain. Existing explicit
+presentation formats also project the new locators and qualifications.
+No host/model behavior is inferred.
+
+## Actual response measurements
+
+Each row describes a successful actual native CLI process and four
+native SDK stdio calls on an already-indexed corpus. The text and compact
+structured channels matched as decoded objects and each other in bytes.
+There were no differences between the four same-stage orientation
+payloads. The 47 measured packet/channel rows share 14 exact normalized
+payload blobs, retained once each by SHA-256 as reversible base64 text
+with all per-call records and final-candidate replay observations. Stage-relative workspace path
+spellings were normalized in the retained receipts; actual bytes and local-token counts were measured
+before that normalization (the synthetic path can be restored by the
+replay). Tokenizers are tiktoken 0.12.0, o200k_base and cl100k_base;
+these are local channel counts, not actual ChatGPT, Claude or session
+tokens.
+
+| Corpus and channel | Baseline bytes | Candidate bytes | o200k baseline → candidate | cl100k baseline → candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Synthetic native MCP text/structured | 1,057 | 1,735 | 272 → 463 | 267 → 452 |
+| Frozen native MCP text/structured | 1,403 | 2,238 | 365 → 549 | 359 → 540 |
+| Synthetic CLI stdout | 1,581 | 2,358 | 493 → 722 | 491 → 719 |
+| Frozen CLI stdout | 2,115 | 3,145 | 654 → 909 | 651 → 907 |
+
+**Negative result:** this richer first response is not smaller in isolation.
+The review's approximately 10 KB orientation response was not reproduced
+on the selected archive (no project nodes/edges in this observation).
+Do not claim a universal default size reduction. The unqualified
+single-response size target and actual host exposure remain separate.
+
+The narrower question is whether the new first response contains the
+facts that would otherwise require extra native requests. For the
+independent synthetic fixture, the old first capsule plus actual native
+`find AGENTS.md`, `find CODEMAP.md`, and full Make declaration discovery
+returned 28,474 bytes and 8,469/8,153 local tokens; the richer first capsule
+returns 1,735 bytes and 463/452 tokens. This is 94.5% fewer o200k tokens
+**conditional on all three follow-ups otherwise being necessary for the
+displayed name/path facts**, not a substitute for the full declaration
+packet when its other facts are needed. The two locator requests alone
+would have produced 2,758 bytes combined with the old first response,
+726/713 tokens; the richer first response is 36.2% fewer o200k tokens
+under that narrower condition.
+
+In the frozen archive, first capsule plus the two locator requests was
+9,622 bytes and 2,589/2,564 tokens; the richer first capsulates these
+paths in 2,238 bytes and 549/540 tokens (78.8% fewer o200k). The full
+existing Make declaration request separately failed at its group bound;
+that error is retained, not counted as lost evidence or savings. The
+root Makefile names still appear in the candidate's bounded first view,
+including check, format, lint, test, typecheck and agent-preflight; 26
+further matching names were omitted.
+
+**Negative shell control:** fixed targeted read-only rg queries emitted
+179 bytes and 58/57 local tokens (synthetic) or 741 bytes and 222/223
+tokens (frozen). These are much smaller than the full candidate capsule,
+but they do not have the same topology, policy, source-revision,
+freshness or scope information. The synthetic shell output includes the
+denied locator decoy; the capsule excludes that locator. No universal
+token advantage over targeted plain search, actual agent choice, or
+model correctness improvement follows.
+
+Wall times are retained per call. Several independent coding/test jobs
+were sharing the host, so the descriptive timings are not a controlled
+latency qualification. The changed SQL uses the existing partial import
+path index rather than creating storage. The naive import filter chose
+the all-target index on this corpus; the measured query-plan control
+compares identical import rows with the existing import index selected.
+Seven interleaved SQLite query observations had descriptive medians of
+36.4 ms for the old all-target aggregate, 365.5 ms for the naive import
+filter and 30.5 ms for the same filtered rows using the existing partial
+import path index. This prevents a demonstrated inefficient query plan;
+it is not a full-request latency claim.
+
+## Verification and replay
+
+Five initial regressions all failed against the exact baseline, then
+passed on the candidate. A final custom Make recipe-boundary negative
+and an existing regression's no-reconcile revision mismatch control
+further guard against inventing check names. Candidate affected test
+run: 291 passed. Final orientation/presentation subset: 15 passed.
+Canonical Ruff preflight, file size and debt checks: clean, zero debt.
+Targeted ty/Pyright: clean. Additional architecture/control runs are
+listed in the retained test summary.
+
+To reproduce, use the baseline source checkout and final candidate with
+their respective project environments, create the independent fixture
+with fixture.py.txt and use git archive of the pinned baseline for
+`frozen` (not the changing producer tree). Keep index/cache/receipts
+outside both observed workspaces. Run replay.py.txt with arguments
+WORKSPACE STATE_DIR RECEIPT_DIR before|after using each producer and
+two-core affinity. The program checks CLI/native structured/text semantic
+parity and retains each observed payload, errors and lengths; before
+also performs the locator and declaration requests. Run shell_probe.py.txt
+with WORKSPACE RECEIPT_DIR. token_accounting.py.txt validates normalized
+receipt hashes and replays token counts with the caller-supplied original
+synthetic workspace prefix; changing that spelling changes a few tokens.
+No model/provider calls or repo execution were performed. The fixture
+tests do not establish deployment host exposure or voluntary adoption.

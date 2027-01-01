@@ -1,0 +1,198 @@
+"""Run exact installed CLI and official MCP stdio against a fresh synthetic repo.
+
+Usage: taskset -c <two available cores> .venv/bin/python probe.py.txt RECEIPT
+The command writes only temporary source/state, not the Hashmarks checkout.
+"""
+
+import asyncio
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+FILES = {
+    "src/owner.py": "def price():\n    return 17\n\ndef unrelated():\n    return 3\n",
+    "src/consumer.py": "from src.owner import price\n\ndef consumer():\n    return price()\n",
+    "tests/test_a_file.py": "import src.owner\n\ndef test_other():\n    assert src.owner.unrelated() == 3\n",
+    "tests/test_z_use.py": "from src.owner import price as selected\n\ndef test_price():\n    assert selected() == 17\n",
+    "pyproject.toml": "[tool.pytest.ini_options]\npythonpath = ['.']\n",
+}
+TASK = "price"
+CHANGED = ["src/owner.py"]
+SPAN = [{"path": CHANGED[0], "start_line": 2, "end_line": 2}]
+
+
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def receipt(text):
+    return {
+        "bytes": len(text.encode()),
+        "sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "utf8": text,
+    }
+
+
+def cli(repo, state, mode, span, full=False):
+    args = [
+        str(Path(sys.executable).with_name("hashmarks")),
+        "--workspace",
+        str(repo),
+        "--state-dir",
+        str(state),
+    ]
+    if full:
+        args += ["task-evidence", TASK, "--result-mode", "default"]
+    else:
+        args += ["change-impact", TASK, "--changed", CHANGED[0], "--presentation", mode]
+        if span:
+            args += ["--changed-line-span", "src/owner.py:2:2"]
+    started = time.monotonic()
+    run = subprocess.run(
+        args,
+        capture_output=True,
+        check=True,
+        text=True,
+        env={**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"},
+    )
+    return {"wall_seconds": time.monotonic() - started, "packet": receipt(run.stdout)}
+
+
+async def mcp(repo, state, selected=False):
+    args = ["mcp", "--workspace", str(repo), "--state-dir", str(state)]
+    if selected:
+        args += ["--tool", "change_impact", "--tool", "tests"]
+    server = StdioServerParameters(
+        command=str(Path(sys.executable).with_name("hashmarks")),
+        args=args,
+        env={**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"},
+    )
+    async with stdio_client(server, errlog=sys.stderr) as (read, write):
+        async with ClientSession(read, write) as session:
+            init = await session.initialize()
+            tools = await session.list_tools()
+            catalog = [
+                tool.model_dump(by_alias=True, exclude_none=True)
+                for tool in tools.tools
+            ]
+            output = {
+                "catalog": receipt(compact(catalog)),
+                "instructions": receipt(init.instructions or ""),
+                "calls": {},
+            }
+            if selected:
+                output["tests_catalog_entry"] = receipt(
+                    compact(next(tool for tool in catalog if tool["name"] == "tests"))
+                )
+                args = {"query": CHANGED[0]}
+                result = await session.call_tool("tests", args)
+                assert not result.is_error
+                output["calls"]["tests"] = {
+                    "text": receipt(result.content[0].text),
+                    "structured": receipt(compact(result.structured_content)),
+                }
+                return output
+            for label, kwargs in {
+                "no_span": {},
+                "span": {"changed_line_spans": SPAN},
+                "span_text": {"changed_line_spans": SPAN, "presentation": "text"},
+            }.items():
+                started = time.monotonic()
+                result = await session.call_tool(
+                    "change_impact", {"task": TASK, "changed_paths": CHANGED, **kwargs}
+                )
+                assert not result.is_error
+                output["calls"][label] = {
+                    "wall_seconds": time.monotonic() - started,
+                    "text": receipt(result.content[0].text),
+                    "structured": receipt(compact(result.structured_content)),
+                }
+            started = time.monotonic()
+            result = await session.call_tool(
+                "task_evidence", {"task": TASK, "result_mode": "default"}
+            )
+            assert not result.is_error
+            output["calls"]["full_followup"] = {
+                "wall_seconds": time.monotonic() - started,
+                "text": receipt(result.content[0].text),
+                "structured": receipt(compact(result.structured_content)),
+            }
+            return output
+
+
+def run():
+    assert len(os.sched_getaffinity(0)) == 2
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work)
+        repo = root / "fixture"
+        for name, source in FILES.items():
+            file = repo / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(source)
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+        tree = subprocess.check_output(
+            ["git", "-C", str(repo), "write-tree"], text=True
+        ).strip()
+        base = {
+            "schema": "qualification.change-impact-verifier-order.v1",
+            "fixture": FILES,
+            "fixture_tree": tree,
+            "cli": {},
+            "mcp": {},
+            "mutation_oracle": {},
+        }
+        for label, mode, span in [
+            ("no_span", "none", False),
+            ("span", "none", True),
+            ("span_text", "text", True),
+        ]:
+            base["cli"][label] = cli(repo, root / "cli-state", mode, span)
+        base["cli"]["full_followup"] = cli(
+            repo, root / "cli-state", "none", False, full=True
+        )
+        base["mcp"] = asyncio.run(mcp(repo, root / "mcp-state"))
+        base["optional_projection"] = asyncio.run(
+            mcp(repo, root / "optional-state", selected=True)
+        )
+        for phase in ("original", "mutant", "restored"):
+            # New directory per observation: CPython timestamp-based caches
+            # cannot reuse bytecode for the same-size same-second mutation.
+            oracle_repo = root / phase
+            for name, source in FILES.items():
+                file = oracle_repo / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(source)
+            owner = oracle_repo / CHANGED[0]
+            owner.write_text(
+                FILES[CHANGED[0]].replace("17", "19")
+                if phase == "mutant"
+                else FILES[CHANGED[0]]
+            )
+            status = {}
+            for test in ("tests/test_a_file.py", "tests/test_z_use.py"):
+                p = subprocess.run(
+                    [sys.executable, "-m", "pytest", "-q", test],
+                    cwd=oracle_repo,
+                    capture_output=True,
+                    text=True,
+                    env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                )
+                status[test] = p.returncode
+            base["mutation_oracle"][phase] = status
+        assert owner.read_text() == FILES[CHANGED[0]]
+        Path(sys.argv[1]).write_text(
+            json.dumps(base, ensure_ascii=False, indent=2) + "\n"
+        )
+
+
+if __name__ == "__main__":
+    run()

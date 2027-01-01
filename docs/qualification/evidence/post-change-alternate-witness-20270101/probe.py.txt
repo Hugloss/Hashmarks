@@ -1,0 +1,106 @@
+"""Probe selected-plan reuse with an independent alternate-verifier mutation oracle."""
+import asyncio
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import zlib
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+root = Path(sys.argv[1]).resolve()
+out = Path(sys.argv[2]).resolve()
+protocol = json.loads((Path(__file__).parent / 'protocol.json').read_text())
+fixture = json.loads((Path(__file__).parent.parent / 'decision-evidence-first-look-20261231' / 'fixture.json').read_text())
+env = {**os.environ, 'PYTHONDONTWRITEBYTECODE':'1', 'HASHMARKS_NO_UPDATE_CHECK':'1'}
+assert len(os.sched_getaffinity(0)) == 2
+hm = root / '.venv/bin/hashmarks'
+changed_path = protocol['changed_path']
+task = protocol['task']
+args = {'task':task}
+records = {}
+
+
+def run(cmd, repo, *, check=True):
+    p = subprocess.run(cmd, cwd=repo, env=env, capture_output=True, timeout=120)
+    if check:
+        assert p.returncode == 0, (p.returncode, p.stdout, p.stderr)
+    return p
+
+
+def init(repo):
+    repo.mkdir()
+    for path, body in fixture.items():
+        dst = repo / path
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(body)
+    run(['git','init','-q'],repo)
+    run(['git','add','.'],repo)
+    run(['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','Fixture'],repo)
+    return run(['git','rev-parse','HEAD^{tree}'],repo).stdout.decode().strip()
+
+
+def raw_record(content):
+    return {'bytes':len(content),'sha256':hashlib.sha256(content).hexdigest(),'raw_zlib_base64':base64.b64encode(zlib.compress(content,9)).decode()}
+
+
+def oracle(repo, variant, expected):
+    values = []
+    for path in ('tests/test_archive.py','tests/test_frontend.py'):
+        p = run([sys.executable,'-m','pytest','-q','--tb=no','-p','no:cacheprovider',path],repo,check=False)
+        values.append(p.returncode)
+    assert values == expected, (variant, values)
+    return values
+
+
+async def sdk(repo,state):
+    params = StdioServerParameters(command=str(hm),cwd=repo,env=env,args=['--workspace',str(repo),'--state-dir',str(state),'mcp','--tool','task_evidence','--tool','post_change','--tool','tests','--tool','source_observation'])
+    async with stdio_client(params,errlog=sys.stderr) as (read,write):
+        async with ClientSession(read,write,read_timeout_seconds=120) as client:
+            await client.initialize()
+            async def call(label,tool,data):
+                t=time.monotonic()
+                r=await client.call_tool(tool,data,read_timeout_seconds=120)
+                elapsed=time.monotonic()-t
+                assert not r.is_error,(tool,data,r)
+                records[label]={'tool':tool,'args':data,'seconds':elapsed,'text':raw_record(r.content[0].text.encode()),'structured':raw_record(json.dumps(r.structured_content,ensure_ascii=False,separators=(',',':')).encode())}
+                return r.structured_content
+            first=await call('before-agent','task_evidence',{**args,'view':'agent'})
+            await call('before-full','task_evidence',{**args,'result_mode':'default'})
+            await call('before-tests','tests',{'query':'src/live.py','result_mode':'navigation','max_depth':3,'limit':8})
+            (repo/changed_path).write_text(protocol['reroute'])
+            reroute=await call('reroute-delta','post_change',{**args,'view':'agent','changed_paths':[changed_path],'previous_evidence':first['next_reference']})
+            await call('reroute-agent','task_evidence',{**args,'view':'agent'})
+            await call('reroute-full','task_evidence',{**args,'result_mode':'default'})
+            await call('reroute-tests','tests',{'query':'src/live.py','result_mode':'navigation','max_depth':3,'limit':8})
+            await call('reroute-source','source_observation',{'paths':[changed_path],'literal':['from src.legacy import Worker as Current',"is False"],'result_mode':'literals','context_lines':1})
+            (repo/changed_path).write_text(fixture[changed_path])
+            reverse=await call('reverse-delta','post_change',{**args,'view':'agent','changed_paths':[changed_path],'previous_evidence':reroute['next_reference']})
+            await call('reverse-agent','task_evidence',{**args,'view':'agent'})
+            await call('reverse-full','task_evidence',{**args,'result_mode':'default'})
+            (repo/changed_path).write_text(protocol['body_only_control'])
+            await call('body-delta','post_change',{**args,'view':'agent','changed_paths':[changed_path],'previous_evidence':reverse['next_reference']})
+            await call('body-full','task_evidence',{**args,'result_mode':'default'})
+
+with tempfile.TemporaryDirectory(prefix='hashmarks-post-change-fixture-') as tmp:
+    work=Path(tmp)
+    oracle_repo=work/'oracle'
+    tree=init(oracle_repo)
+    outcomes={}
+    for variant, body in [('before',fixture[changed_path]),('reroute',protocol['reroute'])]:
+        (oracle_repo/changed_path).write_text(body)
+        src=oracle_repo/protocol['mutation']['file']
+        for condition, source in [('original',fixture[protocol['mutation']['file']]),('mutant',fixture[protocol['mutation']['file']].replace(protocol['mutation']['before'],protocol['mutation']['after'])),('restored',fixture[protocol['mutation']['file']])]:
+            src.write_text(source)
+            label=variant+'_'+condition
+            outcomes[label]=oracle(oracle_repo,label,protocol['oracle'][label])
+    observed=work/'observed'
+    assert init(observed)==tree
+    asyncio.run(sdk(observed,work/'state'))
+    out.write_text(json.dumps({'fixture_tree':tree,'affinity':sorted(os.sched_getaffinity(0)),'oracle':outcomes,'receipts':records},indent=2)+'\n')
+    print(len(records),'native receipts;',sum(len(x) for x in outcomes.values()),'pytest exits')

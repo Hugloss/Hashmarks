@@ -1,0 +1,32 @@
+# Combined verification-first and orientation evidence: P5/P7
+
+Integrated source checkpoint `ccde65cb7cf9653656215faa4d3e9131664d12d0`,
+tree `8fdf22373ca54cb6c26a3ec5813aa64db1003e12`. The P5 and P7
+isolated reports retain exact independent baseline and candidate receipts,
+including negative size, shell-cost, and mutation observations.
+
+The existing P5 actual native CLI/MCP probe was executed on the combined
+source, including fresh independent mutation directories. CLI and MCP
+no-span, span and span-text payload SHA-256 values each match the isolated
+candidate exactly; the full task follow-up differs only in the four existing
+repository/context/evidence identity fields. Mutation oracle again gave
+file-only test 0/0/0 versus exact-reference test 0/1/0. The optional tool
+catalog still has the same selected surface; the full catalog has the P3
+dependents selector and shorter P3 description, not a P5/P7 default change.
+
+The existing P7 synthetic orientation probe was rerun on the same integrated
+source. All eight MCP channel receipts and CLI JSON matched the isolated
+candidate's normalized payload digest exactly. The new temporary path spelling
+accounts for the 15-byte measurement difference. The two exact reversible
+blobs are already preserved in the sibling
+repository-orientation-20270101/receipts/blobs folder; the new metrics
+reference those SHA-256 filenames rather than duplicating their bytes.
+Observed imports were collections, json.loads and src.owner.len; the
+instruction files, map and source-qualified Make/npm check names matched.
+
+257 combined focused tests passed, with one pre-existing AF_UNIX service
+test deselected only after the actual restricted-environment EPERM was
+reproduced on the original baseline. The authoritative remote full-suite
+gate is not weakened. No actual host/model preference or runtime coverage
+is inferred. The earlier conditional token measurements remain scoped to
+their exact response facts, not model usage.

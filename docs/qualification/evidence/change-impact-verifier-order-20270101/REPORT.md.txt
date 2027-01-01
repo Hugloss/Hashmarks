@@ -1,0 +1,147 @@
+# Change-impact verifier visibility and equal-distance source reference evidence
+
+Date: 2027-01-01. Independent qualification against base
+`1f82f1ef418b71ce69222c528cf3a6141e8a1104`. The candidate code-and-test tree
+(before adding this evidence and reference-document edit) is `a84df73fc6071f60a0f1a0db70ee1f0579cbcd16`.
+Synthetic fixture Git tree: `29cc73a64882216031d26289f46928f16104eff2`.
+CPython 3.11.18, Hashmarks 0.39.1, official MCP SDK 2.2.0, frozen uv lock
+SHA-256 `7eed233364bf186fbd7632e798750a2c9c767d3290a4503f2881404fda1426c7`.
+Two CPU cores, local stdio and CLI processes; one observation of each command,
+not a latency benchmark. No registered Claude/ChatGPT host or model ran.
+
+## Reproduced defect and correction
+
+The fixture has one changed Python module, two distance-one test paths and an
+implementation consumer. The lexically first test imports the changed module
+but uses the unrelated function; the second test aliases and uses `price`.
+The baseline `change_impact` presented implementations before verification
+in the native surfaces and displayed the unrelated test first even when an
+explicit current line span intersected `price`. Its text projection put
+source and relationship groups before verification; under a one-row surface
+cap it could omit the real reference test.
+
+The candidate displays the existing verification surface first in CLI and
+MCP native JSON and moves that family first in structured/compact/text
+projection. Native objects without changed-line input remain value-identical.
+The default tool manifest, instructions, number of tools and schemas do not
+change. JSON object key order is presentation, not evidence authority.
+
+For one caller-reported changed Python path, reuse the existing task action's
+positive verifier reference facts only when its named top-level function
+matches exactly one indexed occurrence and one source-index-qualified line
+intersection (the bounded occurrence lookahead checks repeated names). The
+existing reference candidate must be `reachable-symbol-use`, direct and for
+exactly that name; the support records independently identify current indexed
+source and test revisions. The observed root is caller-reported, so this
+composition neither nominates an edit owner nor promotes task ownership.
+The existing reverse-file-graph producer then prefers the positive reference
+at a tied distance before its cap. No extra parser, graph, repository scan,
+cache, execution selection or verification runner was added. The optional
+`changed_symbol_reference` points to the exact line-intersection record and
+retains the qualified test revision, target, reference strength and
+`coverage: not-asserted`. Distance is still primary; other surfaces and
+existing selected-verifier semantics are not reranked. The test observation
+is static source relevance, not runtime reachability, adequacy or coverage.
+The absence of this witness proves nothing about an unqualified test.
+
+No preference is inferred from filenames, mere imports, unbound names,
+multiple changed paths, non-single/unknown overlap, or repeated declarations.
+The positive rule is intentionally limited to source-qualified Python
+functions in the admitted case; do not generalize it to other languages,
+method/class targets, path-only inputs or omitted verifier candidates.
+
+## Independent mutation oracle
+
+Two separate actual pytest file runs per input, each phase in a newly
+materialized source directory; the only mutation is `price()` returning 19
+instead of 17. Expected original/mutated/restored-input exit codes:
+
+| Test | Original | Mutant | Restored input |
+| --- | ---: | ---: | ---: |
+| Other function/file import | 0 | 0 | 0 |
+| Alias references `price` | 0 | 1 | 0 |
+
+Both baseline and candidate produce these exact oracle outcomes. An initial
+invalid in-place replay hit timestamp-based CPython bytecode reuse with the
+same-size same-second mutation: base observed both files 0/0/0; candidate
+observed 0/0/0 for the unrelated file and 0/1/1 for the reference file. Those
+observations were rejected, not counted as mutation evidence; the recorded
+probe removes the shared-path/cache artifact and forbids bytecode writes.
+No runtime or testing claims derive from Hashmarks itself.
+
+## Native transport and token accounting
+
+`probe.py.txt` materializes the fixture, invokes actual installed CLI and
+official SDK stdio and preserves exact UTF-8 responses with byte length and
+SHA-256 in `baseline.json` and `candidate.json`. The native decoded CLI,
+SDK structured content and decoded SDK text agree for all three impact modes
+on each producer, despite JSON formatting differences. The only native value
+changes for an explicit span are test order and the added witness. The distinct
+full task-evidence follow-up is captured on the same fixture and explicitly
+contains the corresponding source-qualified reference; exact per-run identity
+fields may differ between temporary observation states. `account.py.txt`
+independently verifies every raw response digest and computes local tiktoken
+0.12.0 counts; `accounting.json` is its output.
+
+| First-response channel | Base bytes | New bytes | o200k tokens base -> new | cl100k tokens base -> new |
+| --- | ---: | ---: | ---: | ---: |
+| CLI native, no span | 1,224 | 1,224 | 355 -> 355 | 359 -> 359 |
+| SDK native text/structured, no span | 794 | 794 | 205 -> 205 | 204 -> 204 |
+| CLI native with span | 4,378 | 4,733 | 1,115 -> 1,218 | 1,103 -> 1,205 |
+| SDK native text/structured with span | 2,920 | 3,196 | 726 -> 811 | 705 -> 787 |
+| CLI text envelope with span | 15,386 | 16,236 | 3,717 -> 3,973 | 3,633 -> 3,884 |
+| SDK text envelope with span | 15,385 | 16,235 | 3,717 -> 3,973 | 3,635 -> 3,884 |
+
+The richer span response costs more, not less, by itself. Compare only the
+specific case where an agent would otherwise request the full v5 task evidence
+solely to obtain the missing source-reference fact. The new first response can
+replace that follow-up; it cannot replace the rest of the full packet when
+other facts are needed.
+
+| Channel | Base span + full (o200k) | New span only | Conditional reduction | Break-even avoided full follow-up rate |
+| --- | ---: | ---: | ---: | ---: |
+| CLI | 7,575 | 1,218 | 83.92% | 1.59% |
+| SDK text/structured, each separately | 5,048 | 811 | 83.93% | 1.97% |
+
+The cl100k results independently show 83.87–83.88% conditional reduction and
+1.60–1.96% break-even. These are response-only local encoder counts, not
+actual provider/host/session tokens, prompt costs, observed avoidance rates
+or voluntary model choices. The raw first request does not guarantee that any
+follow-up is avoided, and the same ordinary no-span question costs unchanged.
+The full follow-up packet contains many facts not contained in this witness.
+
+## Native tool catalog decision
+
+The actual default SDK `list_tools` result (15 tools, compact serialization)
+is byte-identical across base and candidate: 24,520 B, 5,143 o200k tokens.
+Server instructions are separately unchanged, 2,556 B / 486 tokens.
+The explicitly selected native `change_impact + tests` catalog is 2,885 B /
+621 tokens; the `tests` entry alone is 1,438 B / 317 tokens. A separate bounded
+`tests` query for this fixture is 1,226 B / 300 tokens. The existing
+`tests` tool can still be selected for file-import witnesses; its example
+call remains unchanged. Added global tool visibility has a measurable
+per-catalog cost, while this native impact correction supplies the relevant
+positive source fact without new tools. Do not promote the optional tool to
+default or infer host-visible catalog tokens or adoption absent host evidence.
+
+## Regression qualification
+
+The focused regressions cover both cap=1 and cap=6, no span, wrong/out-of-range
+span, repeated declarations, multiple reported changed members, same-name
+wrong-module decoy, import-only exact name, qualified re-export at distance two
+behind a distance-one test (but ahead of the same-distance path), and all
+native/readable presentations, with no completeness or coverage claims.
+The existing changed-line evidence test still proves that an unopposed
+single-verifier observation is not changed by supplying spans. Existing
+integration tests remain independent of model behavior. Local AF_UNIX
+service startup is blocked by sandbox EPERM, reproduced identically on the
+untouched pinned base; no permission bypass was attempted. Hosted CI and
+actual Claude/ChatGPT hosts are not part of this local qualification.
+
+Frozen base: 5 new positive regressions fail and 5 negative controls pass.
+Candidate: all 10 new focused regressions pass. Broader affected run: 205
+passed, one baseline-reproduced AF_UNIX case deselected. Architecture,
+operation-owner and CLI/MCP parity run: 156 passed. Full `ty check`, Pyright
+(0 errors, warnings or informations) and `make agent-preflight` pass, including
+portable hygiene, Ruff formatting, full Ruff and zero quality/debt findings.
+The receipt/accounting replay produces byte-identical accounting JSON.

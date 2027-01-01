@@ -250,8 +250,8 @@ OPERATION_CONTRACTS = (
         "post_change",
         (("default", "hashmarks.task-post-change-delta.v2"),),
         description=(
-            "Compare reported changed paths with pre-edit v5 evidence. Observe "
-            "changed and reusable repository evidence."
+            "Compare reported edits with pre-edit evidence before another request "
+            "advances the retained generation. Observe changed and reusable facts."
         ),
     ),
     OperationContract(

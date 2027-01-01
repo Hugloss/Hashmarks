@@ -1,0 +1,7 @@
+src/AGENTS.override.md
+docs/CODEMAP.md
+private/AGENTS.md
+AGENTS.md
+4:check: run
+6:test-unit:
+1:{"scripts":{"test":"node --test","check:lint":"eslint .","start":"node server.js"}}

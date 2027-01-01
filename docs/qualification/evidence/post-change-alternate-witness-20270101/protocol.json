@@ -1,0 +1,11 @@
+{
+  "producer": "1f82f1ef418b71ce69222c528cf3a6141e8a1104",
+  "fixture_source": "docs/qualification/evidence/decision-evidence-first-look-20261231/fixture.json",
+  "task": "Inspect update_metadata behavior",
+  "changed_path": "tests/test_frontend.py",
+  "reroute": "from src.legacy import Worker as Current\n\ndef test_response():\n    assert Current().update_metadata()['canonical'] is False\n",
+  "body_only_control": "from src.live import Worker as Current\n\ndef test_response():\n    assert Current().update_metadata()['canonical'] is True  # deliberate unchanged witness\n",
+  "mutation": {"file": "src/live.py", "before":"return {'canonical': True}", "after":"return {'canonical': False}"},
+  "oracle": {"before_original":[0,0], "before_mutant":[0,1], "before_restored":[0,0], "reroute_original":[0,0], "reroute_mutant":[0,0], "reroute_restored":[0,0]},
+  "design": "Execute actual pytest on separate fixture, order archive then frontend. Compare baseline and candidate native stdio task_evidence(view=agent) -> reported import reroute post_change(view=agent) via exact retained ref -> fresh initial + full, exact source and tests; reverse reroute control and unchanged witness body-only control. Confirm selected archive anchor and plan stay equal; no claim of candidate-only change unless selected qualification also stays equal. Native full default and focused projection must preserve selection and qualification, no new authority or execution. Only change code if real omission/authority issue: explicit scope disclosure or bounded changed candidate witness. Compare raw channels locally, never infer host tokens."
+}

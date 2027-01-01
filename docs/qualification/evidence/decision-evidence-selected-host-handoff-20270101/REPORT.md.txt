@@ -1,0 +1,77 @@
+# Selected native coding workflow, P1/P2 handoff
+
+Source checkpoint `957b8ac451c9c9c6845246fa3f1bd19e7bc7184f`, tree
+`1e552cc34a54de12abd3914bea201f4a8e09af9c`. Both source-managed local
+`make mcp-chatgpt-handoff` observations were READY, using existing native
+selection and official SDK stdio; no tunnel or host registration was
+created. The observed canonical 15-tool catalog remains available; the
+existing optional tests tool remains explicit. Handoff source content
+identity and exact observed schema, projected instruction and projection
+identities are in handoff.json; only machine-local paths were removed.
+Use the normal installation/host mechanism, not additional wrappers.
+
+Two explicit projections:
+
+- six: find, task_evidence, source_observation, tests, post_change,
+  structural_locality;
+- eight: those six plus repository_context and change_impact.
+
+| Actual local handoff catalog + instructions | Tools | Bytes | o200k | cl100k |
+| --- | ---: | ---: | ---: | ---: |
+| Canonical | 15 | 27,493 | 5,709 | 5,496 |
+| Six-tool | 6 | 12,314 | 2,595 | 2,519 |
+| Eight-tool | 8 | 14,890 | 3,127 | 3,035 |
+
+The two selected observations reduce local catalog/instruction payload
+tokens by 54.5% and 45.2% respectively versus the canonical observation.
+This is the actual handoff's normalized observed catalog JSON plus
+instruction text, counted independently using tiktoken 0.12.0. It is not
+a measurement of what a registered Claude/ChatGPT host injects into a
+model, nor a default tool promotion.
+
+## Native order and negative control
+
+One actual eight-tool stdio session, frozen public P2 fixture, 14 calls
+(13 successes, one intentional rejection). It observes orientation, two
+exact same-name find results, compact incoming calls/possible name
+mentions/tests, scoped source, test navigation, task first-look, retained
+post-change, changed impact, refreshed incoming/test evidence and restored
+source. It used the exact returned next_reference unmodified. After the
+re-export edit the retail direct caller disappears while the aliased map
+callback and getattr string remain; the relevant test relation changes.
+No caller/test choice or runtime coverage is inferred.
+
+The initial attempt used change_impact immediately after the source edit,
+before post_change, and was rejected by the existing continuity guard:
+`stale-or-foreign-evidence`, `codemap-generation-mismatch`. The positive
+flow calls post_change with the retained pre-edit reference **before** a
+request advances the CodeMap generation. The same native session repeats
+the adverse order on the reverse edit, records the expected 223-byte
+error, then reacquires current task evidence without claiming an old
+comparison. Source is restored byte-for-byte before exit. The guard is
+not changed, bypassed, or weakened. The existing ambiguity in routing
+guidance is corrected in the shared operation/MCP descriptions, both
+canonical and opt-in instructions, and documentation; the new
+post_change tool description remains below 220 characters. 66 related
+tests pass. No automatic alternative execution or retry orchestration.
+
+For a real host, after installing the exact qualified source/artifact and
+refreshing the tool catalog, select e.g.:
+
+```sh
+make mcp-chatgpt-handoff CHATGPT_MCP_WORKSPACE=/absolute/admitted/repository \
+  CHATGPT_MCP_TOOLS='repository_context find task_evidence change_impact post_change source_observation structural_locality tests'
+```
+
+The same selected native stdio tool capability can be used by a host that
+supports the existing installed Hashmarks MCP command. The source-managed
+handoff does not prove a published standalone has these features. Actual
+Claude Code executable is unavailable in this environment, and actual
+registered ChatGPT MCP delivery/model-visible channels remain unqualified.
+No new release, no host authorization or registration, no model choice
+claim. The measured shell-agent ceiling in the P2 study is retained.
+
+Native receipt normalization replaces the temporary synthetic workspace
+with <fixture>; exact native tool arguments, data, error, and observed
+schemas are retained. Run probe.py.txt with a locked source-managed
+producer root, the sibling P2 fixture directory and an output path.

@@ -19,7 +19,11 @@ logger = logging.getLogger(__name__)
 
 
 def _print(
-    value: object, *, compact: bool = False, printable_unicode: bool = False
+    value: object,
+    *,
+    compact: bool = False,
+    printable_unicode: bool = False,
+    sort_keys: bool = True,
 ) -> None:
     utf8 = (
         printable_unicode
@@ -29,7 +33,7 @@ def _print(
         value,
         indent=None if compact else 2,
         separators=(",", ":") if compact else None,
-        sort_keys=True,
+        sort_keys=sort_keys,
         ensure_ascii=not utf8,
     )
     if utf8 and (not rendered.isascii() or "\x7f" in rendered):
