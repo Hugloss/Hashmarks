@@ -59,7 +59,17 @@ row counts; `unshown_other_file_count` counts all such observed paths, and
 `unshown_other_files_omitted` counts additional unlisted paths. An omitted
 row in a shown file is not an unshown file. This shared projection applies
 to direct member/brief and exact test callers too. A reference limit or
-dynamic dispatch can still hide uses. When a grouped exact caller has several
+dynamic dispatch can still hide uses. When a Python top-level symbol's
+global reverse-reference prefix is truncated, the existing caller owner
+can nominate a small bounded tail from the module-qualified import/call
+spelling (and literal relative-import suffix), using the existing reference
+index and import resolver. It preserves the same total admitted candidate
+budget, reserves a few slots for qualified alias calls, and returns unused
+reserve to the original prefix. Rows remain subject to forward binding
+qualification. A targeted probe is not a full scan, and the original
+`reference-limit` stays visible; `targeted-caller-seed-limit` also reports
+a clipped targeted nomination. MCP `ref_limit` can expand the same bound
+up to 1,024 explicitly (member/brief keep their existing tighter cap). When a grouped exact caller has several
 distinct observed call-reference lines, `observed_call_lines` retains up
 to eight (including the legacy representative line), with
 `observed_call_line_count` and `omitted_call_lines`. These count distinct

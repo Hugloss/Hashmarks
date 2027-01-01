@@ -24,6 +24,7 @@ FIND_QUERY_HELP = "known path or symbol name, or indexed search terms"
 TARGET_HELP = "exact repository-relative path::qualname"
 CHANGED_PATHS_HELP = "repository-relative changed paths supplied by the caller"
 MAX_DEPTH_HELP = "maximum relationship hops to follow"
+REF_LIMIT_HELP = "maximum indexed reference candidates per symbol"
 TEST_NAVIGATION_DEFAULT_LIMIT = 12
 TEST_NAVIGATION_MODE_HELP = (
     "navigation orders a bounded test-path view; default returns the exact full "

@@ -170,6 +170,7 @@ def test_installed_help_and_native_catalog_share_operation_prose(
         "structural_locality": {
             "target": help_owner.TARGET_HELP,
             "max_depth": help_owner.MAX_DEPTH_HELP,
+            "ref_limit": help_owner.REF_LIMIT_HELP,
             "result_mode": help_owner.LOCALITY_MODE_HELP,
         },
         "navigation_profile": {

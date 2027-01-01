@@ -10,6 +10,7 @@ from .codemap.evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .codemap.evidence_profiles import ProfileName
 from .codemap.find_engine import FIND_DEFAULT_OPTIONS
 from .codemap.repository_intelligence_query import QUERY_SURFACES, QuerySurface
+from .codemap.structural_locality_model import DEFAULT_REF_LIMIT
 from .errors import OptionalFeatureError
 from .evidence_presentation import (
     FORMATS,
@@ -714,6 +715,9 @@ def _register_agent_evidence_tools(
     def structural_locality(  # noqa: PLR0913 - preserve producer selectors and optional display
         target: Annotated[str, _SdkHelp(_help.TARGET_HELP)],
         max_depth: _MaxDepth = 2,
+        ref_limit: Annotated[
+            int, _SdkBounds(1024), _SdkHelp(_help.REF_LIMIT_HELP)
+        ] = DEFAULT_REF_LIMIT,
         presentation: _Presentation = "none",
         result_mode: Annotated[
             Literal[
@@ -743,6 +747,7 @@ def _register_agent_evidence_tools(
             surface.structural_locality,
             target,
             max_depth=max_depth,
+            ref_limit=ref_limit,
             result_mode=result_mode,
             supplied_observations=supplied_observations,
             response_mode=result_mode,

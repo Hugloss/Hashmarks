@@ -26,6 +26,7 @@ from .codemap.repository_declaration_provider import MAX_DISCOVERY_PACKET_BYTES
 from .codemap.repository_declaration_selection import source_declaration_providers
 from .codemap.repository_intelligence_query import RepositoryIntelligenceQueryOptions
 from .codemap.source_range_receipt import validate_source_range
+from .codemap.structural_locality_model import DEFAULT_REF_LIMIT
 from .codemap.task_evidence_initial import initial_response
 from .codemap.task_evidence_types import (
     InitialTaskEvidenceEnvelope,
@@ -1139,6 +1140,7 @@ class HashmarksMcpSurface:
         target: str,
         *,
         max_depth: int = 2,
+        ref_limit: int = DEFAULT_REF_LIMIT,
         result_mode: str = "default",
         supplied_observations: list[dict[str, Any]] | None = None,
     ) -> dict[str, object]:
@@ -1146,12 +1148,14 @@ class HashmarksMcpSurface:
             target, name="target", maximum=_MAX_QUERY_CHARS, strip=False
         )
         max_depth = _bounded_int(max_depth, name="max_depth", minimum=0, maximum=6)
+        ref_limit = _bounded_int(ref_limit, name="ref_limit", minimum=1, maximum=1024)
 
         def project() -> dict[str, object]:
             try:
                 return self._map.structure.locality(
                     target,
                     max_depth=max_depth,
+                    ref_limit_per_symbol=ref_limit,
                     result_mode=result_mode,
                     supplied_observations=supplied_observations,
                 )

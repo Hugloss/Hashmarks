@@ -18,6 +18,7 @@ from .codemap.context_defaults import REPOSITORY_CONTEXT_DEFAULTS
 from .codemap.evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .codemap.find_engine import FIND_DEFAULT_OPTIONS
 from .codemap.source_line_correspondence import validated_source_lines
+from .codemap.structural_locality_model import DEFAULT_REF_LIMIT
 from .codemap.verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .errors import RepositoryCliError
 from .evidence_presentation import FORMATS
@@ -1228,7 +1229,7 @@ def _add_structural_locality_cli(
         "--call-limit", type=int, default=64, help="maximum call facts per symbol"
     )
     locality.add_argument(
-        "--ref-limit", type=int, default=256, help="maximum reference facts per symbol"
+        "--ref-limit", type=int, default=DEFAULT_REF_LIMIT, help=_help.REF_LIMIT_HELP
     )
     locality.add_argument(
         "--result-mode",

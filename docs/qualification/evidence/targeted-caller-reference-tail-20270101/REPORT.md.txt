@@ -1,0 +1,84 @@
+Bounded targeted caller tail: qualify late other-file imports within same budget
+2027-01-01. Baseline #836 local dae8eee32ebe952bb7de3be9c812d3c76d028c7d,
+tree 857bb64ea13d4ec1f13db15cf3d711c29999fe58, merged same tree
+4d8e3ec448662408ddfba84953521d0d9bf33bdf.
+External #751 review reported no repo-wide search hits and could not
+confirm outside-file callers; it did not identify search tool. Distinct
+from #834/#835 preview truncation, an actual bounded discovery failure:
+300 local render calls sorted before z_view.py's imported alias, exhausting
+the global 256-row reference candidate prefix. Old exact caller preview
+showed only local rows with reference-limit. No claim that this is why
+the external review's search returned zero hits.
+
+Existing reverse import/call owner, bounded request-local search:
+- Keep ordinary complete global prefix unchanged; do not run targeted
+  query unless initial top-level Python function lookup truncates
+  and budget >=16. No new store/cache/index.
+- Small existing qualified suffix candidate probe (up to 8, lookahead)
+  plus explicit path candidate rows (same bounded tail). Absolute
+  module spelling first, relative-spelling suffix nomination with
+  unused probe capacity. All nominations still qualify against current
+  import/forward binding owners. Module aliases, reexports or dynamic
+  calls outside admitted scope are not proven absent.
+- Existing suffix query used LIKE "%suffix", which admitted unrelated
+  module endings and wildcard underscores before the limit. Actual
+  decoy fixture blocked the first targeted prototype. Use literal exact
+  or dotted-component suffix (and relative-only query when requested)
+  before LIMIT. Shared existing SQL owner; predicates factored without
+  introducing a second index.
+- Merge small tail and global prefix; reserve at most 8 of the same
+  candidate budget for alias calls, favor qualified alias declaring
+  paths in the existing reference reader, and return unused reserve to
+  deferred original-prefix rows. Total admitted selected rows remain
+  bounded; extra small nomination reads are not a widened binding
+  budget. Original reference-limit persists; targeted-caller-seed-limit
+  reports a clipped nomination. Restore scope after complete queries.
+- MCP now accepts native ref_limit (1–1024, default 256) and retains
+  narrower member/brief cap. Users can request a larger bounded query
+  without switching to shell. Existing default and no negative authority.
+
+Frozen synthetic cases: absolute alias, package-relative alias,
+2,500 local calls with no other-file seed, and 30 misleading suffix
+imports. In first three targeted variants with actual external caller,
+default old native omitted it; candidate found z_view.py::show line 2
+within 256 candidates, no false decoy promotion. On alias: old 256
+grouped local rows -> new 255 exact groups including external (one
+candidate spent on import). The 32-row member-brief bound likewise
+shows the external caller for first coding evidence. All default
+truncated responses remain incomplete/negative inadmissible. Rebinding,
+unaliased import, small bound, complete/no-tail query, and strict
+suffix-decoy controls in regression tests. Real public reviewed
+operation_schema large-bound control preserved all 100 exact grouped
+rows and 64 paths; no coverage gain there; reference-limit remains,
+extra targeted-caller-seed-limit explicit.
+
+3 warmed paired native CLI/MCP rounds each case, 2 CPU cores, CPython
+3.12.16 and MCP SDK 2.2.0. Local tiktoken o200k_base output proxies:
+CLI old/new default alias 687/683, relative 690/695, no-tail 683/683,
+decoys 687/685. MCP 685/681, 688/693, 681/681, 685/683.
+Alias CLI old expanded 512-bound query 666 tokens (richer complete
+observed candidate cut), new first default 683 gives the positive
+external caller; old default+expanded 1353 -> 683 (~49.5% fewer
+conditional on locating existence, NOT replacing complete evidence).
+New MCP expanded at explicit 512 returned 664 tokens and permits this
+same bounded operation; old MCP did not support changing ref_limit.
+Warm median wall time CLI old/new alias 691.62/610.29ms, relative
+632.32/610.26ms, no-tail 807.47/899.62ms, decoys 655.15/598.81ms.
+MCP alias 119.89/120.59ms, relative 124.72/142.23ms, no-tail
+250.66/233.36ms, decoys 141.44/133.82ms. Not unconditional latency
+improvement; no-tail overhead/relative slowdown retained.
+
+Four fresh guided review agents, low/high old/new. All correctly
+identified exact static external path, function and line and preserved
+incomplete/negative authority. Both old used 3 calls: native default,
+targeted rg and explicit source inspection (724 output tokens each).
+Both new used one native default request (683 each) with no follow-up.
+~5.7% fewer output tokens and 3->1 calls on this positive review
+question. Command wall variable; no registered-host preference proof.
+No edits or tests executed by those review agents. Actual source
+code/test verification from earlier #835/#836 remains separate.
+
+Failed initial decoy-tail probe and early unused-reserve prototype
+retained alongside final receipts. Exact public reviewed workload
+and compressed synthetic fixture source/hashes included. Concatenate
+manifest-listed base64 parts, decode and zlib-decompress, verify SHA256.
