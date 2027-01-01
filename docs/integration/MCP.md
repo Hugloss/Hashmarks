@@ -775,6 +775,14 @@ observation, not a second retrieval:
   These remain navigation only, not a resolved edit or test selection.
   The readable initial text mirrors these path leads in unresolved
   or ambiguous cases.
+- If the preliminary structural candidate is an exact Python function
+  or method and ownership is unresolved, up to four indexed direct
+  calls are examined and two qualified cross-file static call targets
+  displayed. Each root/target member revision must be current at the
+  observed indexed source check; candidate search is bounded (16).
+  This is a positive navigation witness, not runtime binding, edit
+  ownership, test selection or absence. The brief group is bounded
+  to 1,536 bytes; oversized details are omitted explicitly.
 - For explicit Python CLI long-option spellings, independently observed
   exact source/quote/line witnesses and test-path occurrences, even if an
   owner resolves. Up to two anchors; the brief uses a 2,048-byte group for

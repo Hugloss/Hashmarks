@@ -1,0 +1,21 @@
+"""Small public corpus regression for resolved and unresolved task evidence."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+producer,old,corpus,state,out=(Path(x).resolve() for x in sys.argv[1:])
+queries=[
+ "Where is --plain accepted?",
+ "Change hashmarks/repository_cli.py::_task_evidence_code",
+]
+records=[]
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+for i in range(2):
+ for j,q in enumerate(queries):
+  for label in ("old","new") if (i+j)%2==0 else ("new","old"):
+   env={**base_env,**({"PYTHONPATH":str(old)} if label=="old" else {})}
+   command=[str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state),"task-evidence",q,"--brief","--limit","8","--per-role","3","--budget","1200"]
+   start=time.perf_counter_ns()
+   r=subprocess.run(command,cwd=corpus,env=env,capture_output=True,check=True)
+   records.append({"label":label,"round":i,"query":q,"ns":time.perf_counter_ns()-start,"text":r.stdout.decode()})
+   out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+   print(i,label,q,flush=True)

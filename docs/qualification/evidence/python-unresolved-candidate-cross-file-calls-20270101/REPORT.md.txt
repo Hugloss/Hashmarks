@@ -1,0 +1,133 @@
+# Qualify one preliminary cross-file direct call target before another question
+
+2027-01-01. The prior neutral Python edit trial and raw frozen synthetic
+baseline 023b6d8aa1b97bbff017f089cf8cf4c66187f60f / tree
+3941a2a87728b33132196956c73c645aa10e7563 are preserved in
+python-unresolved-origin-first-response-20270101. The prior source
+producer already knew retail/api.py::line_total but not the actual
+pricing implementation for one natural-language query. Its owner
+remained unresolved despite ambiguous=false. A static source check
+shows line_total calls the imported alias calculate_line, which the
+canonical native resolver can qualify as retail/pricing.py::amount.
+
+## Product scope
+
+One exact Python function/method preliminary candidate of basis
+structural-owner, only when ownership is unresolved. Use the existing
+direct-call observer, at most four direct call sites, 16 candidate
+bound, two positive cross-file rows. No recursive traversal or new
+ownership selection, no runtime binding. Exact current indexed member
+revision and existing source visibility required for root and target;
+resolved candidate search must be complete. Source/target drift can
+restart the existing decision scope, or unavailable rows are omitted.
+The group is absent when no eligible positive witness exists, never
+negative evidence. Counts are call rows, not unique callees or all
+repository callers. Native full and initial packets carry the same
+positive group; plain exposes locators, first-look/agent and brief
+retain bounded qualified facts. Brief keeps first whole row when two
+do not fit its 1,536-byte group, otherwise explicitly omits. No
+duplicate group in brief first-look and detail sections.
+
+Synthetic source controls prove alias vs same-name decoy, source
+policy denial, restored-mtime equal-size mutation, bounds and count
+omissions, strict authority/shape rejection, and the actual natural
+question over all synthetic files. Three official native MCP views
+(first_look, agent, brief) showed the canonical call target; brief
+contains exactly one group, old native result modes remain.
+
+## Warm native qualification
+
+Three exact earlier actual agent queries, three alternating repeats
+per spelling (nine per arm/mode), Python 3.11.18 and actual MCP SDK
+2.2.0; two CPU cores per measurement, same preindexed baseline.
+CLI and SDK ran partly concurrently on separate core pairs; timings
+are descriptive, not isolated causal speed results. No paid model
+tokens, host-delivered channels or cold setup claims.
+
+| Native route | Old median ms | New median ms | Old output tokens | New output tokens | canonical path old→new |
+|---|---:|---:|---:|---:|---:|
+| CLI plain | 590.49 | 647.13 | 1,551 | 1,656 | 6/9→9/9 |
+| CLI brief | 664.83 | 630.13 | 1,118 | 1,372 | 6/9→9/9 |
+| MCP brief | 97.48 | 116.67 | 1,162 | 1,416 | 6/9→9/9 |
+
+All nine new packets per route show direct positive call witnesses;
+old zero. Extra tokens for new qualified facts are explicit. For
+the actual longer query in which the old first answer omitted the
+target, a conditional native second member-brief query against the
+already-known API candidate provided the same direct static target
+fact; it also returned other source/test/call details that were not
+required for the stipulated owner-location question.
+
+| Three separate paired trials requiring this direct path fact | Old first + follow-up median ms | New first only ms | Old output tokens | New output tokens |
+|---|---:|---:|---:|---:|
+| CLI | 1,252.73 | 618.94 | 1,679 | 1,251 |
+| MCP | 115.91 | 95.46 | 1,716 | 1,291 |
+
+Conditional two→one comparison, not full member/task packet parity.
+Token estimates local tiktoken 0.14 o200k_base over actual output
+text. No extra inference generation measured.
+
+## Public-corpus negative control
+
+Two known public queries × two alternating repeats on frozen public
+Hashmarks d7501b22631c301da5ceac225cf24d37c7b497ac (tree
+b8532ea3778d146c2ab04987be80cc78a1f71a7a), preset --brief --limit 8
+--per-role 3 --budget 1200. All four old/new paired view and details
+facts EXACT after removing only source_evidence_identity (provenance
+identity differs by producer checkout). No group in any old/new packet.
+
+| Query | Old median s | New median s | Old output tokens | New output tokens |
+|---|---:|---:|---:|---:|
+| Where is --plain accepted? | 7.136 | 8.198 | 1,744 | 1,738 |
+| Change exact repository_cli.py::_task_evidence_code | 9.163 | 13.060 | 952 | 955 |
+
+Retain slower observed new wall-time controls; the resolved-owner
+guard does not enter the direct-call observer, and there is no
+established causal public-corpus speed result. No universal savings
+or speed claim. This is a bounded first-response quality repair.
+
+## Two further actual coding agents, after direct-call repair
+
+Same neutral task prompt as the previous eight independent edits,
+fresh isolated synthetic checkouts, actual default native state
+prewarmed, two cores per agent. Both correctly edited only
+retail/pricing.py::amount and added separate regression tests; full
+independent hidden controls and existing signed inventory/refund
+tests passed. The low agent appropriately chose ordinary shell
+because the tiny source fit one read. The high agent chose the root
+native guidance then ONE task-evidence --brief request, with a
+fourth natural query spelling. It obtained the root API locator and
+the canonical retail/pricing.py::amount cross-file alias witness,
+then directly inspected source and made/tested the patch. No
+subsequent Hashmarks find/dependents/member/full evidence query.
+The exact fourth query replay old vs new also confirms the canonical
+path absent in old and present in new.
+
+| Arm | Chosen | Correct gates | Calls | Command wall s | Output bytes | Estimated output tokens | Final pytest |
+|---|---|---:|---:|---:|---:|---:|---:|
+| low final | shell | 5/5 | 4 | 0.622 | 11,524 | 2,930 | 16 |
+| high final | one Hashmarks evidence + shell | 5/5 | 6 | 1.804 | 20,580 | 5,080 | 17 |
+
+All ten actual synthetic edits across iterations passed hidden
+behavioral controls. Seven of the eight native-available agents
+chose native Hashmarks somewhere in their respective tasks. The
+latest high agent eliminated a subsequent native evidence request
+compared with earlier native high agents, while still performing
+necessary source and test inspection. The tiny shell-only baseline
+remains cheaper in measured total output; do not claim a universal
+native win, broad preference, true ChatGPT MCP or Claude Code host
+behavior, or actual model-billed token savings. Eight separate prior
+patches and test cases are retained in the previous report; two new
+patches, full command outputs, raw signed/zero control test source
+and independent scorer retained alongside this report.
+
+## Replay and local qualification
+
+Ordered receipt-manifest parts can be joined, base64-decoded and
+zlib-decompressed; compare SHA256 and byte count. Original hashes
+retained for machine-local path normalization. Scripts run ordinary
+native CLI and official SDK stdio. The broad local test run passed
+392 tests and had one known environment AF_UNIX PermissionError
+(service socket creation, not a product assertion); retain this
+negative. Further focused candidate/initial/agent-view tests pass;
+mandatory native CI remains the merge gate.

@@ -13,6 +13,7 @@ from .model import SearchHit
 from .option_literals import long_option_spellings
 from .python_option_occurrences import observe_python_options
 from .repository_domains import RepositoryDomain, classify_repository_path
+from .task_candidate_calls import candidate_call_witnesses
 from .task_retrieval import TaskRetrievalMixin
 
 if TYPE_CHECKING:
@@ -832,6 +833,8 @@ class TaskEvidenceRetrievalMixin:
         if TYPE_CHECKING:
             self = cast("RepositoryTasks", self)
         self._task_evidence_attach_candidate_verifiers(result, task)
+        if witnesses := candidate_call_witnesses(self, result["ownership"]):
+            result["retrieval"]["candidate_call_witnesses"] = witnesses
         query = self._task_evidence_retrieval_query(task)
         anchors = long_option_spellings(query)
         if anchors:

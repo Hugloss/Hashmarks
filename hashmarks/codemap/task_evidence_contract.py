@@ -31,6 +31,7 @@ from .ownership_relation_types import (
     StructuralStartObservation,
     StructuralStarts,
 )
+from .task_candidate_call_contract import validate_candidate_call_witnesses
 from .task_evidence_types import (
     ActionDiscrimination,
     DiscriminationRead,
@@ -472,6 +473,8 @@ def _retrieval(value: object, path: str) -> None:
         )
     if "option_witnesses" in row:
         validate_option_witnesses(row["option_witnesses"])
+    if "candidate_call_witnesses" in row:
+        validate_candidate_call_witnesses(row["candidate_call_witnesses"])
 
 
 def _packet_roles(row: dict[str, object], path: str) -> None:

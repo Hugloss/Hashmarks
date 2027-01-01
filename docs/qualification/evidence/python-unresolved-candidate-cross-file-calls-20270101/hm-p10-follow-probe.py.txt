@@ -1,0 +1,57 @@
+"""One exact real long query; old first answer + native follow-up vs new first answer."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,old,corpus,state,out=(Path(x).resolve() for x in sys.argv[1:6])
+transport=sys.argv[6]
+query="retail invoice line quantities must be non-negative; negative retail quantities raise ValueError quantity must be non-negative; signed inventory and historical refunds unchanged"
+root="retail/api.py::line_total"
+target="retail/pricing.py::amount"
+records=[]
+base_env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+base_env.pop("PYTHONPATH",None)
+cmd=[str(producer/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state)]
+def env(label):
+ return {**base_env,**({"PYTHONPATH":str(old)} if label=="old" else {})}
+def record(label,round,start,text,structured=None):
+ row={"label":label,"round":round,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row)
+ out.write_text(json.dumps(records,separators=(",",":"))+"\n")
+def check_member(p):
+ assert any(x.get("resolved_symbol_id")==target for x in p["direct_calls"]["shown"])
+def check_new(p):
+ group=p["details"]["candidate_call_witnesses"]
+ assert group["root"]["path"]+"::"+group["root"]["symbol"]==root
+ assert any(x["path"]+"::"+x["symbol"]==target for x in group["shown"])
+ assert group["ownership_authority"] is False
+def cli(label,round):
+ def call(kind,args):
+  start=time.perf_counter_ns()
+  r=subprocess.run([*cmd,*args],cwd=corpus,env=env(label),capture_output=True,check=True)
+  record(kind,round,start,r.stdout.decode());return json.loads(r.stdout)
+ first=call(label,["task-evidence",query,"--brief"])
+ if label=="old":
+  assert "candidate_call_witnesses" not in first["details"]
+  check_member(call("old-follow",["structural-locality",root,"--result-mode","member-brief"]))
+ else:check_new(first)
+async def mcp(label,round):
+ params=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","find","--tool","task_evidence","--tool","structural_locality"],cwd=str(corpus),env=env(label))
+ async with stdio_client(params,errlog=sys.stderr) as (read,write):
+  async with ClientSession(read,write,read_timeout_seconds=120) as c:
+   await c.initialize()
+   assert not (await c.call_tool("find",{"query":"amount","limit":4})).is_error
+   async def call(kind,tool,args):
+    start=time.perf_counter_ns();r=await c.call_tool(tool,args)
+    assert not r.is_error,r
+    record(kind,round,start,r.content[0].text,r.structured_content);return r.structured_content
+   first=await call(label,"task_evidence",{"task":query,"view":"brief"})
+   if label=="old":
+    assert "candidate_call_witnesses" not in first["details"]
+    check_member(await call("old-follow","structural_locality",{"target":root,"result_mode":"member-brief"}))
+   else:check_new(first)
+for i in range(3):
+ for label in ("old","new") if i%2==0 else ("new","old"):
+  if transport=="cli":cli(label,i)
+  else:asyncio.run(mcp(label,i))

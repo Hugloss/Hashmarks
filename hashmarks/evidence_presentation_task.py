@@ -1103,6 +1103,45 @@ def _initial_option_witnesses_text(retrieval: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def _initial_candidate_call_witnesses_text(retrieval: Mapping[str, Any]) -> list[str]:
+    group = retrieval.get("candidate_call_witnesses")
+    if not isinstance(group, Mapping):
+        return []
+    root = group["root"]
+    summary = encode_record(
+        {
+            "root": root["path"] + "::" + root["symbol"],
+            "examined_calls": group["examined_calls"],
+            "observed_indexed_calls": group["observed_indexed_calls"],
+            "omitted_qualified_call_rows": group["omitted_qualified_call_rows"],
+        }
+    )
+    if len(summary.encode("utf-8")) > 768:
+        summary = '{"display":"native-details-only;inline-budget-exceeded"}'
+    lines = [
+        "Preliminary candidate direct static calls: "
+        + summary
+        + " (@ /retrieval/candidate_call_witnesses; navigation only; no edit, runtime, test or absence authority)."
+    ]
+    for row in group["shown"]:
+        locator = {
+            key: row[key]
+            for key in (
+                "path",
+                "symbol",
+                "start_line",
+                "end_line",
+                "call_line",
+                "call_spelling",
+            )
+        }
+        rendered = encode_record(locator)
+        if len(rendered.encode("utf-8")) > 768:
+            rendered = '{"display":"native-details-only;inline-budget-exceeded"}'
+        lines.append("Qualified cross-file call target: " + rendered + ".")
+    return lines
+
+
 def initial_evidence_text(packet: Mapping[str, object]) -> str:
     """Describe admitted initial locators; their native qualifications still govern."""
     from hashmarks.evidence_declaration_text import declaration_scopes_text
@@ -1158,6 +1197,7 @@ def initial_evidence_text(packet: Mapping[str, object]) -> str:
         )
     )
     lines.extend(_initial_option_witnesses_text(retrieval))
+    lines.extend(_initial_candidate_call_witnesses_text(retrieval))
     for index, row in enumerate(retrieval.get("results", [])):
         lines.append(
             f"Source candidate: {_initial_inline_text(str(row['path']) + '::' + str(row.get('symbol', row.get('qualname', ''))))} ({row.get('start_line', 'unknown')}:{row.get('end_line', 'unknown')}; basis: {row.get('supplement', 'canonical-retrieval')}; @ /retrieval/results/{index})."
