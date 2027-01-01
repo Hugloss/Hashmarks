@@ -102,8 +102,7 @@ CLI_SUPPLIED_OBSERVATIONS_HELP = "JSON file of " + SUPPLIED_OBSERVATIONS_HELP
 CLI_LOCALITY_EXAMPLES = (
     "Preview callers across files. Dynamic calls can be missing.\n"
     "  hashmarks structural-locality prices.py::total --result-mode dependents\n"
-    "Read grouped full-line witnesses for bounded caller decisions.\n"
-    "  hashmarks structural-locality prices.py::total --result-mode dependents-witnesses --plain\n"
+    "Use --result-mode dependents-witnesses --plain for grouped source witnesses.\n"
     "Expand omitted caller rows within the same reference limit.\n"
     "  hashmarks structural-locality prices.py::total --max-depth 0"
 )

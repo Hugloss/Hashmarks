@@ -140,3 +140,9 @@ unknown cross-suffix mentions are suppressed and counted. Eleven focused
 controls pass. All 42 final synthetic packets/text and the real source text
 are byte-identical to the prior qualified version. Retained separately in
 the follow-up receipt bundle.
+
+CI run 53187551231 rejected the first integrated candidate: the public quick-start
+test expected the two JSON preview/expanded commands, and the documentation
+catalog lacked the new guide. Kept the two executable JSON examples intact,
+described the plain witness option separately, and registered the guide in the
+catalog. This correction does not change witness data or measurement receipts.
