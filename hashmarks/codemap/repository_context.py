@@ -22,6 +22,7 @@ from .python_ast import estimate_tokens
 from .query_primitives import _TASK_EVIDENCE_FAMILIES, _TASK_GOVERNANCE_CUES, _WORD_RE
 from .query_router import route_query
 from .repository_domains import is_test_path
+from .repository_orientation import repository_orientation
 from .repository_source import SourceRangeError, SourceSymbolNotFound
 from .signature_preview import outline_disclosure, signature_disclosure
 from .singleflight import SingleFlight
@@ -142,8 +143,10 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
             "project_edges": self.native._fresh_project_edges()[:40],
             "frequent_dependency_targets": [
                 {"target": target, "references": count}
-                for target, count in self.store.top_edge_targets(10)
+                for target, count in self.store.top_import_targets(10)
             ],
+            "frequent_dependency_targets_basis": "indexed import target occurrences; not resolved dependencies",
+            **repository_orientation(self.source),
             "guidance": "Use find/outline/symbol/deps before reading full files.",
         }
         return validate_operation_response("repository_context", result)

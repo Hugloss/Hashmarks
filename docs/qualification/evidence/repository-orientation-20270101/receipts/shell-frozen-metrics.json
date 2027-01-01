@@ -1,0 +1,33 @@
+[
+  {
+    "argv": [
+      "rg",
+      "--files",
+      "--hidden",
+      "-g",
+      "AGENTS.md",
+      "-g",
+      "AGENTS.override.md",
+      "-g",
+      "CODEMAP.md",
+      "-g",
+      "code-map.md",
+      "-g",
+      "repository-map.md",
+      "-g",
+      "repo-map.md"
+    ],
+    "exit": 0,
+    "stdout_bytes": 38
+  },
+  {
+    "argv": [
+      "rg",
+      "-n",
+      "^[^#\\t ]*(check|test|lint|verify|format|typecheck|preflight)[^ ]*:",
+      "Makefile"
+    ],
+    "exit": 0,
+    "stdout_bytes": 703
+  }
+]

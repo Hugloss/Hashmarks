@@ -1,0 +1,11 @@
+Baseline pinned source: five initial regression tests failed on absent fields.
+Candidate affected tests: 291 passed.
+Final orientation/evidence-presentation subset: 15 passed.
+Final orientation + Make syntax suite (custom recipe boundary, before/after
+revision mismatch and recovery controls included): 91 passed.
+Architecture, owner-map, responsibility, CLI import boundary, product
+boundary, and SQLite tests: 127 passed.
+Canonical make agent-preflight: PASS; zero Ruff complexity/file debt.
+Targeted ty check and Pyright: clean.
+The final candidate replay with both workspaces produced byte-identical
+normalized orientation responses to the retained candidate receipts.

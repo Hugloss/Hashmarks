@@ -317,7 +317,7 @@ Hashmarks intentionally exposes a small read-only repository-intelligence tool c
 
 | Tool | Purpose |
 | --- | --- |
-| `repository_context` | broad repository orientation: generation/freshness, languages, areas, and projects; not behavior ownership |
+| `repository_context` | broad orientation: generation/freshness, areas, imports, instruction/map locators, check-named root declarations; not behavior ownership or execution authority |
 | `find` | exact path/symbol lookup when the path or symbol name is already known |
 | `task_evidence` | first choice when behavior is described but its implementation path is unknown: locate owning file/function or ambiguity, source/next-read, relevant tests, and freshness; MCP defaults to the bounded lossless `initial` packet, while `result_mode="default"` requests complete v5 |
 | `change_impact` | bounded structural impact for caller-reported changed paths |
@@ -978,6 +978,18 @@ Caller-visible Hashmarks tool failures use one compact `hashmarks.mcp-error.v1` 
 The classification is intentionally descriptive rather than prescriptive. Hashmarks labels what failed at its repository-intelligence boundary; it does not decide whether a host should retry, discard evidence, request new evidence, choose another semantic, or abort. In particular, bounded internal retry of known repository races remains an implementation detail. Only when that bounded window is exhausted does the caller receive `transient-race-exhausted`; the caller still owns the next action.
 
 Repository or generation binding mismatches are classified as `stale-or-foreign-evidence`. A previous packet whose continuity identity no longer matches the requested continuation is `continuity-mismatch`. Unsupported evidence semantics are `unsupported-semantic`. Shape, bounds, type, result-mode, and other request-validation failures remain `invalid-request`. These reason codes are part of the canonical MCP contract identity so hosts cannot qualify against an independently drifting error taxonomy.
+
+The orientation capsule's `frequent_dependency_targets` counts indexed import
+occurrences, not lexical calls or resolved dependencies. The bounded
+`instruction_files` and `repository_map_candidates` are admitted indexed path
+locators (map candidates use conventional map basenames); read the instruction
+contents before acting. `declared_check_candidates` observes check-like names
+in the source-visible root Makefile and package.json through the existing
+bounded syntax owners. Names and source revisions are evidence of authored
+syntax only, not executable targets, effective configuration, test selection
+or coverage. The per-list omission counts refer to the admitted, name-matched
+observations before projection; a missing row is not evidence of absence.
+Other manifests and nested build controls are not enumerated by this view.
 
 Tool selection is intentionally phase-specific rather than interchangeable: use `repository_context` for broad orientation, `find` when an exact path/symbol/name is already known, `task_evidence` when a behavior/task needs semantic localization or ownership evidence, and `change_impact` after explicit changed paths exist. `task_evidence` is deliberately stronger than raw text search for that semantic case: one bounded packet separates supporting retrieval from ownership authority, preserves ambiguity, carries source evidence or an exact next-read, selects verification evidence/plan, and reports freshness. These descriptions are exposed through the native MCP catalog so hosts can choose the existing semantic owner without a Hashmarks-owned planner or workflow layer.
 

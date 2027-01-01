@@ -69,6 +69,20 @@ def _metadata(document: Mapping[str, object]) -> dict[str, object]:
     return result
 
 
+def _npm_document(raw: bytes) -> Mapping[str, object]:
+    if len(raw) > MAX_NPM_BYTES:
+        raise ValueError("npm manifest exceeds bounded JSON input")
+    return _table(
+        json.loads(raw, object_pairs_hook=_object, parse_constant=_invalid_constant),
+        "npm document",
+    )
+
+
+def declared_npm_script_names(raw: bytes) -> tuple[str, ...]:
+    """Observe authored script names; native npm owns their interpretation."""
+    return tuple(_string_table(_npm_document(raw).get("scripts", {}), "npm scripts"))
+
+
 def _manifest(document: Mapping[str, object]) -> dict[str, object]:
     sections = ("scripts", *_DEPENDENCY_FIELDS)
     return {
@@ -192,14 +206,7 @@ class NpmManifestDeclarations:
                 missing.append(path)
                 continue
             raw = context.read_bytes(path, max_bytes=MAX_NPM_BYTES)
-            if len(raw) > MAX_NPM_BYTES:
-                raise ValueError("npm manifest exceeds bounded JSON input")
-            document = _table(
-                json.loads(
-                    raw, object_pairs_hook=_object, parse_constant=_invalid_constant
-                ),
-                "npm document",
-            )
+            document = _npm_document(raw)
             value = (
                 _lock(document)
                 if PurePosixPath(path).name == "package-lock.json"

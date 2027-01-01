@@ -1,0 +1,110 @@
+"""Measure existing native orientation and conditional locator/declaration follow-up."""
+import asyncio
+import base64
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+exe = Path(sys.executable).parent / "hashmarks"
+root, state, out = map(Path, sys.argv[1:4])
+stage = sys.argv[4]
+out.mkdir(parents=True, exist_ok=True)
+env = {**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"}
+args = ["--workspace", str(root), "--state-dir", str(state)]
+metrics = []
+
+
+def retain(name, raw, elapsed, *, error=False):
+    data = json.loads(raw)
+    # This is an independently authored/frozen public corpus; normalize its
+    # temporary local workspace spelling in persisted receipts.
+    clean = raw.replace(str(root).encode(), b"<workspace>")
+    digest = hashlib.sha256(clean).hexdigest()
+    blobs = out / "blobs"
+    blobs.mkdir(exist_ok=True)
+    (blobs / f"{digest}.b64.txt").write_bytes(base64.encodebytes(clean))
+    metrics.append(
+        {
+            "name": name,
+            "bytes": len(raw),
+            "normalized_bytes": len(clean),
+            "normalized_sha256": digest,
+            "wall_seconds": elapsed,
+            "error": error,
+        }
+    )
+    return data
+
+
+started = time.monotonic()
+cli = subprocess.run(
+    [str(exe), "orient", *args], capture_output=True, env=env, check=True
+)
+native = retain("cli", cli.stdout, time.monotonic() - started)
+
+
+async def main():
+    params = StdioServerParameters(
+        command=str(exe),
+        args=["mcp", *args, "--tool", "repository_context", "--tool", "find",
+              "--tool", "repository_declarations"],
+        env=env,
+    )
+    async with stdio_client(params, errlog=sys.stderr) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            for ordinal in range(4):
+                t = time.monotonic()
+                reply = await session.call_tool("repository_context", {})
+                elapsed = time.monotonic() - t
+                assert not reply.is_error
+                structured = json.dumps(
+                    reply.structured_content, ensure_ascii=False, separators=(",", ":")
+                ).encode()
+                text = reply.content[0].text.encode()
+                assert json.loads(text) == reply.structured_content == native
+                retain(f"mcp-{ordinal}-structured", structured, elapsed)
+                retain(f"mcp-{ordinal}-text", text, elapsed)
+            if stage != "before":
+                return
+            for name, tool, request in (
+                ("find-instructions", "find", {"query": "AGENTS.md"}),
+                ("find-map", "find", {"query": "CODEMAP.md"}),
+                (
+                    "full-make-declarations",
+                    "repository_declarations",
+                    {
+                        "groups": [],
+                        "result_mode": "discovery",
+                        "source_selection": {"make_shell": {"make_paths": ["Makefile"]}},
+                    },
+                ),
+            ):
+                t = time.monotonic()
+                result = await session.call_tool(tool, request)
+                elapsed = time.monotonic() - t
+                if result.is_error:
+                    error = json.dumps(
+                        [getattr(row, "text", "") for row in result.content],
+                        ensure_ascii=False,
+                    ).encode()
+                    retain(name + "-error", error, elapsed, error=True)
+                    continue
+                structured = json.dumps(
+                    result.structured_content, ensure_ascii=False, separators=(",", ":")
+                ).encode()
+                text = result.content[0].text.encode()
+                assert json.loads(text) == result.structured_content
+                retain(name + "-structured", structured, elapsed)
+                retain(name + "-text", text, elapsed)
+
+
+asyncio.run(main())
+(out / f"{stage}-{root.name}-metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")

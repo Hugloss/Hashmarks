@@ -1069,9 +1069,16 @@ def _context_packet(
             ("projects", "repository_structure", "records"),
             ("project_edges", "relationship", "records"),
             ("frequent_dependency_targets", "relationship", "records"),
+            ("instruction_files", "repository_structure", "values"),
+            ("repository_map_candidates", "repository_structure", "values"),
+            ("declared_check_candidates", "repository_structure", "records"),
+            ("orientation_path_omissions", "qualification", "record"),
             ("stats", "evidence_measurement", "record"),
         ),
     )
+    for key in ("orientation_scope", "frequent_dependency_targets_basis"):
+        if key in packet:
+            p.add("qualification", key, packet[key], (*ref, key), ctx)
 
 
 def _find(

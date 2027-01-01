@@ -1,0 +1,104 @@
+{
+  "sqlite": "3.55.0",
+  "queries": {
+    "baseline": {
+      "sql": "SELECT target,COUNT(*) n FROM edge GROUP BY target ORDER BY n DESC,target LIMIT 10",
+      "plan": [
+        [
+          8,
+          0,
+          210,
+          "SCAN edge USING COVERING INDEX edge_target_idx"
+        ],
+        [
+          42,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "seconds": [
+        0.03643445900002007,
+        0.037700685999993766,
+        0.03245359099992129,
+        0.03366235800001505,
+        0.03708677399993121,
+        0.04793761199994151,
+        0.03292297099994812
+      ],
+      "median_seconds": 0.03643445900002007
+    },
+    "naive_import_filter": {
+      "sql": "SELECT e.target,COUNT(*) n FROM edge e JOIN file_map f ON f.path=e.path WHERE e.kind='import' AND f.evidence_visibility='source' GROUP BY e.target ORDER BY n DESC,e.target LIMIT 10",
+      "plan": [
+        [
+          11,
+          0,
+          223,
+          "SCAN e USING INDEX edge_target_idx"
+        ],
+        [
+          16,
+          0,
+          46,
+          "SEARCH f USING INDEX sqlite_autoindex_file_map_1 (path=?)"
+        ],
+        [
+          55,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "seconds": [
+        0.3988255819999722,
+        0.35405320699999265,
+        0.351029724,
+        0.32732181199992283,
+        0.5393412160000253,
+        0.40611908500000027,
+        0.3654757179999706
+      ],
+      "median_seconds": 0.3654757179999706
+    },
+    "selected_import_index": {
+      "sql": "SELECT e.target,COUNT(*) n FROM edge e INDEXED BY edge_import_path_idx JOIN file_map f ON f.path=e.path WHERE e.kind='import' AND f.evidence_visibility='source' GROUP BY e.target ORDER BY n DESC,e.target LIMIT 10",
+      "plan": [
+        [
+          11,
+          0,
+          213,
+          "SCAN e USING INDEX edge_import_path_idx"
+        ],
+        [
+          14,
+          0,
+          46,
+          "SEARCH f USING INDEX sqlite_autoindex_file_map_1 (path=?)"
+        ],
+        [
+          21,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          61,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "seconds": [
+        0.026962968999896475,
+        0.03271261600002617,
+        0.029185228999949686,
+        0.036110752000013235,
+        0.02511979100006556,
+        0.030509423000012248,
+        0.05188542500002313
+      ],
+      "median_seconds": 0.030509423000012248
+    }
+  }
+}
