@@ -812,7 +812,8 @@ def _register_navigation_profile_tool(
         ] = None,
         overlap_preview: Annotated[str | None, _SdkHelp(_help.NAV_PREVIEW_HELP)] = None,
         result_mode: Annotated[
-            Literal["default", "diagnostics"], _SdkHelp(_help.NAV_MODE_HELP)
+            Literal["default", "diagnostics", "caller-brief"],
+            _SdkHelp(_help.NAV_MODE_HELP),
         ] = "default",
         presentation: _Presentation = "none",
     ) -> CallToolResult:

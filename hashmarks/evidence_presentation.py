@@ -1316,6 +1316,7 @@ def _projectors() -> dict[str, Any]:
         ): project_bounded_locality,
         operation_schema("navigation_profile"): _navigation_profile,
         operation_schema("navigation_profile", "diagnostics"): _navigation_profile,
+        operation_schema("navigation_profile", "caller-brief"): _navigation_profile,
         operation_schema("repository_findings"): _findings,
         operation_schema("source_observation", "member"): project_source,
         operation_schema("source_observation", "scope"): project_source,
@@ -1419,6 +1420,11 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
             "related_tests",
         ),
         operation_schema("navigation_profile"): ("selection", "summary", "targets"),
+        operation_schema("navigation_profile", "caller-brief"): (
+            "selection",
+            "coverage",
+            "targets",
+        ),
         operation_schema("navigation_profile", "diagnostics"): (
             "profile",
             "diagnostics",

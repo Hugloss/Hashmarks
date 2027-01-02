@@ -61,7 +61,7 @@ NAV_OVERLAP_HELP = (
 NAV_CURSOR_HELP = "join cursor_prefix and next_cursor or next_sites_cursor from the same overlap query"
 NAV_FILE_LIMIT_HELP = "maximum files compared by overlap (default 256, up to 4096; source byte bound unchanged)"
 NAV_PREVIEW_HELP = "wide returns up to 32 groups per overlap family and 8 sites per group (default 8/4); repeat on continuations"
-NAV_MODE_HELP = "return the profile alone or include measured navigation costs"
+NAV_MODE_HELP = "return a profile, include measured costs, or show only incoming caller evidence for explicit targets (caller-brief)"
 SOURCE_BYTES_HELP = (
     "maximum admitted source bytes; range, ecmascript or bindings mode only"
 )
@@ -387,6 +387,7 @@ OPERATION_CONTRACTS = (
         (
             ("default", "hashmarks.navigation-profile.v1"),
             ("diagnostics", "hashmarks.navigation-profile-diagnostics.v1"),
+            ("caller-brief", "hashmarks.navigation-callers.v1"),
         ),
         description=(
             "Profile exact symbols or longest indexed functions with one-hop "

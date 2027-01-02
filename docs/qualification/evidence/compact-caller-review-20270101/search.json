@@ -1,0 +1,70 @@
+{
+  "es": {
+    "alias": {
+      "bytes": 366,
+      "missed": [
+        "scripts/agent_economics/refactor_locality.py:1150",
+        "scripts/agent_economics/refactor_locality.py:1152",
+        "scripts/agent_economics/refactor_locality.py:1346",
+        "scripts/agent_economics/refactor_locality.py:1347",
+        "scripts/agent_economics/refactor_locality.py:1348"
+      ],
+      "non_call_matches": 1,
+      "recall": 2,
+      "rows": 3,
+      "sha256": "4cbab9ebeef153b1a9347bae306966541d5a91ee34b805b672a033ec4b6233db"
+    },
+    "literal": {
+      "bytes": 997,
+      "missed": [],
+      "non_call_matches": 2,
+      "recall": 7,
+      "rows": 9,
+      "sha256": "fc2e7e09ebc79970ba4442ceb954fc7b91ae4de494c40b6634d1e50409ed4792"
+    },
+    "word": {
+      "bytes": 752,
+      "missed": [
+        "scripts/agent_economics/behavior_preservation.py:675",
+        "scripts/agent_economics/behavior_preservation.py:680"
+      ],
+      "non_call_matches": 2,
+      "recall": 5,
+      "rows": 7,
+      "sha256": "9521041dae554da7897850acd6e7b1183644f344f7ab5c501f36f011b914f275"
+    }
+  },
+  "life": {
+    "alias": {
+      "bytes": 216,
+      "missed": [
+        "hashmarks/codemap/filesystem_lifecycle_contract.py:114",
+        "hashmarks/codemap/ownership/filesystem_lifecycle.py:377"
+      ],
+      "non_call_matches": 1,
+      "recall": 1,
+      "rows": 2,
+      "sha256": "dd0a1d33eaac4f249df47d03d2dae742fcba1fa6a5a24dce922e0d6afbde5e57"
+    },
+    "literal": {
+      "bytes": 583,
+      "missed": [
+        "hashmarks/codemap/filesystem_lifecycle.py:700"
+      ],
+      "non_call_matches": 3,
+      "recall": 2,
+      "rows": 5,
+      "sha256": "0d27df9b54875a899a79299bb8828dc12f17fbb6a29dd2bf8ecfe7d55087a034"
+    },
+    "word": {
+      "bytes": 583,
+      "missed": [
+        "hashmarks/codemap/filesystem_lifecycle.py:700"
+      ],
+      "non_call_matches": 3,
+      "recall": 2,
+      "rows": 5,
+      "sha256": "0d27df9b54875a899a79299bb8828dc12f17fbb6a29dd2bf8ecfe7d55087a034"
+    }
+  }
+}

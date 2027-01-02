@@ -1,0 +1,358 @@
+"""Check the four public observations without workers or model calls."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import ast
+import copy
+import subprocess
+import sys
+import tempfile
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def compact(obj):
+    return json.dumps(
+        obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+    ).encode()
+
+
+def git(path, *args):
+    return subprocess.check_output(["git", "-C", str(path), *args], text=True).strip()
+
+
+if not __debug__ or os.sched_getaffinity(0) != {0, 1}:
+    raise SystemExit("use normal Python on CPUs 0,1")
+here = Path(__file__).resolve().parent
+observer = here.parents[3]
+base, review, es, launcher = (Path(arg).resolve() for arg in sys.argv[1:])
+record = json.loads((here / "native.json").read_bytes())
+plan = (here / "PLAN.md.txt").read_text()
+for path, digest in record["files_sha256"].items():
+    assert sha((observer / path).read_bytes()) == digest, path
+for p in (launcher, base / ".venv/bin/hashmarks"):
+    assert p.is_file()
+sys.path.insert(0, str(es))
+tmp = tempfile.TemporaryDirectory()
+rootdir = Path(tmp.name)
+for tag, repo, prefix, commit in [
+    ("hm", base, "hashmarks/codemap/", "297c9cac186353d9e66e5a543c8e618f96dfc797"),
+    (
+        "review",
+        review,
+        "hashmarks/codemap/navigation",
+        "662009ca7b5fe98d25b05fe7af08d8af7b8720fa",
+    ),
+    ("es", es, "scripts/agent_economics/", "ead76c8ec0787a31c2826a07e06615507c385012"),
+]:
+    assert git(repo, "rev-parse", "HEAD") == commit and not git(
+        repo, "status", "--porcelain"
+    )
+    files = {}
+    for name in sorted(git(repo, "ls-files").splitlines()):
+        if not (name.startswith(prefix) and name.endswith(".py")):
+            continue
+        data = (repo / name).read_bytes()
+        f = rootdir / tag / name
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+        files[name] = sha(data)
+    assert sha(compact(files)) in plan, tag
+os.chdir(rootdir)
+from scripts.agent_economics.bounded_process import run_bounded, ProcessLimits
+from scripts.agent_economics.hashmarks_cli import hashmarks_base
+from benchmarks.harness import mcp_catalog as mcp
+
+
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def done(b):
+    return any(
+        json.loads(line).get("id") == 3
+        for line in b.splitlines(keepends=True)
+        if line.endswith(b"\n") and line.strip()
+    )
+
+
+def strip(d):
+    return {
+        k: v
+        for k, v in d.items()
+        if k not in ["provider_implementation_identity", "evidence_identity"]
+    }
+
+
+metrics = {}
+for k in ["review", "es", "life", "deps"]:
+    case = "hm" if k in ["life", "deps"] else k
+    t = json.loads((here / "targets.json").read_bytes())[k]
+    root = Path("candidate" + case).resolve()
+    root.mkdir(exist_ok=True)
+    argv = hashmarks_base(str(launcher), root / "index")
+
+    def run(*cmd, **kw):
+        p = run_bounded(
+            repository_root=Path(case).resolve(),
+            argv=cmd,
+            environment={
+                "PATH": os.defpath,
+                "HASHMARKS_NO_UPDATE_CHECK": "1",
+                "HOME": str(root),
+                "LC_ALL": "C.UTF-8",
+            },
+            inherit_environment=False,
+            limits=ProcessLimits(
+                timeout_seconds=300, max_stdout_bytes=2000000, max_stderr_bytes=2000000
+            ),
+            **kw,
+        )
+        assert (
+            p.return_code == 0 and not p.stdout_truncated and not p.stderr_truncated
+        ), (p.return_code, p.stderr[-800:], p.stdout[-500:])
+        return p.stdout
+
+    obs = {}
+    original = hashmarks_base(
+        str(base / ".venv/bin/hashmarks"), root / "original-index"
+    )
+    raw_base = run(*original, "navigation-profile", *t, "--callers")
+    for mode in ("full", "brief"):
+        stem = mode + "-" + k
+        a, b = (
+            (["--callers"], {"callers": True})
+            if mode == "full"
+            else (["--result-mode", "caller-brief"], {"result_mode": "caller-brief"})
+        )
+        cli = run(*argv, "navigation-profile", *t, *a)
+        Path(stem + ".cli").write_bytes(cli)
+        doc = json.loads(cli)
+        msg = mcp._message_bytes(
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {
+                    "name": "navigation_profile",
+                    "arguments": dict(targets=t, **b),
+                },
+            }
+        )
+        out = run(
+            *argv,
+            "mcp",
+            stdin_stages=(
+                (mcp._initialize_request_bytes(), mcp._initialize_response_ready),
+                (mcp._catalog_request_bytes(), mcp._catalog_responses_ready),
+                (msg, done),
+            ),
+        )
+        line = next(
+            l for l in out.splitlines(keepends=True) if json.loads(l).get("id") == 3
+        )
+        Path(stem + ".mcp").write_bytes(line)
+        rsp = json.loads(line)["result"]
+        raw = rsp["content"][0]["text"].encode()
+        assert json.loads(raw) == rsp["structuredContent"] == doc
+        assert [r["target"] for r in doc["targets"]] == t
+        assert not doc["negative_evidence_admissible"]
+        print(k, mode, len(cli), len(raw), len(line), flush=True)
+        obs[mode] = dict(
+            cli_bytes=len(cli),
+            mcp_text_bytes=len(raw),
+            mcp_reply_bytes=len(line),
+            cli_sha256=digest(cli),
+            mcp_text_sha256=digest(raw),
+            mcp_reply_sha256=digest(line),
+            evidence_identity=doc["evidence_identity"],
+            parity=True,
+        )
+        if mode == "full":
+            full = doc
+            print(
+                "base_diff",
+                [f for f, v in json.loads(raw_base).items() if v != doc[f]],
+                flush=True,
+            )
+            assert strip(json.loads(raw_base)) == strip(full)
+        else:
+            assert doc["profile_evidence_identity"] == full["evidence_identity"]
+            for key in [
+                "freshness",
+                "bounds",
+                "selection",
+                "parser_provenance",
+                "repository_identity",
+                "provider_implementation_identity",
+                "measurement_configuration_identity",
+            ]:
+                assert full[key] == doc[key]
+            for f, g in zip(full["targets"], doc["targets"], strict=True):
+                assert not g["negative_evidence_admissible"]
+                for key in (
+                    "target",
+                    "language",
+                    "lines",
+                    "source_identity",
+                    "exact_callers",
+                    "negative_evidence_admissible",
+                ):
+                    assert f[key] == g[key]
+                assert g["coverage"] == {
+                    x: y
+                    for x, y in f["coverage"].items()
+                    if "caller" in x
+                    or x in ["call_analysis", "candidate_search_bounded"]
+                }
+    metrics[k] = dict(
+        **obs,
+        baseline_sha256=digest(raw_base),
+        baseline_bytes=len(raw_base),
+        same_baseline_except_build_and_evidence_ids=True,
+        shown=sum(len(r["exact_callers"]["shown"]) for r in doc["targets"]),
+        omitted=sum(r["exact_callers"]["omitted"] for r in doc["targets"]),
+        unresolved=sum(
+            r["coverage"]["unresolved_caller_candidates"] for r in doc["targets"]
+        ),
+        met_25_percent_each=all(
+            obs["brief"][ch] * 4 <= obs["full"][ch] * 3
+            for ch in ["cli_bytes", "mcp_text_bytes"]
+        ),
+    )
+
+for k, v in metrics.items():
+    stored = record["workloads"][k]
+    for channel in ["full", "brief"]:
+        for field in ["cli_bytes", "mcp_text_bytes", "mcp_reply_bytes", "parity"]:
+            assert v[channel][field] == stored[channel][field], (k, channel, field)
+    for field in [
+        "baseline_bytes",
+        "shown",
+        "omitted",
+        "unresolved",
+        "met_25_percent_each",
+    ]:
+        assert v[field] == stored[field], (k, field)
+refs = json.loads((here / "cases.json").read_bytes())
+results = {}
+for task, symbol, alias in [
+    ("life", "lifecycle_identity", "_reference_identity"),
+    ("es", "_artifact_identity_valid", "_locality_artifact_identity_valid"),
+]:
+    expected = refs[task]["expected"]
+    sites = set(expected["sites"])
+    target = Path("es" if task == "es" else "hm")
+    m = {}
+    for label, q in [
+        ("word", ["-w", symbol]),
+        ("alias", ["-w", alias]),
+        ("literal", ["-F", symbol]),
+    ]:
+        data = subprocess.check_output(
+            [
+                "rg",
+                "--no-config",
+                "--no-ignore",
+                "--hidden",
+                "--threads",
+                "2",
+                "--color",
+                "never",
+                "--sort",
+                "path",
+                "-n",
+                "--no-heading",
+                *q,
+                ".",
+            ],
+            cwd=target,
+        )
+        Path(task + "-" + label + ".out").write_bytes(data)
+        locations = {
+            ":".join(x.removeprefix("./").split(":")[:2])
+            for x in data.decode().splitlines()
+        }
+        m[label] = dict(
+            rows=len(locations),
+            bytes=len(data),
+            recall=len(sites & locations),
+            non_call_matches=len(locations - sites),
+            missed=sorted(sites - locations),
+            sha256=hashlib.sha256(data).hexdigest(),
+        )
+        print(
+            task,
+            label,
+            len(locations),
+            len(data),
+            len(sites & locations),
+            len(locations - sites),
+        )
+    assert not set(m["word"]["missed"]) & set(m["alias"]["missed"])
+    results[task] = m
+assert results == json.loads((here / "search.json").read_bytes())
+
+res = {}
+for k in ["life", "es"]:
+    ws = Path("hm" if k == "life" else "es")
+    full = Path("full-" + k + ".cli").read_bytes()
+    brief = Path("brief-" + k + ".cli").read_bytes()
+
+    def size(x):
+        return (
+            len(
+                json.dumps(
+                    x, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+                ).encode()
+            )
+            + 1
+        )
+
+    doc = json.loads(brief)
+    assert size(doc) == len(brief)
+    out = {"full_bytes": len(full), "brief_bytes": len(brief)}
+    for variant in ["line", "call", "guard"]:
+        loc = []
+        span = []
+        obj = copy.deepcopy(doc)
+        for g in obj["targets"][0]["exact_callers"]["shown"]:
+            path = g["path"]
+            src = (ws / path).read_text()
+            lines = src.splitlines()
+            tree = ast.parse(src)
+            g["excerpts"] = []
+            for n in g.get("observed_call_lines", [g["line"]]):
+                loc.append(path + ":" + str(n))
+                matches = [
+                    z
+                    for z in ast.walk(tree)
+                    if isinstance(z, ast.Call)
+                    and z.lineno == n
+                    and isinstance(z.func, ast.Name)
+                ]
+                (z,) = matches
+                if z.end_lineno > n:
+                    span.append([n, z.end_lineno])
+                if variant == "line":
+                    excerpt = lines[n - 1]
+                elif variant == "call":
+                    excerpt = ast.get_source_segment(src, z)
+                else:
+                    excerpt = "\n".join(lines[max(0, n - 2) : z.end_lineno])
+                g["excerpts"].append(excerpt)
+        assert sorted(loc) == refs[k]["expected"]["sites"]
+        out["sites"] = len(loc)
+        out["multiline_spans"] = span
+        out[variant + "_bytes"] = size(obj)
+
+    print(k, out)
+    res[k] = out
+assert res == json.loads((here / "context.json").read_bytes())
+os.chdir(here)
+tmp.cleanup()
+print("PASS: caller facts, parity, sizes, search and exploratory context sizes")

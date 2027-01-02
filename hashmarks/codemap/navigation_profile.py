@@ -499,7 +499,69 @@ def _profile(
         return {**packet, "evidence_identity": locality_identity(packet)}
 
 
-def _diagnostics_requested(structure: RepositoryStructure, result_mode: str) -> bool:
+def _brief_target(row: dict[str, object]) -> dict[str, object]:
+    coverage = cast("dict[str, object]", row["coverage"])
+    return {
+        **{
+            key: row[key]
+            for key in (
+                "target",
+                "language",
+                "lines",
+                "source_identity",
+                "exact_callers",
+                "negative_evidence_admissible",
+            )
+        },
+        "coverage": {
+            key: value
+            for key, value in coverage.items()
+            if key
+            in {
+                "call_analysis",
+                "candidate_search_bounded",
+                "caller_reference_bound_complete",
+                "caller_reference_incomplete_reasons",
+                "unresolved_caller_candidates",
+                "unresolved_caller_candidate_sites",
+                "unresolved_caller_candidates_omitted",
+            }
+        },
+    }
+
+
+def _caller_brief(profile: dict[str, object]) -> dict[str, object]:
+    """Project the observed profile without modifying cached rows or rereading source."""
+    coverage = cast("dict[str, object]", profile["coverage"])
+    rows = cast("list[dict[str, object]]", profile["targets"])
+    packet = {
+        **{
+            key: value
+            for key, value in profile.items()
+            if key not in {"summary", "evidence_identity"}
+        },
+        "schema": operation_schema("navigation_profile", "caller-brief"),
+        "profile_evidence_identity": profile["evidence_identity"],
+        "coverage": {
+            **{
+                key: value
+                for key, value in coverage.items()
+                if key not in {"languages", "native_syntax_provider"}
+            },
+            "relationship_completeness": "not-established",
+        },
+        "targets": [_brief_target(row) for row in rows],
+    }
+    return {**packet, "evidence_identity": locality_identity(packet)}
+
+
+def _profile_modes(
+    structure: RepositoryStructure,
+    result_mode: str,
+    targets: Sequence[str] | None,
+    *,
+    overlap: bool,
+) -> tuple[bool, bool]:
     if not isinstance(result_mode, str):
         raise ValueError("result_mode must be a string")
     diagnostics = (
@@ -507,7 +569,10 @@ def _diagnostics_requested(structure: RepositoryStructure, result_mode: str) -> 
     )
     if diagnostics and structure.reads.depth:
         raise ValueError("navigation diagnostics require an outermost read")
-    return diagnostics
+    brief = result_mode == "caller-brief"
+    if brief and (targets is None or overlap):
+        raise ValueError("caller-brief requires explicit targets without overlap")
+    return diagnostics, brief
 
 
 def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and projection bounds
@@ -528,7 +593,6 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
         validate_overlap_preview,
     )
 
-    diagnostics = _diagnostics_requested(structure, result_mode)
     if type(callers) is not bool:
         raise ValueError("callers must be a boolean")
     if not isinstance(overlap, bool):
@@ -539,13 +603,16 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     if overlap_preview is not None and not overlap:
         raise ValueError("overlap_preview requires overlap=True")
     preview = validate_overlap_preview(overlap_preview)
-    selection = navigation_selection(targets, path, limit, callers=callers)
+    diagnostics, brief = _profile_modes(
+        structure, result_mode, targets, overlap=overlap
+    )
+    selection = navigation_selection(targets, path, limit, callers=callers or brief)
     cursor = parse_overlap_cursor(overlap_cursor)
     if cursor is not None and not overlap:
         raise ValueError("overlap_cursor requires overlap=True")
 
     def measure(_scope: ReadScope) -> dict[str, object]:
-        return _profile(
+        packet = _profile(
             structure,
             selection,
             publication,
@@ -553,6 +620,7 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
             file_limit if overlap else None,
             preview,
         )
+        return _caller_brief(packet) if brief else packet
 
     # Every page has the same publication fence, including diagnostic requests.
     started = perf_counter() if diagnostics else 0.0

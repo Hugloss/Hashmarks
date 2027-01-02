@@ -554,6 +554,8 @@ def _tests_code(args: Namespace) -> int:
 
 
 def _navigation_profile_code(args: Namespace) -> int:
+    if args.table and args.result_mode == "caller-brief":
+        raise RepositoryCliError("caller-brief cannot be combined with --table")
     if args.callers and args.table:
         raise RepositoryCliError("--callers cannot be combined with --table")
     value = _call_codemap(
@@ -1130,7 +1132,7 @@ def _add_navigation_profile_cli(
     )
     mode.add_argument(
         "--result-mode",
-        choices=("default", "diagnostics"),
+        choices=("default", "diagnostics", "caller-brief"),
         help=_help.NAV_MODE_HELP,
     )
     profile.set_defaults(result_mode="default")

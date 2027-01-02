@@ -1,0 +1,146 @@
+{
+  "s01": {
+    "arm": "full",
+    "case": "life",
+    "effort": "low",
+    "rep": 1
+  },
+  "s02": {
+    "arm": "bare",
+    "case": "life",
+    "effort": "low",
+    "rep": 1
+  },
+  "s03": {
+    "arm": "brief",
+    "case": "life",
+    "effort": "low",
+    "rep": 1
+  },
+  "s04": {
+    "arm": "brief",
+    "case": "life",
+    "effort": "low",
+    "rep": 2
+  },
+  "s05": {
+    "arm": "bare",
+    "case": "life",
+    "effort": "low",
+    "rep": 2
+  },
+  "s06": {
+    "arm": "full",
+    "case": "life",
+    "effort": "low",
+    "rep": 2
+  },
+  "s07": {
+    "arm": "full",
+    "case": "life",
+    "effort": "high",
+    "rep": 1
+  },
+  "s08": {
+    "arm": "brief",
+    "case": "life",
+    "effort": "high",
+    "rep": 1
+  },
+  "s09": {
+    "arm": "bare",
+    "case": "life",
+    "effort": "high",
+    "rep": 1
+  },
+  "s10": {
+    "arm": "bare",
+    "case": "life",
+    "effort": "high",
+    "rep": 2
+  },
+  "s11": {
+    "arm": "brief",
+    "case": "life",
+    "effort": "high",
+    "rep": 2
+  },
+  "s12": {
+    "arm": "full",
+    "case": "life",
+    "effort": "high",
+    "rep": 2
+  },
+  "s13": {
+    "arm": "bare",
+    "case": "es",
+    "effort": "low",
+    "rep": 1
+  },
+  "s14": {
+    "arm": "full",
+    "case": "es",
+    "effort": "low",
+    "rep": 1
+  },
+  "s15": {
+    "arm": "brief",
+    "case": "es",
+    "effort": "low",
+    "rep": 1
+  },
+  "s16": {
+    "arm": "brief",
+    "case": "es",
+    "effort": "low",
+    "rep": 2
+  },
+  "s17": {
+    "arm": "full",
+    "case": "es",
+    "effort": "low",
+    "rep": 2
+  },
+  "s18": {
+    "arm": "bare",
+    "case": "es",
+    "effort": "low",
+    "rep": 2
+  },
+  "s19": {
+    "arm": "full",
+    "case": "es",
+    "effort": "high",
+    "rep": 1
+  },
+  "s20": {
+    "arm": "bare",
+    "case": "es",
+    "effort": "high",
+    "rep": 1
+  },
+  "s21": {
+    "arm": "brief",
+    "case": "es",
+    "effort": "high",
+    "rep": 1
+  },
+  "s22": {
+    "arm": "brief",
+    "case": "es",
+    "effort": "high",
+    "rep": 2
+  },
+  "s23": {
+    "arm": "bare",
+    "case": "es",
+    "effort": "high",
+    "rep": 2
+  },
+  "s24": {
+    "arm": "full",
+    "case": "es",
+    "effort": "high",
+    "rep": 2
+  }
+}

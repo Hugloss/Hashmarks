@@ -1,0 +1,186 @@
+# Smaller caller profiles still left agents looking for arguments
+
+1 January 2027 · Public development check for #851
+
+The optional view cut CLI output from 29,512 to 20,017 bytes over four
+fixed observations. It missed the 25% target on the densest workload.
+On two change reviews, all eight sessions offered the brief and all
+eight controls answered correctly. The brief arm used six more follow-ups
+and 10,519 more bytes. Keep search available. This result gives no basis
+for a reviewer invitation or a claim that agents save work.
+
+## What the observer retained
+
+Each measurement used the pinned [targets](targets.json) on the same
+source with the same index, selection and bounds. Each brief comes from
+one synchronized profile. No extra lookup is needed to render it.
+The grouping key is path plus enclosing caller. A group can have several
+distinct call lines. Group counts below refer to displayed previews.
+
+| Scope | Groups | Lines | Omitted groups | Unresolved candidates | CLI full → brief (B) | MCP text full → brief (B) | CLI saved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Historical navigation | 11 | 12 | 0 | 1 | 10,810 → 6,346 | 10,809 → 6,345 | 41.3% |
+| Lifecycle identity | 3 | 3 | 0 | 0 | 4,143 → 2,586 | 4,142 → 2,585 | 37.6% |
+| Artifact identity | 3 | 7 | 0 | 0 | 3,961 → 2,808 | 3,960 → 2,807 | 29.1% |
+| Dependency normalization | 24 | 32 | 18 | 1 | 10,598 → 8,277 | 10,597 → 8,276 | 21.9% |
+
+Every CLI result matched the decoded MCP text and structured content.
+The CLI adds a final newline. The full MCP response also carries the
+structured mirror and protocol envelope. [Native receipts](native.json)
+record those bytes separately. All previews, unresolved candidates,
+omissions, enclosing names, bounds, identities of source and repository,
+and freshness matched. Each brief has its own identity and references
+its full profile. Neither empty groups nor a complete indexed pass can
+establish the absence of uses. The six historical targets keep the
+unresolved _fields candidate separate from exact callers.
+
+An initial historical run used the test installation with native syntax
+available. The baseline lacked that provider. The full packet was one
+byte shorter and parser, coverage and measurement identities differed.
+That setup comparison failed. Repeating with only the locked MCP extra
+on both sides yielded matched full profiles on all four scopes after
+excluding only the implementation digest and resulting evidence digest.
+
+## Why ordinary search worked
+
+The [cases](cases.json) test actual compatibility, beyond finding names.
+The public answers were checked against source independently before the
+worker sessions. The proposed changes would both break callers.
+
+- [Lifecycle](https://github.com/Hugloss/Hashmarks/blob/297c9cac186353d9e66e5a543c8e618f96dfc797/hashmarks/codemap/filesystem_lifecycle.py#L700-L709)
+  passes a source reference through an imported alias. The two other
+  sites use a lifecycle packet. The first call line ends at an opening
+  parenthesis. The incompatible argument is only visible on later lines.
+- [Behavior preservation](https://github.com/Hugloss/EvalShot/blob/ead76c8ec0787a31c2826a07e06615507c385012/scripts/agent_economics/behavior_preservation.py#L672-L680)
+  uses an alias for both a decision and a snapshot. The preceding schema
+  checks distinguish these uses.
+  [Decomposition](https://github.com/Hugloss/EvalShot/blob/ead76c8ec0787a31c2826a07e06615507c385012/scripts/agent_economics/refactor_locality.py#L1346-L1348)
+  also validates a comparison alongside the two snapshots.
+
+| Search over the public Python scope | Lifecycle sites / bytes | Artifact sites / bytes |
+| --- | ---: | ---: |
+| Original word | 2 of 3 / 583 | 5 of 7 / 752 |
+| Original word then imported word | 3 of 3 / 799 | 7 of 7 / 1,118 |
+| Original literal substring | 2 of 3 / 583 | 7 of 7 / 997 |
+
+The first result already shows the alias import. The second search
+includes that import again. The longer artifact spelling contains the
+original spelling. Plain substring search alone recovers all seven sites
+there. These are counts of matching lines against the answer key.
+[Search receipts](search.json) count incidental matches separately.
+One brief located all expected lines for each question in a single
+request. The returned bytes still exceeded both word searches combined.
+
+## Fresh sessions
+
+The [plan](PLAN.md.txt), questions, source answers, targets and reversed
+[schedule](schedule.json) were pinned in d9a1d22e9bee179f5d3e3df4d5b3b5b96b88b28e.
+The five modified runtime files were hashed before collecting answers.
+The schedule gives each triple one shared control. Fresh ChatGPT workers
+received one question, the requested reasoning effort, and a cooperative
+local menu. The optional callers action returned the exact captured CLI
+answer for that question. No command construction or product discovery
+was required. Sessions could overlap. No provider tokens, isolation,
+native adoption, wall-time advantage or independent model samples are
+inferred. The two questions were selected after source inspection.
+
+| Menu | Strict answers / assigned | Requested callers | Sites / assigned | Counterexamples / assigned | Incorrect decisions among answers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Search and read | 8/8 | unavailable | 40/40 | 12/12 | 0 |
+| Plus full | 7/8 | 6/8 | 37/40 | 11/12 | 0 |
+| Plus brief | 8/8 | 7/8 | 40/40 | 12/12 | 0 |
+
+No answer included a spurious site or counterexample. No operation was
+clipped or failed. The first full assignment (s01) declined before
+opening the task, even after clarification. No replacement was made.
+The first control (s02) initially declined and completed after the same
+clarification. It mentioned the study goal. From s03 the handoff stated
+the local helper's purpose and permitted safety inspection without
+disclosing an expected answer. This difference limits comparisons.
+
+Cells show follow-ups / observed output bytes. A plus sign marks use of
+the optional action. Follow-ups include every request after the first.
+The handoff, final answer, control messages and internal work are excluded.
+
+| Task | Effort | Rep | Search and read | Plus full | Plus brief |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Lifecycle | low | 1 | 3 / 4,052 | declined | 7 / 10,688 + |
+| Lifecycle | low | 2 | 6 / 5,971 | 4 / 8,544 | 7 / 11,173 + |
+| Lifecycle | high | 1 | 6 / 13,141 | 7 / 15,648 + | 6 / 15,793 + |
+| Lifecycle | high | 2 | 6 / 23,345 | 7 / 15,157 + | 7 / 13,770 + |
+| Artifact | low | 1 | 1 / 1,806 | 2 / 6,000 + | 1 / 4,469 + |
+| Artifact | low | 2 | 1 / 1,806 | 1 / 5,622 + | 1 / 2,307 |
+| Artifact | high | 1 | 2 / 5,471 | 3 / 8,665 + | 2 / 5,704 + |
+| Artifact | high | 2 | 2 / 3,905 | 2 / 7,265 + | 2 / 6,112 + |
+
+All 23 opened tasks passed EvalShot expected-json-v2. Each location and
+counterexample had to match, with sorted arrays and a boolean. Negative
+controls covered missing answers, omitted sites, inverted decisions,
+numeric booleans and duplicate keys. [Session receipts](observations.jsonl)
+retain assignment, outcome and each response's size and digest.
+
+- Across all eight brief/control pairs, the brief used 33 versus 27
+  follow-ups and 70,016 versus 59,497 bytes (+17.7%). It tied on
+  follow-ups five times and needed more three times. It saved bytes in
+  one pair. Even excluding the entire first triple leaves 26 versus 24
+  follow-ups and 59,328 versus 55,445 bytes.
+- Across the seven complete triples, full used 26 follow-ups and 66,901
+  bytes. Brief saved 7,573 bytes against full with the same total number
+  of follow-ups. A refusal is never counted as a zero-cost completion.
+- The eight brief assignments received 51,248 bytes of ordinary search
+  and read output, 8,249 fewer than controls. Seven caller responses
+  added 18,768 bytes. Holding the other observations fixed would allow
+  roughly 1,178 bytes per caller response to break even. This is a
+  descriptive budget from these sessions. Changing the view could also
+  change which requests agents make.
+
+## What to test next
+
+Every one of the six full users and seven brief users requested callers
+first. All subsequently received every expected call line in search
+results. All six lifecycle users also requested numbered reads. Only
+two of seven artifact users did so. The rest relied on the available
+search output for source text. The field new_site_lines_after_callers
+counts first source-text exposures after receiving the location.
+These observations cannot establish which evidence affected a decision.
+
+This helps explain the [previous 32 sessions](../chatgpt-caller-observations-20270101/REPORT.md.txt).
+After their first source-bearing result, 17 sessions made 18 further
+requests. Of 13,091 response bytes, 8,071 (61.7%) repeated locations.
+Count a line's entire displayed byte length including prefixes and
+newline when its path and line were already displayed in that session.
+Exclude initial filename lists. All 18 still added a location. Five
+short reads added only the enclosing class header. [Prior counts](prior.json)
+retain each source operation. Suppressing repeats wholesale could lose
+the very context a reviewer needs.
+
+A separate [offline sizing check](context.json) added an array of
+source excerpts per displayed group, in line order. One starting line
+per call misses the lifecycle dictionary. Exact Python call expressions
+would take 3,012 and 3,167 bytes including the brief envelope, versus
+4,143 and 3,961 for full. Including source lines from one line before
+each call through the end would take 3,280 and 3,634 bytes. These are
+illustrative serializations only. No worker saw them. They omit the
+additional provenance and limit fields a real source feature may need.
+The next comparison should test whether showing bounded arguments and
+nearby guards replaces a search. Keep an alias discoverable from the
+import as a control and add cases with multiple unrelated same-name
+uses. Do not select only workers who opted in.
+
+## Replay the model-free checks
+
+Use the three clean revisions in the plan as BASE (Hashmarks), HISTORY
+(Hashmarks) and EVALSHOT. In BASE and the candidate, install the locked
+MCP extra with CPython 3.12.16 and no test group. Use ripgrep on PATH.
+Run from the candidate root on Linux with CPUs 0 and 1 available.
+
+```sh
+taskset -c 0,1 .venv/bin/python docs/qualification/evidence/compact-caller-review-20270101/replay-native.py.txt "$BASE" "$HISTORY" "$EVALSHOT" "$PWD/.venv/bin/hashmarks"
+```
+
+The replay uses EvalShot's bounded processes and MCP exchange. It
+checks source manifests, runtime hashes, full profile equivalence,
+decoded parity, caller facts, byte sizes, search and offline estimates.
+It uses fresh temporary indexes and checks contents within each run.
+Capture hashes document the original run. No worker, hosted model or
+private data is needed. The native #851 campaign remains separate.
